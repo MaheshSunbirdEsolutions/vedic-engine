@@ -254,7 +254,6 @@ export default function HoroscopePage() {
                   kundli={activeKundli}
                   chart={chart}
                   userEmail={userEmail}
-                  lockToUserEmail
                   showAllDetails
                   onSelectDay={setDay}
                 />

@@ -276,9 +276,37 @@ def _build_kundli_email(req: dict, d: date, lang: str, user_id: str = "local", t
     return {"subject": subject, "text": "\n".join([x for x in lines if x is not None]), "html": html_body, "date": r["date"]}
 
 
+def _append_unsubscribe(result: dict, unsub_url: str, lang: str) -> dict:
+    if not unsub_url:
+        return result
+    label = (
+        "सदस्यता रद्द करें (Unsubscribe)"
+        if lang in ("hi", "hinglish")
+        else "Unsubscribe from daily horoscope emails"
+    )
+    btn_text = "सदस्यता रद्द करें · Unsubscribe" if lang in ("hi", "hinglish") else "Unsubscribe"
+    block = (
+        '<div style="margin-top:16px;padding-top:12px;border-top:1px solid #e8e0d6;text-align:center">'
+        f'<a href="{html.escape(unsub_url)}" '
+        'style="display:inline-block;padding:8px 18px;background:#f8e3e3;color:#b23b3b;border:1px solid #e6c4c4;'
+        'border-radius:8px;text-decoration:none;font-weight:600;font-size:13px">'
+        f"{html.escape(btn_text)}</a></div>"
+    )
+    html_body = result["html"]
+    if html_body.endswith("</div>"):
+        html_body = html_body[:-6] + block + "</div>"
+    else:
+        html_body = html_body + block
+    text = f"{result['text']}\n\n---\n{label}: {unsub_url}"
+    return {**result, "html": html_body, "text": text, "unsubscribe_url": unsub_url}
+
+
 def format_horoscope_email(req: dict, user_id: str = "local", token: str | None = None) -> dict:
     tz = req.get("tz") or "Asia/Kolkata"
-    lang = req.get("lang") or "en"
+    lang = (req.get("lang") or "en").strip().lower()
+    if lang == "henglish":
+        lang = "hinglish"
+    unsub_url = (req.get("unsubscribe_url") or "").strip()
     raw_day = req.get("day")
     if isinstance(raw_day, date):
         d = raw_day
@@ -286,12 +314,41 @@ def format_horoscope_email(req: dict, user_id: str = "local", token: str | None 
         d = date.fromisoformat(raw_day.strip()[:10])
     else:
         d = datetime.now(ZoneInfo(tz)).date()
-    if req.get("kind") == "kundli":
-        return _build_kundli_email(req, d, lang, user_id=user_id, token=token)
-    return _build_rashi_email(req, d, lang)
+    builder = _build_kundli_email if req.get("kind") == "kundli" else _build_rashi_email
+    if lang == "hinglish":
+        kwargs = {"user_id": user_id, "token": token} if req.get("kind") == "kundli" else {}
+        en_part = builder(req, d, "en", **kwargs)
+        hi_part = builder(req, d, "hi", **kwargs)
+        subject = f"{en_part['subject']} · दैनिक राशिफल (Hinglish)"
+        text = (
+            "Namaste! Aaj ka aapka Daily Horoscope / Dainik Rashifal (English + Hindi):\n\n"
+            f"=== ENGLISH ===\n{en_part['text']}\n\n"
+            f"=== हिन्दी (HINDI) ===\n{hi_part['text']}"
+        )
+        html_body = (
+            "<div style=\"font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:640px;margin:0 auto;background:#faf7f2;padding:18px;color:#2b2420\">"
+            "<p style=\"margin:0 0 12px;font-weight:600;color:#c2571a\">Namaste! Aaj ka aapka Daily Horoscope / Dainik Rashifal (English + हिन्दी):</p>"
+            f"{en_part['html']}"
+            "<hr style=\"border:0;border-top:1px solid #e8e0d6;margin:16px 0\">"
+            f"{hi_part['html']}"
+            "</div>"
+        )
+        return _append_unsubscribe({"subject": subject, "text": text, "html": html_body, "date": en_part["date"]}, unsub_url, lang)
+    if lang not in ("en", "hi"):
+        lang = "en"
+    res = builder(req, d, lang, user_id=user_id, token=token) if req.get("kind") == "kundli" else builder(req, d, lang)
+    return _append_unsubscribe(res, unsub_url, lang)
 
 
-def send_smtp(to_emails: list[str], subject: str, text_body: str, html_body: str, cfg: dict) -> None:
+def send_smtp(
+    to_emails: list[str],
+    subject: str,
+    text_body: str,
+    html_body: str,
+    cfg: dict,
+    *,
+    unsubscribe_url: str | None = None,
+) -> None:
     host = cfg["host"]
     port = cfg["port"]
     sec = cfg["security"]
@@ -306,6 +363,9 @@ def send_smtp(to_emails: list[str], subject: str, text_body: str, html_body: str
     msg["Subject"] = subject
     msg["From"] = from_email
     msg["To"] = ", ".join(to_emails)
+    if unsubscribe_url:
+        msg["List-Unsubscribe"] = f"<{unsubscribe_url}>"
+        msg["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
     msg.set_content(text_body)
     msg.add_alternative(html_body, subtype="html")
 
@@ -330,7 +390,14 @@ def share_horoscope(req: dict, user_id: str = "local", token: str | None = None)
     recipients = _parse_recipients(req.get("to_email", ""))
     formatted = format_horoscope_email(req, user_id=user_id, token=token)
     cfg = env_config()
-    send_smtp(recipients, formatted["subject"], formatted["text"], formatted["html"], cfg)
+    send_smtp(
+        recipients,
+        formatted["subject"],
+        formatted["text"],
+        formatted["html"],
+        cfg,
+        unsubscribe_url=formatted.get("unsubscribe_url"),
+    )
     return {
         "sent": True,
         "to": recipients,
