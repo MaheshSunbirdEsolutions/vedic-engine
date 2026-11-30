@@ -145,15 +145,16 @@ def test_email_restricted_to_signed_in_user_when_auth_enabled(monkeypatch, tmp_p
     r0 = C.post("/email/horoscope", json={"kind": "rashi", "sign": "Aries"})
     assert r0.status_code == 401
 
-    # Trying to send to another email rejected
+    # Signed-in user can enter any recipient email address
     r1 = C.post(
         "/email/horoscope",
         headers={"Authorization": "Bearer fake-jwt"},
-        json={"to_email": "someone_else@example.com", "kind": "rashi", "sign": "Aries"},
+        json={"to_email": "friend@example.com", "kind": "rashi", "sign": "Aries", "day": "2026-11-27"},
     )
-    assert r1.status_code == 403
+    assert r1.status_code == 200
+    assert r1.json()["to"] == ["friend@example.com"]
 
-    # Omitting to_email or matching signed-in email succeeds
+    # Omitting to_email falls back to signed-in account email
     r2 = C.post(
         "/email/horoscope",
         headers={"Authorization": "Bearer fake-jwt"},
@@ -161,4 +162,4 @@ def test_email_restricted_to_signed_in_user_when_auth_enabled(monkeypatch, tmp_p
     )
     assert r2.status_code == 200
     assert r2.json()["to"] == ["alice@example.com"]
-    assert len(sent) == 1 and sent[0]["To"] == "alice@example.com"
+    assert len(sent) == 2 and sent[1]["To"] == "alice@example.com"

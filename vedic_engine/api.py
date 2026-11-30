@@ -1,24 +1,55 @@
 """HTTP API.  Run:  uvicorn vedic_engine.api:app --reload"""
 from __future__ import annotations
 
+import asyncio
+from contextlib import asynccontextmanager
 from datetime import date, datetime
-from typing import Literal
-
+import html as _html
+import os
 import pathlib
+import sys
+from typing import Literal
 
 import geonamescache
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import auth, doshas, emailer as _email, i18n, matching, predictions as _pred, nakshatra as _nak, placements as _pl, remedies as _rem, tantra as _tantra, temples as _tmp
+from . import auth, doshas, emailer as _email, i18n, matching, predictions as _pred, nakshatra as _nak, placements as _pl, remedies as _rem, subscriptions as _subs, tantra as _tantra, temples as _tmp
 from .chart import build_chart
 from .dasha import vimshottari
 from .ephemeris import Settings
 from .panchang import panchang
 from .rules import facts_from_chart, interpret
 
-app = FastAPI(title="Vedic Engine", version="1.1.0")
+
+async def _subscription_scheduler_loop() -> None:
+    while True:
+        try:
+            await asyncio.to_thread(_subs.process_due_subscriptions)
+        except Exception:  # noqa: BLE001
+            pass
+        await asyncio.sleep(30)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    task: asyncio.Task | None = None
+    if not os.environ.get("VERCEL") and "pytest" not in sys.modules:
+        task = asyncio.create_task(_subscription_scheduler_loop())
+    try:
+        yield
+    finally:
+        if task is not None:
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+
+
+app = FastAPI(title="Vedic Engine", version="1.1.0", lifespan=lifespan)
 
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 import os as _os  # noqa: E402
@@ -371,7 +402,7 @@ class EmailHoroscopeIn(BaseModel):
     lat: float = 28.6139
     lon: float = 77.2090
     settings: SettingsIn = SettingsIn()
-    lang: Literal["en", "hi"] = "en"
+    lang: Literal["en", "hi", "hinglish", "henglish"] = "en"
     day: date | None = None
     preview_only: bool = False
 
@@ -382,23 +413,26 @@ def email_status():
 
 
 @app.post("/email/horoscope")
-def email_horoscope(req: EmailHoroscopeIn, user: auth.AuthUser | None = Depends(auth.optional_user)):
+def email_horoscope(req: EmailHoroscopeIn, request: Request, user: auth.AuthUser | None = Depends(auth.optional_user)):
     if auth.auth_enabled():
         if user is None:
             raise HTTPException(401, "Sign in to email your daily horoscope.")
-        user_email = _email.resolve_user_email(user.user_id, user.claims, user.token)
-        if user_email:
-            if req.to_email.strip() and req.to_email.strip().lower() != user_email.lower():
-                raise HTTPException(403, "Emails can only be sent to your signed-in account email.")
+        if not req.to_email.strip():
+            user_email = _email.resolve_user_email(user.user_id, user.claims, user.token)
+            if not user_email:
+                raise HTTPException(400, "Enter a recipient email address.")
             req = req.model_copy(update={"to_email": user_email})
-        elif not req.to_email.strip():
-            raise HTTPException(400, "No email address found for your signed-in account.")
 
     uid = user.user_id if user else "local"
     tok = user.token if user else None
     payload = req.model_dump()
     if req.datetime_local is not None:
         payload["datetime_local"] = req.datetime_local.replace(tzinfo=None).isoformat(timespec="seconds")
+    raw_to = req.to_email.strip()
+    if raw_to:
+        first_to = raw_to.split(",")[0].strip()
+        origin = (request.headers.get("origin") or "").strip().rstrip("/") or None
+        payload["unsubscribe_url"] = _subs.unsubscribe_url(uid, first_to, base_url=origin)
     if req.preview_only:
         try:
             return _email.format_horoscope_email(payload, user_id=uid, token=tok)
@@ -410,6 +444,132 @@ def email_horoscope(req: EmailHoroscopeIn, user: auth.AuthUser | None = Depends(
         raise HTTPException(400, str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(502, f"SMTP send failed: {exc}") from exc
+
+
+# ---------- Custom-time Daily Horoscope Email Subscription System ----------
+class SubscriptionIn(BaseModel):
+    active: bool = True
+    to_email: str = ""
+    kind: Literal["rashi", "kundli"] = "kundli"
+    sign: str = "Aries"
+    kundli_id: str = ""
+    name: str | None = ""
+    datetime_local: datetime | None = None
+    tz: str = "Asia/Kolkata"
+    lat: float = 28.6139
+    lon: float = 77.2090
+    settings: SettingsIn = SettingsIn()
+    lang: Literal["en", "hi", "hinglish", "henglish"] = "en"
+    send_time: str = "07:00"
+    send_hour: int | None = Field(default=None, ge=0, le=23)
+    send_minute: int | None = Field(default=None, ge=0, le=59)
+
+
+@app.get("/subscriptions/horoscope")
+def subscription_get(user: auth.AuthUser | None = Depends(auth.optional_user)):
+    if auth.auth_enabled() and user is None:
+        raise HTTPException(401, "Sign in to manage your daily horoscope subscription.")
+    uid = user.user_id if user else "local"
+    items = _subs.list_subscriptions(uid)
+    saved = items[0] if items else None
+    smtp_ready = _email.status()["configured"]
+    if saved:
+        return {**saved, "items": items, "smtp_configured": smtp_ready}
+    email_addr = _email.resolve_user_email(user.user_id, user.claims, user.token) if user else ""
+    return {
+        "user_id": uid,
+        "active": False,
+        "to_email": email_addr or "",
+        "kind": "kundli",
+        "sign": "Aries",
+        "kundli_id": "",
+        "kundli_name": "",
+        "tz": "Asia/Kolkata",
+        "lang": "en",
+        "send_time": "07:00",
+        "send_hour": 7,
+        "send_minute": 0,
+        "last_sent_date": "",
+        "last_error": "",
+        "next_send_label": "",
+        "items": [],
+        "smtp_configured": smtp_ready,
+    }
+
+
+@app.put("/subscriptions/horoscope")
+@app.post("/subscriptions/horoscope")
+def subscription_put(req: SubscriptionIn, user: auth.AuthUser | None = Depends(auth.optional_user)):
+    if auth.auth_enabled():
+        if user is None:
+            raise HTTPException(401, "Sign in to manage your daily horoscope subscription.")
+        if not req.to_email.strip():
+            user_email = _email.resolve_user_email(user.user_id, user.claims, user.token)
+            if user_email:
+                req = req.model_copy(update={"to_email": user_email})
+            elif req.active:
+                raise HTTPException(400, "Enter an email address to subscribe.")
+
+    uid = user.user_id if user else "local"
+    payload = req.model_dump()
+    if req.datetime_local is not None:
+        payload["datetime_local"] = req.datetime_local.replace(tzinfo=None).isoformat(timespec="seconds")
+    try:
+        saved = _subs.save_subscription(uid, payload)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    return {**saved, "items": _subs.list_subscriptions(uid), "smtp_configured": _email.status()["configured"]}
+
+
+@app.delete("/subscriptions/horoscope")
+def subscription_delete(to_email: str = "", user: auth.AuthUser | None = Depends(auth.optional_user)):
+    if auth.auth_enabled() and user is None:
+        raise HTTPException(401, "Sign in to manage your daily horoscope subscription.")
+    uid = user.user_id if user else "local"
+    return {"deleted": _subs.delete_subscription(uid, to_email=to_email or None)}
+
+
+@app.post("/subscriptions/run")
+def subscription_run(request: Request):
+    secret = _os.environ.get("CRON_SECRET", "").strip()
+    if secret:
+        auth_hdr = request.headers.get("authorization", "")
+        if auth_hdr != f"Bearer {secret}":
+            raise HTTPException(401, "Invalid cron authorization token.")
+    elif auth.auth_enabled():
+        raise HTTPException(403, "Set CRON_SECRET to trigger scheduled subscriptions over HTTP.")
+    return _subs.process_due_subscriptions()
+
+
+@app.get("/subscriptions/unsubscribe")
+@app.post("/subscriptions/unsubscribe")
+def subscription_unsubscribe(token: str = "", format: str = ""):
+    verified = _subs.verify_unsubscribe_token(token)
+    if not verified:
+        if format == "json":
+            return JSONResponse({"unsubscribed": False, "error": "Invalid or expired unsubscribe link."}, status_code=400)
+        return HTMLResponse(
+            "<div style='font-family:system-ui,sans-serif;max-width:520px;margin:48px auto;padding:24px;"
+            "background:#fff;border:1px solid #e8e0d6;border-radius:12px;color:#2b2420'>"
+            "<h2 style='margin-top:0;color:#b23b3b'>Invalid unsubscribe link</h2>"
+            "<p>This unsubscribe link is invalid or incomplete. Manage subscriptions from the Daily Horoscope page.</p>"
+            "<a href='/horoscope' style='color:#c2571a;font-weight:600'>Open Daily Horoscope</a></div>",
+            status_code=400,
+        )
+    uid, email_addr = verified
+    removed = _subs.delete_subscription(uid, to_email=email_addr)
+    if format == "json":
+        return {"unsubscribed": True, "removed": removed, "to_email": email_addr}
+    return HTMLResponse(
+        "<div style='font-family:system-ui,sans-serif;max-width:520px;margin:48px auto;padding:24px;"
+        "background:#faf7f2;border:1px solid #e8e0d6;border-radius:12px;color:#2b2420'>"
+        "<div style='background:#fff;border-radius:10px;padding:20px;border:1px solid #e8e0d6'>"
+        "<h2 style='margin-top:0;color:#2f7d4f'>Unsubscribed</h2>"
+        f"<p>Daily horoscope emails to <b>{_html.escape(email_addr)}</b> have been stopped.</p>"
+        "<p style='color:#7a6f66;font-size:13px'>You can re-subscribe anytime from your Daily Horoscope page.</p>"
+        "<a href='/horoscope' style='display:inline-block;margin-top:8px;padding:8px 14px;background:#c2571a;"
+        "color:#fff;border-radius:8px;text-decoration:none;font-weight:600'>Back to Daily Horoscope</a></div></div>"
+    )
 
 
 @app.post("/report/tirtha")
