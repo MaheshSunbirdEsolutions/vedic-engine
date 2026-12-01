@@ -420,9 +420,16 @@ def upsert_profile_admin(user_id: str, *, email: str | None = None, full_name: s
 
 def delete_user_data_admin(user_id: str) -> None:
     """Admin-scoped cascade cleanup used by Clerk user.deleted webhook."""
+    delete_user_data(user_id, force_admin=True)
+
+
+def delete_user_data(user_id: str, *, token: str | None = None, force_admin: bool = False) -> None:
+    """Delete all stored kundlis and profile data for `user_id`."""
     if use_supabase():
-        _sb_request("DELETE", "kundlis", params={"user_id": f"eq.{user_id}"}, admin=True)
-        _sb_request("DELETE", "profiles", params={"id": f"eq.{user_id}"}, admin=True)
+        use_admin = force_admin or bool(_secret_key())
+        sb_tok = None if use_admin else token
+        _sb_request("DELETE", "kundlis", params={"user_id": f"eq.{user_id}"}, token=sb_tok, admin=use_admin)
+        _sb_request("DELETE", "profiles", params={"id": f"eq.{user_id}"}, token=sb_tok, admin=use_admin)
         return
 
     with _conn() as c:

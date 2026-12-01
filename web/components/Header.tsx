@@ -41,7 +41,18 @@ export default function Header() {
             {lang === "hi" ? "साइन इन" : "Sign in"}
           </Link>
         )}
-        {isLoaded && isSignedIn && <UserButton />}
+        {isLoaded && isSignedIn && (
+          <>
+            <Link
+              href="/account"
+              className={path === "/account" ? "btn" : "btn light"}
+              style={{ padding: "6px 12px" }}
+            >
+              {lang === "hi" ? "खाता" : "Account"}
+            </Link>
+            <UserButton />
+          </>
+        )}
       </div>
     </header>
   );

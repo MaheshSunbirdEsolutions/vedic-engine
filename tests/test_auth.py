@@ -173,3 +173,44 @@ def test_clerk_webhook_dispatch(monkeypatch):
     c = TestClient(app)
     r = c.post("/webhooks/clerk", json={})
     assert r.status_code == 200 and events == [("upsert", "user_99", {"email": "aarav@example.com", "full_name": "Aarav Sharma"})]
+
+
+def test_delete_me_wipes_user_data_and_calls_clerk(monkeypatch, clerk_auth):
+    from vedic_engine import subscriptions
+
+    c = TestClient(app)
+    h_alice = {"Authorization": f"Bearer {clerk_auth('user_alice')}"}
+    h_bob = {"Authorization": f"Bearer {clerk_auth('user_bob')}"}
+
+    assert c.delete("/me").status_code == 401
+    assert c.get("/me", headers=h_alice).status_code == 200
+    assert c.post("/kundlis", json=BIRTH, headers=h_alice).status_code == 201
+    assert c.post("/kundlis", json=BIRTH, headers=h_bob).status_code == 201
+    subscriptions.save_subscription("user_alice", {**BIRTH, "to_email": "alice@example.com", "active": True})
+
+    # If Clerk API fails, DB data must remain untouched and return 502.
+    monkeypatch.setenv("CLERK_SECRET_KEY", "sk_test_123")
+    monkeypatch.setattr(
+        httpx,
+        "delete",
+        lambda *_a, **_kw: httpx.Response(500, request=httpx.Request("DELETE", "https://api.clerk.com/v1/users/user_alice")),
+    )
+    assert c.delete("/me", headers=h_alice).status_code == 502
+    assert len(c.get("/kundlis", headers=h_alice).json()) == 1
+
+    # When Clerk API succeeds, Clerk user, profile, kundlis, and subscriptions are deleted; Bob stays intact.
+    deleted_urls = []
+
+    def fake_clerk_delete(url, **kw):
+        deleted_urls.append((url, kw.get("headers")))
+        return httpx.Response(200, json={"deleted": True}, request=httpx.Request("DELETE", url))
+
+    monkeypatch.setattr(httpx, "delete", fake_clerk_delete)
+    res = c.delete("/me", headers=h_alice)
+    assert res.status_code == 200
+    assert res.json() == {"deleted": "user_alice", "clerk_deleted": True}
+    assert deleted_urls == [("https://api.clerk.com/v1/users/user_alice", {"Authorization": "Bearer sk_test_123"})]
+    assert c.get("/kundlis", headers=h_alice).json() == []
+    assert store.get_profile("user_alice") is None
+    assert subscriptions.list_subscriptions("user_alice") == []
+    assert len(c.get("/kundlis", headers=h_bob).json()) == 1
