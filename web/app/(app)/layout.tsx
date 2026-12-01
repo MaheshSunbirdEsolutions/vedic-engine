@@ -15,6 +15,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <span>·</span>
           <Link href="/terms-of-service">Terms of Service</Link>
           <span>·</span>
+          <Link href="/account">Delete Account</Link>
+          <span>·</span>
           <a href="mailto:office@sunbirdesolutions.com">office@sunbirdesolutions.com</a>
         </footer>
       </div>

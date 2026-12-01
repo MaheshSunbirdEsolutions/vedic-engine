@@ -11,6 +11,7 @@ import sys
 from typing import Literal
 
 import geonamescache
+import httpx as _httpx
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -699,6 +700,33 @@ def me_update(body: ProfileUpdateIn, user: auth.AuthUser = Depends(auth.require_
     return store.update_profile(user.user_id, body.model_dump(exclude_none=True), token=user.token)
 
 
+@app.delete("/me")
+def me_delete(user: auth.AuthUser = Depends(auth.require_user)):
+    """Permanently delete the authenticated user's Clerk account, profile, saved kundlis, and subscriptions."""
+    if auth.auth_enabled() and user.user_id == "local":
+        raise HTTPException(401, "Sign in to delete your account.")
+
+    clerk_deleted = False
+    secret = _os.environ.get("CLERK_SECRET_KEY", "").strip()
+    if secret and user.user_id != "local":
+        try:
+            resp = _httpx.delete(
+                f"https://api.clerk.com/v1/users/{user.user_id}",
+                headers={"Authorization": f"Bearer {secret}"},
+                timeout=10.0,
+            )
+        except _httpx.HTTPError as exc:
+            raise HTTPException(502, f"Unable to delete Clerk account: {exc}") from exc
+        if resp.status_code not in (200, 204, 404):
+            raise HTTPException(502, f"Clerk rejected account deletion (status {resp.status_code}).")
+        clerk_deleted = True
+
+    store.delete_user_data(user.user_id, token=user.token)
+    _subs.delete_subscription(user.user_id)
+    _email.clear_user_email_cache(user.user_id)
+    return {"deleted": user.user_id, "clerk_deleted": clerk_deleted}
+
+
 def _clerk_primary_email(data: dict) -> str | None:
     emails = data.get("email_addresses") or []
     primary_id = data.get("primary_email_address_id")
@@ -723,6 +751,8 @@ async def clerk_webhook(request: Request):
         store.upsert_profile_admin(uid, email=_clerk_primary_email(data), full_name=name)
     elif etype == "user.deleted":
         store.delete_user_data_admin(uid)
+        _subs.delete_subscription(uid)
+        _email.clear_user_email_cache(uid)
     return {"ok": True, "type": etype}
 
 

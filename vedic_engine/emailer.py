@@ -75,6 +75,11 @@ def resolve_user_email(user_id: str, claims: dict | None = None, token: str | No
     return None
 
 
+def clear_user_email_cache(user_id: str) -> None:
+    """Remove any cached Clerk email for `user_id`."""
+    _CLERK_EMAIL_CACHE.pop(user_id, None)
+
+
 def env_config() -> dict:
     if load_dotenv and _ROOT_ENV.exists():
         load_dotenv(_ROOT_ENV, override=False)

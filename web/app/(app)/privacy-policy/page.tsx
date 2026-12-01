@@ -59,7 +59,7 @@ const SECTIONS: LegalSection[] = [
     heading: "6. Data Retention & Account Deletion",
     paragraphs: [
       "Saved Kundli charts remain in your account until you delete them directly inside the app or web dashboard.",
-      `You may request permanent deletion of your Jyotish Lab account and all associated profile and Kundli data at any time by emailing ${CONTACT_EMAIL} from your registered email address or writing to ${CONTACT_ADDRESS}. Verified deletion requests are processed promptly and remove your stored profile and Kundli records from our active databases.`,
+      `You can permanently delete your entire account and all associated profile, Kundli, and subscription data anytime via Account -> Delete account on the web (/account) or Settings -> Account -> Delete account inside the Jyotish Lab mobile app, or by emailing ${CONTACT_EMAIL} from your registered email address (or writing to ${CONTACT_ADDRESS}). Verified deletion requests remove your stored profile, Kundli records, subscriptions, and login identity from our active systems.`,
     ],
   },
   {
