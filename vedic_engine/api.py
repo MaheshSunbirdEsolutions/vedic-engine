@@ -618,7 +618,7 @@ def report_nakshatra(b: ReportIn):
 def report_bhrigu(b: ReportIn):
     from . import bhrigu
     c = build_chart(_birth(b), b.tz, b.lat, b.lon, b.settings.to())
-    return bhrigu.report(c)
+    return bhrigu.report(c, lang=b.lang)
 
 
 # ---------- questions & answers ----------
