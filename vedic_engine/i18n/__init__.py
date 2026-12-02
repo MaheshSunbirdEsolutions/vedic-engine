@@ -18,13 +18,18 @@ LANGS = ("en", "hi")
 
 
 @functools.lru_cache(maxsize=None)
-def load(lang: str) -> dict:
-    if lang not in LANGS:
-        raise ValueError(f"unsupported language '{lang}'")
+def _load_cached(lang: str, _mtime_ns: int) -> dict:
     data = yaml.safe_load((DIR / f"{lang}.yaml").read_text(encoding="utf-8")) or {}
     for k in ("ui", "terms", "abbr", "rules"):
         data.setdefault(k, {})
     return data
+
+
+def load(lang: str) -> dict:
+    if lang not in LANGS:
+        raise ValueError(f"unsupported language '{lang}'")
+    mtime_ns = (DIR / f"{lang}.yaml").stat().st_mtime_ns
+    return _load_cached(lang, mtime_ns)
 
 
 def term(lang: str, value: str) -> str:
