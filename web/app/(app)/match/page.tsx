@@ -2,25 +2,134 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { ApiError, api, birthOf, type Kundli } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import BirthForm from "@/components/BirthForm";
 
-function Person({ title, saved, value, onChange }: { title: string; saved: Kundli[]; value: Kundli | null; onChange: (k: Kundli | null) => void }) {
+function Person({
+  title,
+  saved,
+  value,
+  onChange,
+  onSaveNew,
+  onEdit,
+  onDelete,
+  busy,
+}: {
+  title: string;
+  saved: Kundli[];
+  value: Kundli | null;
+  onChange: (k: Kundli | null) => void;
+  onSaveNew: (k: Kundli) => Promise<void> | void;
+  onEdit: (orig: Kundli, updated: Kundli) => Promise<void> | void;
+  onDelete: (k: Kundli) => Promise<void> | void;
+  busy?: boolean;
+}) {
   const { t } = useI18n();
-  const [manual, setManual] = useState(false);
+  const [mode, setMode] = useState<"none" | "new" | "edit">("none");
+
   return (
     <div className="card">
       <h2>{title}</h2>
       <label>{t("choose_saved")}</label>
-      <select value={value?.id || ""} onChange={(e) => onChange(saved.find((k) => k.id === e.target.value) || null)}>
+      <select
+        value={value?.id || ""}
+        onChange={(e) => {
+          setMode("none");
+          onChange(saved.find((k) => k.id === e.target.value) || null);
+        }}
+      >
         <option value="">—</option>
-        {saved.map((k) => <option key={k.id} value={k.id}>{k.name} · {k.datetime_local.slice(0, 10)}</option>)}
+        {saved.map((k) => (
+          <option key={k.id} value={k.id}>
+            {k.name} · {k.datetime_local.slice(0, 10)}
+          </option>
+        ))}
       </select>
-      {value && !value.id && <p className="note">{value.name} · {value.datetime_local.replace("T", " ")} · {value.place}</p>}
-      <button className="ghost" onClick={() => setManual(!manual)}>{t("new_kundli")} …</button>
-      {manual && <BirthForm compact submitLabel="OK" onSubmit={(k) => { onChange(k); setManual(false); }} onCancel={() => setManual(false)} />}
+
+      {value && (
+        <p className="note" style={{ marginTop: 8, marginBottom: 6 }}>
+          {value.name} · {value.datetime_local.replace("T", " ")} · {value.place || value.tz}
+          {!value.id && <span className="chip mixed" style={{ marginLeft: 6 }}>{t("unsaved")}</span>}
+        </p>
+      )}
+
+      <div className="btnrow" style={{ marginTop: 6 }}>
+        {value && !value.id && (
+          <button
+            type="button"
+            className="btn"
+            disabled={busy}
+            onClick={() => void onSaveNew(value)}
+          >
+            {t("save")}
+          </button>
+        )}
+        {value && (
+          <>
+            <button
+              type="button"
+              className="btn light"
+              disabled={busy}
+              onClick={() => setMode((m) => (m === "edit" ? "none" : "edit"))}
+            >
+              {mode === "edit" ? t("cancel") : t("edit")}
+            </button>
+            <button
+              type="button"
+              className="btn danger"
+              disabled={busy}
+              onClick={() => {
+                setMode("none");
+                void onDelete(value);
+              }}
+            >
+              {value.id ? t("delete") : t("remove")}
+            </button>
+          </>
+        )}
+        <button
+          type="button"
+          className="ghost"
+          disabled={busy}
+          onClick={() => setMode((m) => (m === "new" ? "none" : "new"))}
+        >
+          {mode === "new" ? t("cancel") : `+ ${t("new_kundli")} …`}
+        </button>
+      </div>
+
+      {mode === "edit" && value && (
+        <div style={{ marginTop: 10 }}>
+          <BirthForm
+            key={`edit-${value.id || "manual"}-${value.updated_at || value.datetime_local}`}
+            initial={value}
+            compact
+            submitLabel={value.id ? t("update") : "OK"}
+            onSubmit={async (nk) => {
+              await onEdit(value, nk);
+              setMode("none");
+            }}
+            onCancel={() => setMode("none")}
+          />
+        </div>
+      )}
+
+      {mode === "new" && (
+        <div style={{ marginTop: 10 }}>
+          <BirthForm
+            key="new"
+            compact
+            submitLabel="OK"
+            onSubmit={(k) => {
+              onChange(k);
+              setMode("none");
+            }}
+            onCancel={() => setMode("none")}
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -28,11 +137,15 @@ function Person({ title, saved, value, onChange }: { title: string; saved: Kundl
 export default function Match() {
   const { t, T, lang } = useI18n();
   const { isLoaded, isSignedIn, userId } = useAuth();
+  const router = useRouter();
   const [saved, setSaved] = useState<Kundli[]>([]);
   const [g, setG] = useState<Kundli | null>(null);
   const [b, setB] = useState<Kundli | null>(null);
   const [m, setM] = useState<any>(null);
+  const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState("");
   const [err, setErr] = useState("");
+  const flash = (msg: string) => { setToast(msg); setTimeout(() => setToast(""), 2200); };
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -44,12 +157,95 @@ export default function Match() {
       });
   }, [isLoaded, isSignedIn, userId, t]);
 
+  const matchPair = async (groom: Kundli, bride: Kundli) => {
+    setM(await api("/match", { groom: birthOf(groom), bride: birthOf(bride) }));
+  };
+
   const run = async () => {
     if (!g) return setErr(t("complete_groom"));
     if (!b) return setErr(t("complete_bride"));
     setErr("");
-    try { setM(await api("/match", { groom: birthOf(g), bride: birthOf(b) })); } catch (e: any) { setErr(e.message); }
+    try {
+      await matchPair(g, b);
+    } catch (e: any) {
+      setErr(e.message);
+    }
   };
+
+  const handleSaveNew = async (side: "groom" | "bride", k: Kundli) => {
+    setErr("");
+    if (!isSignedIn) {
+      router.push(`/sign-in?redirect_url=${encodeURIComponent("/match")}`);
+      return;
+    }
+    setBusy(true);
+    try {
+      const created = await api<Kundli>("/kundlis", k);
+      setSaved((prev) => [created, ...prev]);
+      if (side === "groom") setG(created);
+      else setB(created);
+      flash(t("saved_ok"));
+    } catch (e: any) {
+      setErr(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleEdit = async (side: "groom" | "bride", orig: Kundli, nk: Kundli) => {
+    setErr("");
+    const merged: Kundli = { ...nk, id: orig.id };
+    let next = merged;
+    if (orig.id && isSignedIn) {
+      setBusy(true);
+      try {
+        next = await api<Kundli>(`/kundlis/${orig.id}`, merged, "PUT");
+        setSaved((prev) => prev.map((it) => (it.id === orig.id ? next : it)));
+        flash(t("saved_ok"));
+      } catch (e: any) {
+        setErr(e.message);
+        setBusy(false);
+        return;
+      } finally {
+        setBusy(false);
+      }
+    }
+    const nextG = side === "groom" || (orig.id && g?.id === orig.id) ? next : g;
+    const nextB = side === "bride" || (orig.id && b?.id === orig.id) ? next : b;
+    setG(nextG);
+    setB(nextB);
+    if (m && nextG && nextB) {
+      try {
+        await matchPair(nextG, nextB);
+      } catch (e: any) {
+        setErr(e.message);
+      }
+    }
+  };
+
+  const handleDelete = async (side: "groom" | "bride", k: Kundli) => {
+    setErr("");
+    if (k.id) {
+      if (!confirm(t("confirm_delete"))) return;
+      setBusy(true);
+      try {
+        await api(`/kundlis/${k.id}`, undefined, "DELETE");
+        setSaved((prev) => prev.filter((it) => it.id !== k.id));
+        if (g?.id === k.id) setG(null);
+        if (b?.id === k.id) setB(null);
+        setM(null);
+      } catch (e: any) {
+        setErr(e.message);
+      } finally {
+        setBusy(false);
+      }
+    } else {
+      if (side === "groom") setG(null);
+      else setB(null);
+      setM(null);
+    }
+  };
+
   const ok = m && m.total >= 18;
   return (
     <div className="page"><section className="card">
@@ -62,11 +258,30 @@ export default function Match() {
         </p>
       )}
       <div className="grid2">
-        <Person title={t("groom")} saved={saved} value={g} onChange={setG} />
-        <Person title={t("bride")} saved={saved} value={b} onChange={setB} />
+        <Person
+          title={t("groom")}
+          saved={saved}
+          value={g}
+          onChange={(k) => { setG(k); setM(null); }}
+          onSaveNew={(k) => handleSaveNew("groom", k)}
+          onEdit={(orig, nk) => handleEdit("groom", orig, nk)}
+          onDelete={(k) => handleDelete("groom", k)}
+          busy={busy}
+        />
+        <Person
+          title={t("bride")}
+          saved={saved}
+          value={b}
+          onChange={(k) => { setB(k); setM(null); }}
+          onSaveNew={(k) => handleSaveNew("bride", k)}
+          onEdit={(orig, nk) => handleEdit("bride", orig, nk)}
+          onDelete={(k) => handleDelete("bride", k)}
+          busy={busy}
+        />
       </div>
-      <button className="btn" style={{ marginTop: 12 }} onClick={run}>{t("match_btn")}</button>
+      <button className="btn" style={{ marginTop: 12 }} onClick={run} disabled={busy}>{t("match_btn")}</button>
       {err && <p className="err" style={{ display: "block" }}>{err}</p>}
+      {toast && <div className="toast">{toast}</div>}
       {m && <div style={{ marginTop: 18 }}>
         <div className="summary">
           <div className="stat"><span>{t("guna_milan")}</span><div className="big">{m.total}<span style={{ fontSize: 18, color: "var(--muted)" }}> / 36</span></div></div>
