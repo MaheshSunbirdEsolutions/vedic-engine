@@ -462,3 +462,7 @@ ui:
   sub_last_sent: "Last sent"
   sub_auto_chk: "Also subscribe for daily automatic email at"
   lang_hinglish: "Hinglish (English + Hindi)"
+  dasha_vimshottari: "Vimshottari Dasha"
+  dasha_chara: "Char Dasha (Jaimini)"
+  dasha_yogini: "Yogini Dasha"
+  dasha_lalkitab: "Lal Kitab Condition"
