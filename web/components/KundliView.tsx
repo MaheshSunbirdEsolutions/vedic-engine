@@ -29,7 +29,7 @@ export default function KundliView({ initial }: { initial: K }) {
   useEffect(() => {
     const b = birthOf(k);
     setData(null); setErr("");
-    Promise.all([api("/chart", b), api("/dasha", { ...b, levels: 3, at: nowIn(k.tz) }), api("/sade-sati", b)])
+    Promise.all([api("/chart", b), api("/dasha", { ...b, levels: 4, at: nowIn(k.tz) }), api("/sade-sati", b)])
       .then(([chart, dasha, sade]) => setData({ chart, dasha, sade })).catch((e) => setErr(e.message));
   }, [k.datetime_local, k.tz, k.lat, k.lon, k.settings?.ayanamsa, k.settings?.node]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {

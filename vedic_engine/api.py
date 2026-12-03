@@ -83,7 +83,7 @@ def chart(b: BirthIn):
 
 
 class DashaIn(BirthIn):
-    levels: int = Field(3, ge=1, le=3)
+    levels: int = Field(3, ge=1, le=4)
     at: datetime | None = None
 
 
@@ -100,7 +100,7 @@ class DashaSystemsIn(BirthIn):
 
 @app.post("/dasha/systems")
 def dasha_systems(b: DashaSystemsIn):
-    """Additional Dasha systems: Char Dasha (Jaimini), Yogini Dasha, and Lal Kitab Condition."""
+    """Additional Dasha systems: Char Dasha (Jaimini), Yogini Dasha, and Lal Kitab Dasha."""
     from . import dasha_systems as _ds
     s = b.settings.to()
     birth = b.datetime_local.replace(tzinfo=None)
@@ -109,7 +109,7 @@ def dasha_systems(b: DashaSystemsIn):
     return {
         "chara": _ds.chara_dasha(c, birth, b.tz, s, at=now),
         "yogini": _ds.yogini_dasha(birth, b.tz, s, levels=3, at=now),
-        "lal_kitab": _ds.lal_kitab_condition(c, birth, at=now, lang=b.lang),
+        "lal_kitab": _ds.lal_kitab_dasha(c, birth, b.tz, s, levels=2, at=now),
     }
 
 

@@ -1,4 +1,4 @@
-"""Tests for Chara Dasha (Jaimini), Yogini Dasha, and Lal Kitab Conditions."""
+"""Tests for Chara Dasha (Jaimini), Yogini Dasha, and Lal Kitab Dasha."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -28,7 +28,7 @@ def test_yogini_dasha_cycle_and_starting_lords():
     assert len(y["mahadashas"][0]["sub"]) == 8
 
 
-def test_chara_dasha_and_lal_kitab_conditions():
+def test_chara_dasha_and_lal_kitab_dasha():
     c = chart.build_chart(BIRTH_DT, "Asia/Kolkata", 28.6139, 77.2090)
     ch = ds.chara_dasha(c, BIRTH_DT, "Asia/Kolkata", at=AT_DT)
     assert ch["direction"] in ("direct", "reverse")
@@ -38,10 +38,13 @@ def test_chara_dasha_and_lal_kitab_conditions():
     assert len(ch["current"]) == 2
     assert len(ch["karakas"]) == 8
 
-    lk = ds.lal_kitab_condition(c, BIRTH_DT, at=AT_DT, lang="en")
-    assert len(lk["planets"]) == 9
-    assert sum(x["years"] for x in lk["cycle_35"][:9]) == 35
-    assert lk["summary"]["current_chakra"] in [p["planet"] for p in lk["planets"]]
+    lk = ds.lal_kitab_dasha(c, BIRTH_DT, "Asia/Kolkata", levels=2, at=AT_DT)
+    assert lk["system"] == "Lal Kitab Dasha"
+    assert lk["cycle_years"] == 35
+    assert len(lk["mahadashas"]) == 27  # 3 cycles * 9 planets
+    assert sum(x["years"] for x in lk["mahadashas"][:9]) == 35
+    assert len(lk["mahadashas"][0]["sub"]) == 9
+    assert len(lk["current"]) == 2
 
 
 def test_dasha_systems_api_and_i18n():
@@ -58,10 +61,12 @@ def test_dasha_systems_api_and_i18n():
     body = r.json()
     assert {"chara", "yogini", "lal_kitab"} <= set(body)
     assert len(body["yogini"]["mahadashas"]) == 24
-    assert len(body["lal_kitab"]["planets"]) == 9
+    assert len(body["lal_kitab"]["mahadashas"]) == 27
+    assert body["lal_kitab"]["system"] == "Lal Kitab Dasha"
 
     en = client.get("/i18n/en").json()["ui"]
     hi = client.get("/i18n/hi").json()["ui"]
     for key in ("dasha_vimshottari", "dasha_chara", "dasha_yogini", "dasha_lalkitab"):
         assert key in en and key in hi
         assert en[key] != hi[key]
+    assert en["dasha_lalkitab"] == "Lal Kitab Dasha"

@@ -67,7 +67,14 @@ export function DashaTab({ d, kundli }: { d: any; kundli?: K }) {
   const [openMd, setOpenMd] = useState<Record<number, boolean>>(() => Object.fromEntries(d.mahadashas.map((m: any, i: number) => [i, isCurrent(m)])));
   const [openAd, setOpenAd] = useState<Record<string, boolean>>(() => {
     const o: Record<string, boolean> = {};
-    d.mahadashas.forEach((m: any, i: number) => m.sub.forEach((a: any, j: number) => { if (isCurrent(a)) o[`${i}-${j}`] = true; }));
+    d.mahadashas.forEach((m: any, i: number) => (m.sub || []).forEach((a: any, j: number) => { if (isCurrent(a)) o[`${i}-${j}`] = true; }));
+    return o;
+  });
+  const [openPd, setOpenPd] = useState<Record<string, boolean>>(() => {
+    const o: Record<string, boolean> = {};
+    d.mahadashas.forEach((m: any, i: number) => (m.sub || []).forEach((a: any, j: number) => (a.sub || []).forEach((p: any, k: number) => {
+      if (isCurrent(p)) o[`${i}-${j}-${k}`] = true;
+    })));
     return o;
   });
 
@@ -77,6 +84,7 @@ export function DashaTab({ d, kundli }: { d: any; kundli?: K }) {
   const [openChara, setOpenChara] = useState<Record<number, boolean>>({});
   const [openYogMd, setOpenYogMd] = useState<Record<number, boolean>>({});
   const [openYogAd, setOpenYogAd] = useState<Record<string, boolean>>({});
+  const [openLkMd, setOpenLkMd] = useState<Record<number, boolean>>({});
 
   const lbl = (k: string, en: string, hi: string) => {
     const v = t(k);
@@ -87,7 +95,7 @@ export function DashaTab({ d, kundli }: { d: any; kundli?: K }) {
   useEffect(() => {
     if (!kundli || !birthKey) return;
     const cached = DASHA_SYS_CACHE.get(birthKey);
-    if (cached) { setExtra(cached); setExtraErr(""); return; }
+    if (cached?.lal_kitab?.mahadashas) { setExtra(cached); setExtraErr(""); return; }
     let cancelled = false;
     setExtraErr("");
     api("/dasha/systems", { ...birthOf(kundli), lang, at: nowIn(kundli.tz) })
@@ -110,13 +118,14 @@ export function DashaTab({ d, kundli }: { d: any; kundli?: K }) {
           });
           setOpenYogMd(yMdInit);
           setOpenYogAd(yAdInit);
+          const lkInit: Record<number, boolean> = {};
+          res.lal_kitab?.mahadashas?.forEach((m: any, i: number) => { if (isCurrent(m) || m.current) lkInit[i] = true; });
+          setOpenLkMd(lkInit);
         }
       })
       .catch((e: any) => { if (!cancelled) setExtraErr(e.message); });
     return () => { cancelled = true; };
   }, [birthKey]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const LK_STAT: Record<string, string> = { benefic: "good", malefic: "bad", mixed: "mixed" };
 
   return (
     <div>
@@ -125,7 +134,7 @@ export function DashaTab({ d, kundli }: { d: any; kundli?: K }) {
           <button className={sys === "vim" ? "on" : ""} onClick={() => setSys("vim")}>{lbl("dasha_vimshottari", "Vimshottari Dasha", "विंशोत्तरी दशा")}</button>
           <button className={sys === "chara" ? "on" : ""} onClick={() => setSys("chara")}>{lbl("dasha_chara", "Char Dasha (Jaimini)", "चर दशा (जैमिनी)")}</button>
           <button className={sys === "yogini" ? "on" : ""} onClick={() => setSys("yogini")}>{lbl("dasha_yogini", "Yogini Dasha", "योगिनी दशा")}</button>
-          <button className={sys === "lalkitab" ? "on" : ""} onClick={() => setSys("lalkitab")}>{lbl("dasha_lalkitab", "Lal Kitab Condition", "लाल किताब स्थिति")}</button>
+          <button className={sys === "lalkitab" ? "on" : ""} onClick={() => setSys("lalkitab")}>{lbl("dasha_lalkitab", "Lal Kitab Dasha", "लाल किताब दशा")}</button>
         </div>
       )}
 
@@ -140,12 +149,21 @@ export function DashaTab({ d, kundli }: { d: any; kundli?: K }) {
             <tr><th>{t("period")}</th><th>{t("start")}</th><th>{t("end")}</th></tr>
             {d.mahadashas.map((md: any, i: number) => [
               <tr key={`m${i}`} className={`dasha-row ${isCurrent(md) ? "cur" : ""}`} onClick={() => setOpenMd({ ...openMd, [i]: !openMd[i] })}>
-                <td><b>{T(md.lord)}</b> {t("mahadasha")}</td><td>{fmtD(md.start)}</td><td>{fmtD(md.end)}</td></tr>,
-              ...(openMd[i] ? md.sub.flatMap((ad: any, j: number) => [
+                <td><b>{T(md.lord)}</b> {t("mahadasha")} <span className="chip gray">MD</span></td><td>{fmtD(md.start)}</td><td>{fmtD(md.end)}</td></tr>,
+              ...(openMd[i] ? (md.sub || []).flatMap((ad: any, j: number) => [
                 <tr key={`a${i}-${j}`} className={`dasha-row lvl2 ${isCurrent(ad) ? "cur" : ""}`} onClick={() => setOpenAd({ ...openAd, [`${i}-${j}`]: !openAd[`${i}-${j}`] })}>
-                  <td>{T(md.lord)} – {T(ad.lord)}</td><td>{fmtD(ad.start)}</td><td>{fmtD(ad.end)}</td></tr>,
-                ...(openAd[`${i}-${j}`] ? (ad.sub || []).map((pd: any, k: number) => (
-                  <tr key={`p${i}-${j}-${k}`} className={`lvl3 ${isCurrent(pd) ? "cur" : ""}`}><td>{T(ad.lord)} – {T(pd.lord)}</td><td>{fmtD(pd.start)}</td><td>{fmtD(pd.end)}</td></tr>)) : []),
+                  <td>{T(md.lord)} – {T(ad.lord)} <span className="chip gray">AD</span></td><td>{fmtD(ad.start)}</td><td>{fmtD(ad.end)}</td></tr>,
+                ...(openAd[`${i}-${j}`] ? (ad.sub || []).flatMap((pd: any, k: number) => [
+                  <tr key={`p${i}-${j}-${k}`} className={`dasha-row lvl3 ${isCurrent(pd) ? "cur" : ""}`} onClick={() => setOpenPd({ ...openPd, [`${i}-${j}-${k}`]: !openPd[`${i}-${j}-${k}`] })}>
+                    <td>{T(md.lord)} – {T(ad.lord)} – {T(pd.lord)} <span className="chip gray">PD</span></td><td>{fmtD(pd.start)}</td><td>{fmtD(pd.end)}</td></tr>,
+                  ...(openPd[`${i}-${j}-${k}`] ? (pd.sub || []).map((sd: any, l: number) => (
+                    <tr key={`s${i}-${j}-${k}-${l}`} className={`lvl4 ${isCurrent(sd) ? "cur" : ""}`}>
+                      <td>{T(ad.lord)} – {T(pd.lord)} – {T(sd.lord)} <span className="chip gray">SD</span></td>
+                      <td>{fmtD(sd.start)} {sd.start.slice(11, 16)}</td>
+                      <td>{fmtD(sd.end)} {sd.end.slice(11, 16)}</td>
+                    </tr>
+                  )) : []),
+                ]) : []),
               ]) : []),
             ])}
           </tbody></table>
@@ -236,67 +254,51 @@ export function DashaTab({ d, kundli }: { d: any; kundli?: K }) {
         </div>
       )}
 
-      {sys === "lalkitab" && extra?.lal_kitab && (
-        <div>
-          <div className="summary">
-            <div className="stat"><span>{lang === "hi" ? "वर्षफल आयु" : "Varshphal Age"}</span><b>{extra.lal_kitab.age}</b></div>
-            <div className="stat"><span>{lang === "hi" ? "35-वर्ष चक्र ग्रह" : "35-Yr Chakra Planet"}</span><b>{T(extra.lal_kitab.summary.current_chakra || "—")}</b></div>
-            <div className="stat"><span>{lang === "hi" ? "पक्का घर ग्रह" : "Pakka Ghar Planets"}</span><b>{extra.lal_kitab.summary.pakka.map(T).join(", ") || "—"}</b></div>
-            <div className="stat"><span>{lang === "hi" ? "सोए घर (रिक्त)" : "Sleeping Houses"}</span><b>{extra.lal_kitab.empty_houses.join(", ") || t("none")}</b></div>
-          </div>
-
-          {extra.lal_kitab.special?.length > 0 && (
-            <div style={{ marginBottom: 14 }}>
-              {extra.lal_kitab.special.map((sp: any) => (
-                <div key={sp.id} className="finding mixed">
-                  <h4>{sp.name}</h4>
-                  <p>{sp.note}</p>
-                </div>
-              ))}
+      {sys === "lalkitab" && extra?.lal_kitab && (() => {
+        const lk = extra.lal_kitab;
+        const periods: any[] = lk.mahadashas || lk.cycle_35 || [];
+        const curArr: string[] = Array.isArray(lk.current) ? lk.current : (lk.summary?.current_chakra ? [lk.summary.current_chakra] : []);
+        return (
+          <div>
+            <div className="summary">
+              <div className="stat"><span>{lang === "hi" ? "चक्र अवधि" : "Cycle Length"}</span><b>{lk.cycle_years ?? 35} {lang === "hi" ? "वर्ष" : "yrs"}</b></div>
+              <div className="stat"><span>{lang === "hi" ? "वर्षफल आयु" : "Varshphal Age"}</span><b>{lk.age}</b></div>
+              <div className="stat"><span>{t("running_now")}</span><b>{curArr.map(T).join(" / ") || "—"}</b></div>
+              {lk.current_cycle && <div className="stat"><span>{lang === "hi" ? "चक्र संख्या" : "Cycle"}</span><b>#{lk.current_cycle}</b></div>}
             </div>
-          )}
-
-          <h3>{lang === "hi" ? "लाल किताब ग्रह स्थिति (अवस्था व वर्षफल)" : "Lal Kitab Planetary Conditions"}</h3>
-          <div style={{ overflow: "auto", marginBottom: 18 }}>
-            <table><tbody>
-              <tr>
-                <th>{t("graha")}</th>
-                <th>{lang === "hi" ? "जन्म भाव" : "Natal House"}</th>
-                <th>{lang === "hi" ? "वार्षिक भाव" : "Varshphal"}</th>
-                <th>{t("dignity")}</th>
-                <th>{lang === "hi" ? "जाग्रत / सोया" : "Awake / Sleeping"}</th>
-                <th>{lang === "hi" ? "फल प्रकृति" : "Status"}</th>
-              </tr>
-              {extra.lal_kitab.planets.map((p: any) => (
-                <tr key={p.planet}>
-                  <td><b>{T(p.planet)}</b>{p.pakka_ghar && <span className="chip good"> {lang === "hi" ? "पक्का" : "Pakka"}</span>}</td>
-                  <td>{p.natal_house}</td>
-                  <td><b>{p.annual_house}</b></td>
-                  <td>{p.dignity_label}</td>
-                  <td>{p.state_label}{p.aspected_by.length > 0 && <span className="note"> ({p.aspected_by.map(T).join(", ")})</span>}</td>
-                  <td><span className={`chip ${LK_STAT[p.status] || "gray"}`}>{p.status === "benefic" ? (lang === "hi" ? "नेक (शुभ)" : "Benefic") : p.status === "malefic" ? (lang === "hi" ? "बद (कठिन)" : "Malefic") : t("mixed")}</span></td>
+            <p className="note">{lang === "hi" ? "अंतरदशा देखने के लिए किसी महादशा पर क्लिक करें (35-वर्षीय लाल किताब चक्र: शनि 6 · राहु 6 · केतु 3 · गुरु 6 · सूर्य 2 · चंद्र 1 · शुक्र 3 · मंगल 6 · बुध 2 वर्ष)।" : "Click any Mahadasha to expand its 9 Antardashas (35-year Lal Kitab cycle: Saturn 6 · Rahu 6 · Ketu 3 · Jupiter 6 · Sun 2 · Moon 1 · Venus 3 · Mars 6 · Mercury 2 yrs)."}</p>
+            <div style={{ overflow: "auto" }}>
+              <table><tbody>
+                <tr>
+                  <th>{t("period")}</th>
+                  <th>{lang === "hi" ? "चक्र / आयु" : "Cycle / Age"}</th>
+                  <th>{lang === "hi" ? "भाव (जन्म → वार्षिक)" : "House (Natal → Annual)"}</th>
+                  <th>{t("start")}</th>
+                  <th>{t("end")}</th>
                 </tr>
-              ))}
-            </tbody></table>
+                {periods.map((md: any, i: number) => [
+                  <tr key={`lkm${i}`} className={`dasha-row ${isCurrent(md) || md.current ? "cur" : ""}`} onClick={() => setOpenLkMd({ ...openLkMd, [i]: !openLkMd[i] })}>
+                    <td><b>{T(md.lord || md.planet)}</b> {t("mahadasha")} · {md.years} {lang === "hi" ? "वर्ष" : "yrs"} {md.pakka_ghar && <span className="chip good">{lang === "hi" ? "पक्का" : "Pakka"}</span>}</td>
+                    <td>#{md.cycle} ({md.age_from}–{md.age_to})</td>
+                    <td>{md.natal_house} → {md.annual_house}</td>
+                    <td>{fmtD(md.start)}</td>
+                    <td>{fmtD(md.end)}</td>
+                  </tr>,
+                  ...(openLkMd[i] ? (md.sub || []).map((ad: any, j: number) => (
+                    <tr key={`lka${i}-${j}`} className={`lvl2 ${isCurrent(ad) || ad.current ? "cur" : ""}`}>
+                      <td>{T(md.lord || md.planet)} – {T(ad.lord)} <span className="note">({ad.years?.toFixed(2)} {lang === "hi" ? "वर्ष" : "yrs"})</span></td>
+                      <td />
+                      <td>{ad.natal_house} → {ad.annual_house}</td>
+                      <td>{fmtD(ad.start)}</td>
+                      <td>{fmtD(ad.end)}</td>
+                    </tr>
+                  )) : []),
+                ])}
+              </tbody></table>
+            </div>
           </div>
-
-          <h3>{lang === "hi" ? "लाल किताब 35-वर्षीय चक्र" : "Lal Kitab 35-Year Cycle (Chakra)"}</h3>
-          <div style={{ overflow: "auto" }}>
-            <table><tbody>
-              <tr><th>{t("period")}</th><th>{lang === "hi" ? "आयु" : "Age"}</th><th>{lang === "hi" ? "भाव (जन्म → वर्ष)" : "House (Natal → Annual)"}</th><th>{t("start")}</th><th>{t("end")}</th></tr>
-              {extra.lal_kitab.cycle_35.map((c: any, idx: number) => (
-                <tr key={idx} className={c.current ? "cur" : ""}>
-                  <td><b>{T(c.planet)}</b> · {c.years} {lang === "hi" ? "वर्ष" : "yrs"}</td>
-                  <td>{c.age_from}–{c.age_to}</td>
-                  <td>{c.natal_house} → {c.annual_house}</td>
-                  <td>{fmtD(c.start)}</td>
-                  <td>{fmtD(c.end)}</td>
-                </tr>
-              ))}
-            </tbody></table>
-          </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
