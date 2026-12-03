@@ -545,15 +545,25 @@ function YearPred({ r, setYear }: { r: any; setYear: (y: number) => void }) {
 }
 
 function Bhrigu({ r, books }: { r: any; books: any }) {
-  const { t, T } = useI18n();
+  const { t, T, lang } = useI18n();
+  const hiOrigLabel = t("bhrigu_hi_orig") === "bhrigu_hi_orig" ? "Original Hindi (OCR)" : t("bhrigu_hi_orig");
   return (<>
-    <p className="note">{t("ocr_note")}</p>
+    <p className="note">{r.note || t("ocr_note")}</p>
     <h3>{t("bhrigu_lagna")}: {T(r.lagna)}</h3>
     {r.readings.map((x: any) => (
       <div key={x.planet} className="finding">
         <h4>{T(x.planet)} – {t("house")} {x.house} <span className="note">(p. {x.printed_page})</span></h4>
-        {x.found ? <><p lang="hi">{x.text_hi}</p><div className="src"><PageLinks kind="bhrigu" pages={[x.pdf_page]} books={books} offset={8} /></div></>
-          : <><p className="note">{t("not_split")}</p><div className="src"><PageLinks kind="bhrigu" pages={x.block_pdf_pages} books={books} offset={8} /></div></>}
+        {lang === "hi" ? (
+          x.found
+            ? <><p lang="hi">{x.text_hi}</p><div className="src"><PageLinks kind="bhrigu" pages={[x.pdf_page]} books={books} offset={8} /></div></>
+            : <><p className="note">{t("not_split")}</p><div className="src"><PageLinks kind="bhrigu" pages={x.block_pdf_pages} books={books} offset={8} /></div></>
+        ) : (
+          <>
+            <p>{x.text_en || x.text || x.text_hi}</p>
+            {x.found && x.text_hi && <Fold summary={hiOrigLabel}><p lang="hi">{x.text_hi}</p></Fold>}
+            <div className="src"><PageLinks kind="bhrigu" pages={x.found ? [x.pdf_page] : x.block_pdf_pages} books={books} offset={8} /></div>
+          </>
+        )}
       </div>))}
     <p className="note">{r.source}</p>
   </>);

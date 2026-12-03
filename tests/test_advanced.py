@@ -137,8 +137,18 @@ def test_bhrigu_index_and_report(chart):
     r = bhrigu.report(chart)
     assert r["lagna"] == "Leo" and len(r["readings"]) == 9
     sun = next(x for x in r["readings"] if x["planet"] == "Sun")
-    assert sun["found"] and "सूर्य" in sun["text_hi"] or "सुर्य" in sun["text_hi"]
+    assert sun["found"] and ("सूर्य" in sun["text_hi"] or "सुर्य" in sun["text_hi"])
+    assert "Leo Lagna" in sun["text_en"] and "Sun" in sun["text_en"] and "aspect" in sun["text_en"].lower()
     assert 258 <= sun["printed_page"] <= 262          # Leo-Sun block starts on printed page 258
+
+    api_res = TestClient(app).post(
+        "/report/bhrigu",
+        json={"datetime_local": "1980-12-27T22:46:00", "tz": TZ, "lat": LAT, "lon": LON, "lang": "en"},
+    )
+    assert api_res.status_code == 200
+    body = api_res.json()
+    assert body["lang"] == "en"
+    assert all(x.get("text_en") and x.get("text") == x.get("text_en") for x in body["readings"])
 
 
 def test_lal_kitab_section_pages():

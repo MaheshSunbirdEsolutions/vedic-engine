@@ -219,6 +219,7 @@ ui:
   books_missing: पुस्तक के पृष्ठ चित्र अभी नहीं बने – tools/extract_book_pages.py चलाएँ (RUN.md देखें)।
   read_in_book: पुस्तक में यह स्थिति पढ़ें
   bhrigu_lagna: आपके लग्न के फल
+  bhrigu_hi_orig: मूल हिन्दी पाठ (OCR)
   nav_home: कुंडलियाँ
   nav_panchang: पंचांग
   nav_match: गुण मिलान

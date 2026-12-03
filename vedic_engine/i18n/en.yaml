@@ -219,6 +219,7 @@ ui:
   books_missing: Book page images are not generated yet – run tools/extract_book_pages.py (see RUN.md).
   read_in_book: Read this placement in the book
   bhrigu_lagna: Readings for your lagna
+  bhrigu_hi_orig: Original Hindi (OCR)
   nav_home: Kundlis
   nav_panchang: Panchang
   nav_match: Matching
