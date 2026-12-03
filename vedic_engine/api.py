@@ -366,6 +366,22 @@ def report_daily(b: ReportIn):
     return _daily.for_chart(c, d3, birth, b.tz, b.lat, b.lon, s, day, b.lang, ss_status=ss)
 
 
+@app.post("/report/kp")
+def report_kp(b: ReportIn):
+    """Full KP System (Krishnamurti Paddhati) report: Placidus cusps, 4-step, interlinks, Nadi, aspects & My KP Today."""
+    from . import kp as _kp
+    now = (b.at or datetime.now()).replace(tzinfo=None)
+    return _kp.report(_birth(b), b.tz, b.lat, b.lon, b.settings.to(), at=now)
+
+
+@app.post("/report/kp/today")
+def report_kp_today(b: ReportIn):
+    """My KP Today snapshot for a chosen date/time."""
+    from . import kp as _kp
+    now = (b.at or datetime.now()).replace(tzinfo=None)
+    return _kp.kp_today(_birth(b), b.tz, b.lat, b.lon, b.settings.to(), at=now)
+
+
 class DailyHoroscopeIn(BaseModel):
     day: date | None = None
     tz: str = "Asia/Kolkata"

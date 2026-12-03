@@ -25,7 +25,10 @@ export default function SavedKundli({ params }: { params: Promise<{ id: string }
       .then(setK)
       .catch((e) => {
         if (e instanceof ApiError && e.status === 401) {
-          router.replace(`/sign-in?redirect_url=${encodeURIComponent(`/kundli/${id}`)}`);
+          setErr(`Authentication error (${e.message}). Refresh or sign in again.`);
+        } else if (e instanceof ApiError && e.status >= 500) {
+          const msg = t("engine_down");
+          setErr(msg === "engine_down" ? "Cannot reach the Vedic Engine (port 8000). Start it with start-engine.bat, then reload." : msg);
         } else {
           setErr(t("not_found"));
         }

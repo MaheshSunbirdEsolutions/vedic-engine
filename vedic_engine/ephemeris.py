@@ -89,6 +89,17 @@ def ascendant(jd: float, lat: float, lon: float, settings: Settings = Settings()
     return ascmc[0] % 360
 
 
+def placidus_cusps(jd: float, lat: float, lon: float,
+                   settings: Settings = Settings(ayanamsa="krishnamurti")) -> tuple[list[float], float]:
+    """Sidereal Placidus house cusps (houses 1..12) and Ascendant longitude."""
+    fl = _flags(settings)
+    try:
+        cusps, ascmc = swe.houses_ex(jd, lat, lon, b"P", fl)
+    except swe.Error:
+        cusps, ascmc = swe.houses_ex(jd, lat, lon, b"O", fl)
+    return [cusps[i] % 360 for i in range(1, 13)], ascmc[0] % 360
+
+
 def sunrise_sunset(jd_start: float, lat: float, lon: float) -> tuple[float, float]:
     """Next sunrise after jd_start and the sunset after that (upper limb, refraction)."""
     geo = (lon, lat, 0)
