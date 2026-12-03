@@ -130,7 +130,12 @@ def test_kaal_sarp_and_manglik_shapes():
 def test_api_endpoints():
     client = TestClient(app)
     birth = {"datetime_local": "1990-05-14T06:30:00", **DELHI}
-    assert client.post("/chart", json=birth).status_code == 200
+    cr = client.post("/chart", json=birth)
+    assert cr.status_code == 200
+    cb = cr.json()
+    assert "chalit" in cb and len(cb["chalit"]["cusps"]) == 12
+    assert cb["planets"]["Moon"]["chandra_house"] == 1
+    assert all(1 <= p["chalit_house"] <= 12 and 1 <= p["chandra_house"] <= 12 for p in cb["planets"].values())
     assert client.post("/dasha", json={**birth, "levels": 2}).status_code == 200
     assert client.post("/panchang", json={"day": "2024-11-01", **DELHI}).status_code == 200
     r = client.post("/match", json={"groom": birth, "bride": {**birth, "datetime_local": "1992-08-02T14:10:00"}})
