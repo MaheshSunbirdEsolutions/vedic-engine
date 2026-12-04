@@ -480,6 +480,19 @@ ui:
   kp_nadi_view1: "नक्षत्र नाड़ी (View 1)"
   kp_nadi_view2: "भाववार संकेतक (View 2)"
   kp_untenanted: "अभुक्त नक्षत्र"
+  kp_planets_cusps: "ग्रह, कस्प व कस्प कुंडली"
+  kp_cusp_chart: "कृष्णमूर्ति कस्प कुंडली (निरयण भाव चलित)"
+  kp_rashi_chart: "कृष्णमूर्ति राशि कुंडली (D1)"
+  kp_planets_table: "कृष्णमूर्ति पद्धति ग्रह स्पष्ट"
+  kp_cusps_table: "कृष्णमूर्ति पद्धति भाव कस्प (प्लैसिडस I–XII)"
+  kp_owned_cusps: "स्वामित्व"
+  kp_cusp_house: "कस्प भाव"
+  kp_cusp_shifts: "राशि → कस्प परिवर्तन"
+  kp_today_chart: "आज की कृष्णमूर्ति कुंडली"
+  kp_today_cusp_mode: "आज की कस्प कुंडली"
+  kp_transit_natal_mode: "जन्म कस्प पर गोचर"
+  kp_today_rashi_mode: "आज की राशि कुंडली"
+  kp_today_house: "आज का भाव"
 
 abbr:
   Sun: सू
