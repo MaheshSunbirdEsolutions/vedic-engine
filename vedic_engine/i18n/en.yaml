@@ -53,8 +53,8 @@ ui:
   occupants: Occupants
   birth_dasha: Birth dasha
   yrs_left: yrs left
-  running_now: Running now (MD / AD / PD)
-  dasha_hint: Click a Mahadasha to see its Antardashas, and an Antardasha to see its Pratyantardashas.
+  running_now: Running now (MD / AD / PD / SD)
+  dasha_hint: Click a Mahadasha (MD) to see its Antardashas (AD), an Antardasha to see Pratyantardashas (PD), and a Pratyantardasha to see Sookshmadashas (SD).
   period: Period
   start: Start
   end: End
@@ -509,3 +509,7 @@ ui:
   bhava_cusps: "Bhava Chalit Cusps (Sripati)"
   bhava_sandhi: "Start (Sandhi)"
   bhava_madhya: "Midpoint (Madhya)"
+  dasha_vimshottari: "Vimshottari Dasha"
+  dasha_chara: "Char Dasha (Jaimini)"
+  dasha_yogini: "Yogini Dasha"
+  dasha_lalkitab: "Lal Kitab Dasha"

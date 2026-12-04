@@ -113,7 +113,7 @@ def chart(b: BirthIn):
 
 
 class DashaIn(BirthIn):
-    levels: int = Field(3, ge=1, le=3)
+    levels: int = Field(3, ge=1, le=4)
     at: datetime | None = None
 
 
@@ -121,6 +121,26 @@ class DashaIn(BirthIn):
 def dasha(b: DashaIn):
     at = (b.at or datetime.now()).replace(tzinfo=None)
     return vimshottari(b.datetime_local.replace(tzinfo=None), b.tz, b.settings.to(), b.levels, at)
+
+
+class DashaSystemsIn(BirthIn):
+    lang: Literal["en", "hi"] = "en"
+    at: datetime | None = None
+
+
+@app.post("/dasha/systems")
+def dasha_systems(b: DashaSystemsIn):
+    """Additional Dasha systems: Char Dasha (Jaimini), Yogini Dasha, and Lal Kitab Dasha."""
+    from . import dasha_systems as _ds
+    s = b.settings.to()
+    birth = b.datetime_local.replace(tzinfo=None)
+    now = (b.at or datetime.now()).replace(tzinfo=None)
+    c = build_chart(birth, b.tz, b.lat, b.lon, s)
+    return {
+        "chara": _ds.chara_dasha(c, birth, b.tz, s, at=now),
+        "yogini": _ds.yogini_dasha(birth, b.tz, s, levels=3, at=now),
+        "lal_kitab": _ds.lal_kitab_dasha(c, birth, b.tz, s, levels=2, at=now),
+    }
 
 
 @app.post("/sade-sati")
