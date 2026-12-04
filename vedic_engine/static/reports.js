@@ -160,10 +160,19 @@ function renderLK(r) {
 }
 
 function renderBhrigu(r) {
-  let h = headerBlock(t("rep_bhrigu")) + `<p class="note">${t("ocr_note")}</p><h3>${t("bhrigu_lagna")}: ${T(r.lagna)}</h3>`;
-  h += r.readings.map(x => `<div class="finding"><h4>${T(x.planet)} – ${t("house")} ${x.house} <span class="note">(p. ${x.printed_page})</span></h4>
-     ${x.found ? `<p lang="hi">${esc(x.text_hi)}</p><div class="src">${pageLinks("bhrigu", [x.pdf_page], 8)}</div>`
-               : `<p class="note">${t("not_split")}</p><div class="src">${pageLinks("bhrigu", x.block_pdf_pages, 8)}</div>`}</div>`).join("");
+  let h = headerBlock(t("rep_bhrigu")) + `<p class="note">${esc(r.note || t("ocr_note"))}</p><h3>${t("bhrigu_lagna")}: ${T(r.lagna)}</h3>`;
+  h += r.readings.map(x => {
+    const pages = x.found ? [x.pdf_page] : x.block_pdf_pages;
+    if (LANG === "hi") {
+      return `<div class="finding"><h4>${T(x.planet)} – ${t("house")} ${x.house} <span class="note">(p. ${x.printed_page})</span></h4>
+        ${x.found ? `<p lang="hi">${esc(x.text_hi)}</p>` : `<p class="note">${t("not_split")}</p>`}
+        <div class="src">${pageLinks("bhrigu", pages, 8)}</div></div>`;
+    }
+    const hiOrig = x.found && x.text_hi ? `<details><summary>${esc(t("bhrigu_hi_orig") || "Original Hindi (OCR)")}</summary><p lang="hi">${esc(x.text_hi)}</p></details>` : "";
+    return `<div class="finding"><h4>${T(x.planet)} – ${t("house")} ${x.house} <span class="note">(p. ${x.printed_page})</span></h4>
+      <p>${esc(x.text_en || x.text || x.text_hi || "")}</p>${hiOrig}
+      <div class="src">${pageLinks("bhrigu", pages, 8)}</div></div>`;
+  }).join("");
   h += `<p class="note">${esc(r.source)}</p>`;
   $("#repout").innerHTML = h;
 }

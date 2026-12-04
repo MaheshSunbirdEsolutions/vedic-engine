@@ -219,6 +219,7 @@ ui:
   books_missing: Book page images are not generated yet – run tools/extract_book_pages.py (see RUN.md).
   read_in_book: Read this placement in the book
   bhrigu_lagna: Readings for your lagna
+  bhrigu_hi_orig: Original Hindi (OCR)
   nav_home: Kundlis
   nav_panchang: Panchang
   nav_match: Matching
@@ -462,6 +463,24 @@ ui:
   sub_last_sent: "Last sent"
   sub_auto_chk: "Also subscribe for daily automatic email at"
   lang_hinglish: "Hinglish (English + Hindi)"
+  tab_kp: "Krishnamurti Paddhati"
+  kp_significators_rps: "Significators & RPs"
+  kp_four_step: "4-Step Significator"
+  kp_cuspal_interlinks: "Cuspal Interlinks"
+  kp_nadi: "Nakshatra Nadi"
+  kp_cusp_aspects: "Aspect on Krishnamurti Paddhati Cusp"
+  kp_today: "My Krishnamurti Paddhati Today"
+  kp_print_pdf: "Print Krishnamurti Paddhati Report (PDF)"
+  kp_sign_lord: "Sign Lord"
+  kp_star_lord: "Star Lord"
+  kp_sub_lord: "Sub Lord"
+  kp_sub_sub_lord: "Sub-Sub Lord"
+  kp_ruling_planets: "Krishnamurti Paddhati Ruling Planets (RPs)"
+  kp_interlink_sub: "Cuspal Interlink (SUB)"
+  kp_interlink_sub_sub: "Cuspal Interlink (SUB - SUB)"
+  kp_nadi_view1: "Nakshatra Nadi (View 1)"
+  kp_nadi_view2: "Signification View 2"
+  kp_untenanted: "Untenanted"
   dasha_vimshottari: "Vimshottari Dasha"
   dasha_chara: "Char Dasha (Jaimini)"
   dasha_yogini: "Yogini Dasha"

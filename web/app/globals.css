@@ -162,5 +162,13 @@
 .app-shell{min-height:100dvh;display:flex;flex-direction:column}
 .app-main{flex:1 0 auto;width:100%}
 .site-footer{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:10px 20px;background:#fff;color:var(--muted);font-size:13px;line-height:1.4;border-top:1px solid var(--line);margin-top:auto;flex-shrink:0}
-@media print{.app-shell{display:block;min-height:auto}}
+.kp-print-banner{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fffaf4;margin-bottom:14px}
+.kp-print-section{margin-bottom:18px}
+@media print{
+  .app-shell{display:block;min-height:auto}
+  .site-footer{display:none!important}
+  .kp-printing .kp-print-section{break-inside:avoid-page;margin-bottom:16px}
+  .kp-printing table{font-size:11.5px}
+  .kp-printing th,.kp-printing td{padding:5px 6px}
+}
 @media (max-width:600px){.legal-card{padding:18px 16px}}

@@ -6,11 +6,12 @@ import { useAuth } from "@clerk/nextjs";
 import { ApiError, api, birthOf, nowIn, type Kundli as K } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import BirthForm from "./BirthForm";
+import KpTab from "./KpTab";
 import Reports from "./Reports";
 import Ask from "./Ask";
 import { ChartTab, DashaTab, InterpTab, SadeTab } from "./Tabs";
 
-const TABS = ["chart", "dasha", "interp", "sade", "reports", "ask", "raw"] as const;
+const TABS = ["chart", "dasha", "interp", "sade", "kp", "reports", "ask", "raw"] as const;
 
 export default function KundliView({ initial }: { initial: K }) {
   const { t, lang, fmtD } = useI18n();
@@ -85,10 +86,15 @@ export default function KundliView({ initial }: { initial: K }) {
         {editing && <div className="card noprint" style={{ marginBottom: 14 }}><BirthForm initial={k} compact submitLabel={t("generate")} onSubmit={applyEdit} onCancel={() => setEditing(false)} /></div>}
         {err && <p className="err" style={{ display: "block" }}>{err}</p>}
         <div className="tabs noprint">
-          {TABS.map((x) => <button key={x} className={tab === x ? "on" : ""} onClick={() => setTab(x)}>{t(`tab_${x}`)}</button>)}
+          {TABS.map((x) => {
+            const label = t(`tab_${x}`);
+            const text = x === "kp" && label === "tab_kp" ? (lang === "hi" ? "कृष्णमूर्ति पद्धति" : "Krishnamurti Paddhati") : label;
+            return <button key={x} className={tab === x ? "on" : ""} onClick={() => setTab(x)}>{text}</button>;
+          })}
         </div>
-        {!data && !err && <div className="empty">{t("loading")}</div>}
-        {data && (<>
+        {!data && tab !== "kp" && !err && <div className="empty">{t("loading")}</div>}
+        {tab === "kp" && <KpTab kundli={k} />}
+        {data && tab !== "kp" && (<>
           {tab === "chart" && <ChartTab c={data.chart} />}
           {tab === "dasha" && <DashaTab d={data.dasha} kundli={k} />}
           {tab === "interp" && (interp ? <InterpTab r={interp} /> : <div className="empty">{t("loading")}</div>)}
