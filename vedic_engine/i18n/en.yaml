@@ -53,8 +53,8 @@ ui:
   occupants: Occupants
   birth_dasha: Birth dasha
   yrs_left: yrs left
-  running_now: Running now (MD / AD / PD)
-  dasha_hint: Click a Mahadasha to see its Antardashas, and an Antardasha to see its Pratyantardashas.
+  running_now: Running now (MD / AD / PD / SD)
+  dasha_hint: Click a Mahadasha (MD) to see its Antardashas (AD), an Antardasha to see Pratyantardashas (PD), and a Pratyantardasha to see Sookshmadashas (SD).
   period: Period
   start: Start
   end: End
@@ -481,3 +481,7 @@ ui:
   kp_nadi_view1: "Nakshatra Nadi (View 1)"
   kp_nadi_view2: "Signification View 2"
   kp_untenanted: "Untenanted"
+  dasha_vimshottari: "Vimshottari Dasha"
+  dasha_chara: "Char Dasha (Jaimini)"
+  dasha_yogini: "Yogini Dasha"
+  dasha_lalkitab: "Lal Kitab Dasha"

@@ -1,4 +1,4 @@
-"""Vimshottari dasha: Mahadasha -> Antardasha -> Pratyantardasha."""
+"""Vimshottari dasha: Mahadasha -> Antardasha -> Pratyantardasha -> Sookshmadasha."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -41,7 +41,7 @@ def _periods(start_jd: float, lord: str, total_years: float, year_days: float, d
 
 def vimshottari(dt_local: datetime, tz: str, settings: eph.Settings = eph.Settings(),
                 levels: int = 3, at: datetime | None = None) -> dict:
-    """Full 120-year timeline. levels: 1=MD, 2=+AD, 3=+PD."""
+    """Full 120-year timeline. levels: 1=MD, 2=+AD, 3=+PD, 4=+SD."""
     jd = eph.local_to_jd(dt_local, tz)
     moon = eph.body_longitude(jd, "Moon", settings)
     bal = birth_balance(moon)
