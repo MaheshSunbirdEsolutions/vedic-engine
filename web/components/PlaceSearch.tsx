@@ -16,12 +16,12 @@ export default function PlaceSearch({ value, onSelect, placeholder }: { value?: 
     setText(q);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(async () => {
-      const s = q.split(",")[0].trim();
+      const s = q.trim();
       if (s.length < 2) { setItems([]); return; }
       try { setItems(await api<Place[]>(`/places?q=${encodeURIComponent(s)}`)); setIdx(-1); } catch { setItems([]); }
-    }, 180);
+    }, 300);
   };
-  const pick = (p: Place) => { onSelect(p); setItems([]); setText(`${p.name}, ${p.country}`); };
+  const pick = (p: Place) => { onSelect(p); setItems([]); setText(p.country ? `${p.name}, ${p.country}` : p.name); };
 
   return (
     <div className="place-wrap">
@@ -36,7 +36,7 @@ export default function PlaceSearch({ value, onSelect, placeholder }: { value?: 
       {items.length > 0 && (
         <div className="suggest">
           {items.map((p, i) => (
-            <div key={`${p.name}-${p.lat}`} className={i === idx ? "active" : ""} onMouseDown={() => pick(p)}>
+            <div key={`${p.name}-${p.lat}-${p.lon}-${i}`} className={i === idx ? "active" : ""} onMouseDown={() => pick(p)}>
               {p.name} <small>{p.country} · {p.tz}</small>
             </div>
           ))}
