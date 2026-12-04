@@ -17,8 +17,9 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import auth, doshas, emailer as _email, i18n, matching, predictions as _pred, nakshatra as _nak, placements as _pl, remedies as _rem, subscriptions as _subs, tantra as _tantra, temples as _tmp
-from .chart import build_chart
+from . import auth, doshas, emailer as _email, ephemeris as _eph, i18n, kp as _kp, matching, predictions as _pred, nakshatra as _nak, placements as _pl, remedies as _rem, subscriptions as _subs, tantra as _tantra, temples as _tmp
+from .chart import build_chart, dms as _dms, sign_index as _sign_index
+from .constants import SIGN_LORDS as _SIGN_LORDS, SIGNS as _SIGNS
 from .dasha import vimshottari
 from .ephemeris import Settings
 from .panchang import panchang
@@ -77,8 +78,37 @@ class BirthIn(BaseModel):
 
 @app.post("/chart")
 def chart(b: BirthIn):
-    c = build_chart(b.datetime_local.replace(tzinfo=None), b.tz, b.lat, b.lon, b.settings.to())
+    s = b.settings.to()
+    c = build_chart(b.datetime_local.replace(tzinfo=None), b.tz, b.lat, b.lon, s)
     c["doshas"] = {"manglik": doshas.manglik(c), "kaal_sarp": doshas.kaal_sarp(c)}
+
+    moon_idx = c["planets"]["Moon"]["sign_index"]
+    madhya, sandhi = _eph.sripati_cusps(c["julian_day_ut"], b.lat, b.lon, s)
+    chalit_houses: dict[str, int] = {}
+    shifted = []
+    for pname, pdata in c["planets"].items():
+        ch_h = _kp.house_of_lon(pdata["longitude"], sandhi)
+        pdata["chandra_house"] = (pdata["sign_index"] - moon_idx) % 12 + 1
+        pdata["chalit_house"] = ch_h
+        chalit_houses[pname] = ch_h
+        if ch_h != pdata["house"]:
+            shifted.append({"planet": pname, "rashi_house": pdata["house"], "chalit_house": ch_h})
+
+    cusp_rows = []
+    for i in range(12):
+        ms = _sign_index(madhya[i])
+        ss = _sign_index(sandhi[i])
+        cusp_rows.append({
+            "house": i + 1,
+            "madhya_sign": _SIGNS[ms],
+            "madhya_deg": _dms(madhya[i] % 30.0),
+            "madhya_lon": round(madhya[i], 4),
+            "sandhi_sign": _SIGNS[ss],
+            "sandhi_deg": _dms(sandhi[i] % 30.0),
+            "lord": _SIGN_LORDS[ms],
+            "planets": [p for p, h in chalit_houses.items() if h == i + 1],
+        })
+    c["chalit"] = {"system": "Sripati Bhava", "houses": chalit_houses, "shifted": shifted, "cusps": cusp_rows}
     return c
 
 
