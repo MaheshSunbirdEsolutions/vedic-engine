@@ -8,6 +8,7 @@ import { Kundli, NorthChart, SIGNS, useLabels } from "./Charts";
 import { isCurrent } from "./Tabs";
 import { BhavTable, ExpandCtx, Fold, HealthWatch, NakDoshas, PlacementCard, RemedyDays, RemedyPlan, RemedySet } from "./Explain";
 import { DailyView } from "./DailyReport";
+import { NumerologyView } from "./NumerologyView";
 
 const REPORTS = [
   { key: "simple", ep: "simple", label: "rep_simple" },
@@ -16,6 +17,7 @@ const REPORTS = [
   { key: "issues", ep: "issues", label: "rep_issues" }, { key: "wrong", ep: "full", label: "rep_wrong" },
   { key: "full", ep: "full", label: "rep_full" }, { key: "life", ep: "life-areas", label: "rep_life" },
   { key: "varsh", ep: "varshphal", label: "rep_varsh" }, { key: "lk", ep: "lal-kitab", label: "rep_lk" },
+  { key: "numerology", ep: "numerology", label: "rep_numerology" },
   { key: "nak", ep: "nakshatra", label: "rep_nakshatra" }, { key: "tirtha", ep: "tirtha", label: "rep_tirtha" }, { key: "bhrigu", ep: "bhrigu", label: "rep_bhrigu" },
 ];
 const pad3 = (n: number) => String(n).padStart(3, "0");
@@ -32,13 +34,13 @@ export default function Reports({ kundli, chart }: { kundli: K; chart: any }) {
   const [books, setBooks] = useState({ lalkitab: 0, bhrigu: 0 });
   const [expand, setExpand] = useState(false);
   const cur = REPORTS.find((r) => r.key === rep)!;
-  const key = `${cur.ep}|${lang}|${rep === "daily" ? day : year}`;
+  const key = `${cur.ep}|${lang}|${rep === "daily" ? day : year}|${rep === "numerology" ? kundli.name || "" : ""}`;
 
   useEffect(() => { api("/books/status").then(setBooks).catch(() => {}); }, []);
   useEffect(() => {
     if (data[key]) return;
     setErr("");
-    api(`/report/${cur.ep}`, { ...birthOf(kundli), lang, year, day, at: nowIn(kundli.tz) })
+    api(`/report/${cur.ep}`, { ...birthOf(kundli), name: kundli.name || "", lang, year, day, at: nowIn(kundli.tz) })
       .then((d) => setData((x) => ({ ...x, [key]: d }))).catch((e) => setErr(e.message));
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -69,6 +71,7 @@ export default function Reports({ kundli, chart }: { kundli: K; chart: any }) {
           {rep === "life" && <Life r={d} />}
           {rep === "varsh" && <Varsh r={d} books={books} />}
           {rep === "lk" && <LK r={d} books={books} />}
+          {rep === "numerology" && <NumerologyView r={d} kundli={kundli} />}
           {rep === "nak" && <Nak r={d} />}
           {rep === "tirtha" && <Tirtha r={d} />}
           {rep === "lifepred" && <LifePred r={d} />}
