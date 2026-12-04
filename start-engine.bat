@@ -46,6 +46,7 @@ if errorlevel 1 (
 )
 
 echo.
+for /f "tokens=5" %%a in ('netstat -ano ^| findstr /R /C:":8000 .*LISTENING"') do taskkill /F /PID %%a >nul 2>&1
 echo Vedic Engine running at http://127.0.0.1:8000  (keep this window open; close it to stop)
 ".venv\Scripts\python.exe" -m uvicorn vedic_engine.api:app --host 127.0.0.1 --port 8000 --reload
 pause

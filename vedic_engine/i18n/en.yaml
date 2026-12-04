@@ -53,8 +53,8 @@ ui:
   occupants: Occupants
   birth_dasha: Birth dasha
   yrs_left: yrs left
-  running_now: Running now (MD / AD / PD)
-  dasha_hint: Click a Mahadasha to see its Antardashas, and an Antardasha to see its Pratyantardashas.
+  running_now: Running now (MD / AD / PD / SD)
+  dasha_hint: Click a Mahadasha (MD) to see its Antardashas (AD), an Antardasha to see Pratyantardashas (PD), and a Pratyantardasha to see Sookshmadashas (SD).
   period: Period
   start: Start
   end: End
@@ -219,6 +219,7 @@ ui:
   books_missing: Book page images are not generated yet – run tools/extract_book_pages.py (see RUN.md).
   read_in_book: Read this placement in the book
   bhrigu_lagna: Readings for your lagna
+  bhrigu_hi_orig: Original Hindi (OCR)
   nav_home: Kundlis
   nav_panchang: Panchang
   nav_match: Matching
@@ -493,3 +494,35 @@ ui:
   kp_transit_natal_mode: "Transits on Natal Cusps"
   kp_today_rashi_mode: "Today's Rashi"
   kp_today_house: "Today House"
+  shodashvarga: "Shodashvarga Charts (16 Divisional Charts)"
+  shodashvarga_note: "All 16 classical Parashari divisional charts (D1–D60) with their names and life domains."
+  varga_D1: "D1 · Rashi (Body & Physical Life)"
+  varga_D2: "D2 · Hora (Wealth & Resources)"
+  varga_D3: "D3 · Drekkana (Siblings & Courage)"
+  varga_D4: "D4 · Chaturthamsa (Property & Fortune)"
+  varga_D6: "D6 · Shashtamsa (Health & Obstacles)"
+  varga_D7: "D7 · Saptamsa (Children & Progeny)"
+  varga_D9: "D9 · Navamsa (Spouse, Dharma & Strength)"
+  varga_D10: "D10 · Dashamsa (Career & Profession)"
+  varga_D12: "D12 · Dwadashamsa (Parents & Lineage)"
+  varga_D16: "D16 · Shodashamsa (Vehicles & Comforts)"
+  varga_D20: "D20 · Vimsamsa (Spiritual Progress)"
+  varga_D24: "D24 · Chaturvimsamsa (Education & Learning)"
+  varga_D27: "D27 · Nakshatramsa / Bhamsa (Strengths)"
+  varga_D30: "D30 · Trimsamsa (Arishta & Misfortunes)"
+  varga_D40: "D40 · Khavedamsa (Maternal Legacy)"
+  varga_D45: "D45 · Akshavedamsa (Paternal Legacy & Character)"
+  varga_D60: "D60 · Shashtiamsa (Past Karma & Root)"
+  chalit_chart: "Bhava Chalit Chart (Sripati)"
+  chandra_chart: "Chandra Chart (Moon Chart)"
+  chalit_house: "Chalit House"
+  chandra_house: "Chandra House"
+  chalit_shifts: "Chalit House Shifts"
+  no_chalit_shifts: "All planets remain in the same house as the Lagna chart."
+  bhava_cusps: "Bhava Chalit Cusps (Sripati)"
+  bhava_sandhi: "Start (Sandhi)"
+  bhava_madhya: "Midpoint (Madhya)"
+  dasha_vimshottari: "Vimshottari Dasha"
+  dasha_chara: "Char Dasha (Jaimini)"
+  dasha_yogini: "Yogini Dasha"
+  dasha_lalkitab: "Lal Kitab Dasha"
