@@ -234,16 +234,19 @@ def report_life(b: ReportIn):
 
 @app.post("/report/varshphal")
 def report_varshphal(b: ReportIn):
+    from . import tajika as _tajika
     s = b.settings.to()
     now = (b.at or datetime.now()).replace(tzinfo=None)
     year = b.year or now.year
     c = build_chart(_birth(b), b.tz, b.lat, b.lon, s)
     tp = _annual.tithi_pravesha(_birth(b), b.tz, b.lat, b.lon, year, s=s)
     age = year - _birth(b).year + 1   # Lal Kitab year of life that starts on the birthday in `year`
-    lk = _lk.report(c, max(1, min(120, age)), b.lang)
+    lk = _lk.report(c, max(1, min(120, age)), b.lang, dt_birth=_birth(b), at=now)
     tp["placements"] = _pl.all_planets(tp["chart"], b.lang)
     _add_vedic(c, lk, b.lang, annual=True)
-    return {"year": year, "tithi_pravesha": tp, "lal_kitab": lk, "age": age,
+    tj = _tajika.report(_birth(b), b.tz, b.lat, b.lon, year, s=s, at=now, natal_chart=c)
+    tj["chart"]["placements"] = _pl.all_planets(tj["chart"], b.lang)
+    return {"year": year, "tithi_pravesha": tp, "lal_kitab": lk, "tajika": tj, "age": age,
             "bhav_names": {h: _pl.house_info(h, b.lang) for h in range(1, 13)}}
 
 
@@ -263,11 +266,28 @@ def _add_vedic(c: dict, lk: dict, lang: str, annual: bool = False) -> None:
 def report_lal_kitab(b: ReportIn):
     s = b.settings.to()
     now = (b.at or datetime.now()).replace(tzinfo=None)
-    c = build_chart(_birth(b), b.tz, b.lat, b.lon, s)
-    age = _annual.age_running(_birth(b), now)
-    lk = _lk.report(c, age, b.lang)
+    birth = _birth(b)
+    c = build_chart(birth, b.tz, b.lat, b.lon, s)
+    if b.year and b.year != now.year:
+        age = max(1, min(120, b.year - birth.year + 1))
+    else:
+        age = max(1, min(120, _annual.age_running(birth, now)))
+    lk = _lk.report(c, age, b.lang, dt_birth=birth, at=now)
     _add_vedic(c, lk, b.lang)
     return {"age": age, **lk, "bhav_names": {h: _pl.house_info(h, b.lang) for h in range(1, 13)}}
+
+
+class LkWorksheetIn(BaseModel):
+    houses: dict[str, int]
+    lang: Literal["en", "hi"] = "en"
+
+
+@app.post("/report/lal-kitab/worksheet")
+def report_lal_kitab_worksheet(b: LkWorksheetIn):
+    ws = _lk.worksheet_report(b.houses, b.lang)
+    for e in ws["planets"]:
+        e["house_info"] = _pl.house_info(e["house"], b.lang)
+    return {**ws, "bhav_names": {h: _pl.house_info(h, b.lang) for h in range(1, 13)}}
 
 
 @app.post("/report/issues")

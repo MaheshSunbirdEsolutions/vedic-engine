@@ -1,4 +1,46 @@
 Sun:
+  1:
+    theme_en: "Sun in the 1st house (Pakka Ghar): self-dignity, vitality, righteous conduct and paternal grace"
+    theme_hi: "सूर्य पहले भाव में (पक्का घर): आत्मसम्मान, जीवनशक्ति, सदाचार और पितृ कृपा"
+    upay:
+      - en: "Eat jaggery and drink water before starting important work; maintain truthful conduct and install a handpump or plant a tree at ancestral home."
+        hi: "शुभ कार्य से पहले गुड़ खाकर पानी पिएं; सत्य और मर्यादा का पालन करें तथा पैतृक स्थान पर जल की व्यवस्था कराएं।"
+    status: "reviewed"
+  2:
+    theme_en: "Sun in the 2nd house: wealth, speech, family harmony and in-laws' support"
+    theme_hi: "सूर्य दूसरे भाव में: धन, वाणी, पारिवारिक सामंजस्य और ससुराल पक्ष का सहयोग"
+    upay:
+      - en: "Offer wheat, bajra or copper at a religious place; avoid accepting free gifts and keep ancestral wealth respected."
+        hi: "मंदिर में गेहूं, बाजरा या तांबा दान करें; मुफ्त का सामान लेने से बचें और पैतृक वस्तुओं का सम्मान करें।"
+    status: "reviewed"
+  3:
+    theme_en: "Sun in the 3rd house: self-earned livelihood, courage and harmony with siblings"
+    theme_hi: "सूर्य तीसरे भाव में: स्व-अर्जित आजीविका, पराक्रम और भाई-बहनों से तालमेल"
+    upay:
+      - en: "Seek blessings of mother and elders; keep a copper vessel or offer rice/milk to those in need with humility."
+        hi: "माता और बड़ों का आशीर्वाद लें; विनम्र व्यवहार रखें तथा जरूरतमंदों को चावल या दूध अर्पित करें।"
+    status: "reviewed"
+  4:
+    theme_en: "Sun in the 4th house: domestic comfort, maternal inheritance and steady wisdom"
+    theme_hi: "सूर्य चौथे भाव में: गृह सुख, मातृ पक्ष की समृद्धि और स्थिर विवेक"
+    upay:
+      - en: "Float a copper coin in flowing water or serve visually impaired persons; avoid greed for undeserved property."
+        hi: "बहते जल में तांबे का सिक्का प्रवाहित करें या नेत्रहीन जनों की सेवा करें; अनुचित संपत्ति के लोभ से बचें।"
+    status: "reviewed"
+  5:
+    theme_en: "Sun in the 5th house: progeny, intellect, foresight and creative authority"
+    theme_hi: "सूर्य पांचवें भाव में: संतान सुख, बुद्धि, दूरदर्शिता और रचनात्मक नेतृत्व"
+    upay:
+      - en: "Keep mustard oil in a corner of the kitchen and feed monkeys or stray animals with jaggery-wheat; speak kindly to spouse and children."
+        hi: "रसोई में सरसों का तेल व्यवस्थित रखें तथा बंदरों या जीवों को गुड़-गेहूं खिलाएं; जीवनसाथी व संतान से मधुर बोलें।"
+    status: "reviewed"
+  6:
+    theme_en: "Sun in the 6th house: triumph over obstacles, discipline and service-minded courage"
+    theme_hi: "सूर्य छठे भाव में: बाधाओं पर विजय, अनुशासन और सेवा-भाव"
+    upay:
+      - en: "Offer wheat or jaggery to monkeys or cows on Sundays; keep Gangajal in an earthen pot at home."
+        hi: "रविवार को बंदर या गाय को गेहूं और गुड़ खिलाएं; घर में मिट्टी के पात्र में गंगाजल रखें।"
+    status: "reviewed"
   7:
     theme_en: "Sun in the 7th house: family relations, partnership and vitality"
     theme_hi: "सूर्य सातवें भाव में: पारिवारिक संबंध, साझेदारी और जीवनशक्ति"
@@ -6,11 +48,726 @@ Sun:
       - en: "Keep a silver coin or brass utensil at home; begin important work with a sip of water."
         hi: "घर में चांदी का चौकोर टुकड़ा या पीतल का पात्र रखें; कोई भी शुभ कार्य मीठा खाकर और पानी पीकर शुरू करें।"
     status: "reviewed"
+  8:
+    theme_en: "Sun in the 8th house: resilience, hidden grace and disciplined transformation"
+    theme_hi: "सूर्य आठवें भाव में: धैर्य, गुप्त संरक्षण और अनुशासित रूपांतरण"
+    upay:
+      - en: "Float copper coins in running water and keep a white cow or serve a cow shelter; wear clean light-colored clothes."
+        hi: "बहते पानी में तांबे के सिक्के प्रवाहित करें और गौ-सेवा करें; स्वच्छ और हल्के रंग के वस्त्र धारण करें।"
+    status: "reviewed"
+  9:
+    theme_en: "Sun in the 9th house: fortune, dharma, ancestral blessings and broad vision"
+    theme_hi: "सूर्य नौवें भाव में: भाग्य, धर्म, पितृ आशीर्वाद और व्यापक दृष्टिकोण"
+    upay:
+      - en: "Always keep a brass utensil at home and serve father and elders; avoid harsh speech or neglecting ancestral traditions."
+        hi: "घर में पीतल का बर्तन अवश्य रखें और पिता व गुरुजनों की सेवा करें; कठोर वाणी से बचें।"
+    status: "reviewed"
+  10:
+    theme_en: "Sun in the 10th house: career authority, public standing and responsible leadership"
+    theme_hi: "सूर्य दसवें भाव में: कार्यक्षेत्र में प्रतिष्ठा, राज-सम्मान और उत्तरदायी नेतृत्व"
+    upay:
+      - en: "Keep your head covered with a clean white cap or cloth in bright sun when travelling; float a copper coin in a river for 43 days if obstacles arise."
+        hi: "धूप में सिर ढककर रखें और बाधा आने पर 43 दिन बहते जल में तांबे का सिक्का प्रवाहित करें।"
+    status: "reviewed"
+  11:
+    theme_en: "Sun in the 11th house: righteous gains, elder support and principled friendships"
+    theme_hi: "सूर्य ग्यारहवें भाव में: न्यायसंगत लाभ, बड़ों का सहयोग और सिद्धांतनिष्ठ मित्रता"
+    upay:
+      - en: "Keep radish or almonds beside your pillow at night and offer at a temple in the morning; avoid falsehood."
+        hi: "रात्रि में सिरहाने मूली या बादाम रखकर सुबह मंदिर में अर्पित करें; असत्य बोलने से बचें।"
+    status: "reviewed"
+  12:
+    theme_en: "Sun in the 12th house: restful sleep, inner calm and charitable balance"
+    theme_hi: "सूर्य बारहवें भाव में: शांत निद्रा, आंतरिक संतुलन और दानशीलता"
+    upay:
+      - en: "Keep a courtyard or bright sunlit corner clean at home; forgive others and install a solar or warm lamp in the east."
+        hi: "घर के आंगन व पूर्व दिशा को स्वच्छ एवं प्रकाशमय रखें; क्षमाशील रहें और धर्मस्थान में दान करें।"
+    status: "reviewed"
+
 Moon:
+  1:
+    theme_en: "Moon in the 1st house: gentle temperament, sensitivity, imagination and mother's grace"
+    theme_hi: "चन्द्र पहले भाव में: कोमल स्वभाव, संवेदनशीलता, कल्पनाशक्ति और माता की कृपा"
+    upay:
+      - en: "Keep a silver pot or glass for drinking water and touch mother's feet daily; avoid marrying before age 24–25 if unstable."
+        hi: "चांदी के गिलास में जल पिएं और नित्य माता के चरण स्पर्श करें; मन को शांत और संयमित रखें।"
+    status: "reviewed"
+  2:
+    theme_en: "Moon in the 2nd house: maternal fortune, sweet speech and steady family savings"
+    theme_hi: "चन्द्र दूसरे भाव में: मातृ सुख, मधुर वाणी और पारिवारिक बचत"
+    upay:
+      - en: "Keep a silver square wrapped in white cloth or rice in your safe; donate white items like rice or sugar on Mondays."
+        hi: "तिजोरी में सफेद कपड़े में चांदी का चौकोर टुकड़ा व चावल रखें; सोमवार को चावल या मिश्री का दान करें।"
+    status: "reviewed"
+  3:
+    theme_en: "Moon in the 3rd house: artistic courage, supportive sisters/daughters and clear thought"
+    theme_hi: "चन्द्र तीसरे भाव में: कलात्मक साहस, बहन-बेटी का स्नेह और स्पष्ट विचार"
+    upay:
+      - en: "Honor daughters and younger sisters with sweets or silver gifts; offer milk and rice to elderly women."
+        hi: "कन्याओं और बहनों को मीठा या चांदी की छोटी भेंट देकर प्रसन्न रखें; बुजुर्ग महिलाओं की सेवा करें।"
+    status: "reviewed"
   4:
     theme_en: "Moon in the 4th house (Pakka Ghar): peace of mind, mother and domestic happiness"
     theme_hi: "चन्द्र चौथे भाव में (पक्का घर): मानसिक शांति, माता और घरेलू सुख"
     upay:
       - en: "Honor and take blessings from mother; avoid selling milk or donating water at night."
         hi: "माता के चरण स्पर्श कर आशीर्वाद लें; रात्रि में दूध का विक्रय न करें।"
+    status: "reviewed"
+  5:
+    theme_en: "Moon in the 5th house: pure intellect, intuition, education and affectionate children"
+    theme_hi: "चन्द्र पांचवें भाव में: शुद्ध बुद्धि, अंतर्ज्ञान, विद्या और स्नेही संतान"
+    upay:
+      - en: "Serve others with clean intentions and keep a small silver piece in your pocket; avoid greed or deceit."
+        hi: "निःस्वार्थ भाव से दूसरों की मदद करें और जेब में चांदी का छोटा टुकड़ा रखें; छल-कपट से दूर रहें।"
+    status: "reviewed"
+  6:
+    theme_en: "Moon in the 6th house: service under calm discipline and guarded emotional balance"
+    theme_hi: "चन्द्र छठे भाव में: शांत अनुशासन के साथ सेवा और भावनात्मक संतुलन"
+    upay:
+      - en: "Serve father and offer milk at a sacred place during daytime; never accept donations meant for the needy for yourself."
+        hi: "पिता की सेवा करें और दिन के समय धर्मस्थान में दूध अर्पित करें; दान लेने से बचें।"
+    status: "reviewed"
+  7:
+    theme_en: "Moon in the 7th house: partnership harmony, hospitality and emotional steadiness"
+    theme_hi: "चन्द्र सातवें भाव में: साझेदारी में सामंजस्य, आतिथ्य और भावनात्मक स्थिरता"
+    upay:
+      - en: "Keep rice and silver gifted by mother safely at home; avoid turning milk business into conflict with mother."
+        hi: "माता से प्राप्त चांदी व चावल संभालकर रखें; माता का अपमान न करें और घर में प्रेम बनाए रखें।"
+    status: "reviewed"
+  8:
+    theme_en: "Moon in the 8th house: deep intuition, protection in crisis and serene composure"
+    theme_hi: "चन्द्र आठवें भाव में: गहरी अंतर्दृष्टि, संकट में रक्षा और धैर्य"
+    upay:
+      - en: "Offer gram pulse or wheat with jaggery at a temple and bring small crematorium/well water home in an earthen pot if advised; respect elders."
+        hi: "मंदिर में चने की दाल या गुड़-गेहूं अर्पित करें और बुजुर्गों का आशीर्वाद लें; मानसिक भय से दूर रहें।"
+    status: "reviewed"
+  9:
+    theme_en: "Moon in the 9th house: pious travel, spiritual grace and quiet good fortune"
+    theme_hi: "चन्द्र नौवें भाव में: तीर्थ यात्रा, आध्यात्मिक कृपा और शांत सौभाग्य"
+    upay:
+      - en: "Keep a square piece of silver in an almirah and offer kheer or rice-milk to elders on Mondays."
+        hi: "अलमारी में चांदी का चौकोर टुकड़ा रखें और सोमवार को बुजुर्गों को खीर अर्पित करें।"
+    status: "reviewed"
+  10:
+    theme_en: "Moon in the 10th house: public goodwill, travel for livelihood and balanced karma"
+    theme_hi: "चन्द्र दसवें भाव में: जन-सद्भाव, आजीविका हेतु यात्रा और संतुलित कर्म"
+    upay:
+      - en: "Avoid storing rainwater indoors and do not drink milk at night if Moon feels troubled; keep a silver chain around the neck."
+        hi: "घर में रुका हुआ वर्षा जल न रखें, रात्रि में दूध पीने से बचें और गले में चांदी की चेन धारण करें।"
+    status: "reviewed"
+  11:
+    theme_en: "Moon in the 11th house: steady income, supportive mothers/aunts and fulfilled wishes"
+    theme_hi: "चन्द्र ग्यारहवें भाव में: नियमित आय, मातृ-तुल्य स्त्रियों का सहयोग और मनोकामना सिद्धि"
+    upay:
+      - en: "Donate milk or sweets to Kanya (young girls) or offer bhog in a Bhairon/Shiva temple before noon."
+        hi: "दोपहर से पहले कन्याओं को दूध या मीठा खिलाएं और शिव मंदिर में भोग अर्पित करें।"
+    status: "reviewed"
+  12:
+    theme_en: "Moon in the 12th house: reflective wisdom, restful sanctuary and spiritual detachment"
+    theme_hi: "चन्द्र बारहवें भाव में: चिंतनशील विवेक, शांत विश्राम और आध्यात्मिक संतुलन"
+    upay:
+      - en: "Pour milk into a dried well or offer water to a Peepal tree during daytime; keep rainwater on the roof covered."
+        hi: "दिन के समय पीपल के वृक्ष को जल अर्पित करें और सन्यासी या संत जनों को दूध-मिष्ठान दें।"
+    status: "reviewed"
+
+Mars:
+  1:
+    theme_en: "Mars in the 1st house: fearless energy, upright character and protective leadership"
+    theme_hi: "मंगल पहले भाव में: निर्भय ऊर्जा, स्पष्ट चरित्र और रक्षात्मक नेतृत्व"
+    upay:
+      - en: "Distribute sweet bread or sweets freely without expecting return; maintain honesty and respect saints."
+        hi: "निःस्वार्थ भाव से मीठी रोटी या मिष्ठान बांटें; ईमानदारी रखें और संतों का सम्मान करें।"
+    status: "reviewed"
+  2:
+    theme_en: "Mars in the 2nd house: courageous wealth building, fraternal loyalty and outspoken nature"
+    theme_hi: "मंगल दूसरे भाव में: साहसिक धनार्जन, भाइयों से निष्ठा और स्पष्टवादिता"
+    upay:
+      - en: "Place a pitcher of water on the roof for birds/travelers and maintain cordial relations with brothers."
+        hi: "छत पर पक्षियों के लिए पानी का पात्र रखें और भाइयों के साथ प्रेमपूर्ण संबंध बनाए रखें।"
+    status: "reviewed"
+  3:
+    theme_en: "Mars in the 3rd house: humble strength, active brothers and steady determination"
+    theme_hi: "मंगल तीसरे भाव में: विनम्र पराक्रम, भाइयों का सहयोग और दृढ़ संकल्प"
+    upay:
+      - en: "Keep an ivory/white stone item or offer sweets to brothers and co-workers; remain soft-spoken."
+        hi: "भाइयों और सहकर्मियों को मिठाई खिलाएं; वाणी में विनम्रता और सौम्यता रखें।"
+    status: "reviewed"
+  4:
+    theme_en: "Mars in the 4th house: restless heat near home requiring cool compassion and patience"
+    theme_hi: "मंगल चौथे भाव में: घरेलू उग्रता को शांत करने हेतु धैर्य, करुणा और संयम"
+    upay:
+      - en: "Drink water/milk from a silver vessel and gift honey or sweets to mother; avoid anger at home."
+        hi: "चांदी के बर्तन में पानी पिएं और माता को शहद या मीठा भेंट करें; घर में क्रोध न करें।"
+    status: "reviewed"
+  5:
+    theme_en: "Mars in the 5th house: sharp focus, heroic spirit, children's progress and inner discipline"
+    theme_hi: "मंगल पांचवें भाव में: तीव्र एकाग्रता, वीरता, संतान प्रगति और आत्म-संयम"
+    upay:
+      - en: "Keep a pot of water at your bedside at night and water a plant in the morning; honor teachers and elders."
+        hi: "रात्रि में सिरहाने जल रखकर प्रातः पौधों में डालें; गुरुजनों व बड़ों का सम्मान करें।"
+    status: "reviewed"
+  6:
+    theme_en: "Mars in the 6th house: energetic victory over rivals through clean daily habits"
+    theme_hi: "मंगल छठे भाव में: स्वच्छ दिनचर्या और परिश्रम से विरोधियों पर विजय"
+    upay:
+      - en: "Feed sweet parathas or jaggery-gram to crows and stray dogs on Tuesdays; avoid provoking quarrels."
+        hi: "मंगलवार को मीठी रोटी या गुड़-चना कौओं व श्वान को खिलाएं; अनावश्यक विवाद से बचें।"
+    status: "reviewed"
+  7:
+    theme_en: "Mars in the 7th house: dynamic partnership, practical ambition and domestic order"
+    theme_hi: "मंगल सातवें भाव में: सक्रिय साझेदारी, व्यावहारिक महत्वाकांक्षा और गृह व्यवस्था"
+    upay:
+      - en: "Build or maintain a solid boundary wall at home and gift sweets to sisters/daughters regularly."
+        hi: "घर की दीवार व मुख्य द्वार सुदृढ़ रखें और बहन-बेटी को समय-समय पर मिठाई भेंट करें।"
+    status: "reviewed"
+  8:
+    theme_en: "Mars in the 8th house (Pakka Ghar of Manglik Bhav): firm resolve needing calm truthfulness"
+    theme_hi: "मंगल आठवें भाव में: दृढ़ निश्चय, जिसे शांत सत्यनिष्ठा और संयम से बल मिलता है"
+    upay:
+      - en: "Wash red masoor or wheat with water before donating at a temple; accept a silver ring without a joint and avoid anger."
+        hi: "मंदिर में लाल मसूर या गेहूं अर्पित करें; बिना जोड़ की चांदी की अंगूठी पहनें और क्रोध पर नियंत्रण रखें।"
+    status: "reviewed"
+  9:
+    theme_en: "Mars in the 9th house: righteous action, principled travels and elder brothers' support"
+    theme_hi: "मंगल नौवें भाव में: धर्मसम्मत कर्म, सिद्धांतपूर्ण यात्राएं और बड़े भाई का साथ"
+    upay:
+      - en: "Worship elders and keep a square red cloth or sandalwood near your puja space; treat brothers-in-law kindly."
+        hi: "बड़ों का सम्मान करें, पूजा स्थान पर चंदन रखें और ससुराल व भाइयों से सद्भाव बनाए रखें।"
+    status: "reviewed"
+  10:
+    theme_en: "Mars in the 10th house: peak executive drive, land/property strength and courage"
+    theme_hi: "मंगल दसवें भाव में: प्रबल कार्य-ऊर्जा, भूमि-भवन का सुख और अदम्य साहस"
+    upay:
+      - en: "Do not sell ancestral gold unnecessarily and pour a drop of milk when heating vessels; help mothers and widows respectfully."
+        hi: "अनावश्यक रूप से पैतृक स्वर्ण न बेचें और माता व असहाय माताओं की सहायता करें।"
+    status: "reviewed"
+  11:
+    theme_en: "Mars in the 11th house: steady rewards from honest labor and loyal friends"
+    theme_hi: "मंगल ग्यारहवें भाव में: ईमानदार परिश्रम से निरंतर लाभ और निष्ठावान मित्र"
+    upay:
+      - en: "Keep an earthen pot filled with honey or jaggery in the house and feed an orange-tinted or black dog."
+        hi: "घर में मिट्टी के पात्र में शहद या गुड़ रखें और श्वान को रोटी खिलाएं।"
+    status: "reviewed"
+  12:
+    theme_en: "Mars in the 12th house: disciplined generosity, quiet strength and peaceful sleep"
+    theme_hi: "मंगल बारहवें भाव में: अनुशासित दानशीलता, शांत शक्ति और सुकूनभरी नींद"
+    upay:
+      - en: "Eat honey with water in the morning and distribute sweets/batasha at religious gatherings."
+        hi: "प्रातःकाल शहद का सेवन करें और धार्मिक स्थलों पर बताशे या मिठाई वितरित करें।"
+    status: "reviewed"
+
+Mercury:
+  1:
+    theme_en: "Mercury in the 1st house: sharp wit, persuasive speech, humor and quick learning"
+    theme_hi: "बुध पहले भाव में: तीक्ष्ण बुद्धि, प्रभावशाली वाणी, विनोदप्रियता और शीघ्र ग्रहणशक्ति"
+    upay:
+      - en: "Avoid non-vegetarian habits or harsh mockery; serve green fodder to cows and speak considerately."
+        hi: "तामसिक खान-पान व किसी के उपहास से बचें; गाय को हरा चारा खिलाएं और सोच-समझकर बोलें।"
+    status: "reviewed"
+  2:
+    theme_en: "Mercury in the 2nd house: articulate wealth, business acumen and youthful adaptability"
+    theme_hi: "बुध दूसरे भाव में: वाक्-चातुर्य से धनलाभ, व्यापार कुशलता और व्यवहारिक समझ"
+    upay:
+      - en: "Maintain a calm kitchen fire; keep a silver bowl or gift green clothes to daughters/sisters on Wednesdays."
+        hi: "बुधवार को कन्याओं व बहनों को हरे वस्त्र या उपहार दें; घर के उत्तर दिशा को साफ रखें।"
+    status: "reviewed"
+  3:
+    theme_en: "Mercury in the 3rd house: restless curiosity needing focus and thoughtful communication"
+    theme_hi: "बुध तीसरे भाव में: जिज्ञासु मन, जिसे एकाग्रता और संतुलित संवाद की आवश्यकता है"
+    upay:
+      - en: "Brush/clean teeth with alum (fitkari) occasionally and float whole green moong soaked overnight in flowing water on Wednesdays."
+        hi: "बुधवार को भिगोए हुए हरे मूंग बहते जल में प्रवाहित करें और दाँत स्वच्छ रखें।"
+    status: "reviewed"
+  4:
+    theme_en: "Mercury in the 4th house: diplomatic intellect, love of comfort and protective grace"
+    theme_hi: "बुध चौथे भाव में: कूटनीतिक बुद्धि, सुख-सुविधा की चाह और विवेकपूर्ण संरक्षण"
+    upay:
+      - en: "Wear a silver chain or keep saffron tilak on forehead; avoid hoarding useless broken electronics or junk at home."
+        hi: "गले में चांदी की चेन पहनें व माथे पर केसर का तिलक लगाएं; घर में खराब या टूटा कबाड़ न जमा करें।"
+    status: "reviewed"
+  5:
+    theme_en: "Mercury in the 5th house: wise speech, joyful learning, writing skill and blessed progeny"
+    theme_hi: "बुध पांचवें भाव में: विवेकपूर्ण वाणी, लेखन-विद्या और सुयोग्य संतान"
+    upay:
+      - en: "Wear a copper coin in white thread or keep a small cow idol made of brass; help students with books."
+        hi: "सफेद धागे में तांबे का सिक्का धारण करें या छात्रों को पुस्तकें भेंट करें; गाय की सेवा करें।"
+    status: "reviewed"
+  6:
+    theme_en: "Mercury in the 6th house: analytical precision, writing/trade skill and diligent service"
+    theme_hi: "बुध छठे भाव में: सूक्ष्म विश्लेषण शक्ति, लेखन/व्यापार कौशल और निष्ठावान सेवा"
+    upay:
+      - en: "Bury an earthen pot filled with milk or green moong in a clean barren spot or offer flowers at a Durga temple."
+        hi: "दुर्गा मंदिर में हरे फल-फूल अर्पित करें या कन्या पूजन कर आशीर्वाद लें।"
+    status: "reviewed"
+  7:
+    theme_en: "Mercury in the 7th house (Pakka Ghar): sharp trade partnership, eloquence and social tact"
+    theme_hi: "बुध सातवें भाव में (पक्का घर): व्यापारिक साझेदारी, वाक्-पटुता और सामाजिक व्यवहार"
+    upay:
+      - en: "Avoid speculative gambling; honor your sister, aunt and daughter and feed black/white cows."
+        hi: "जुए व सट्टे से दूर रहें; बहन, बुआ व बेटी का सम्मान करें तथा गाय को हरा चारा खिलाएं।"
+    status: "reviewed"
+  8:
+    theme_en: "Mercury in the 8th house: research mind needing grounding, simplicity and guarded speech"
+    theme_hi: "बुध आठवें भाव में: शोधपूर्ण मस्तिष्क, जिसे सादगी, धैर्य और संयत वाणी से शुभ फल मिलता है"
+    upay:
+      - en: "Keep rainwater or honey in an earthen pot near a temple or wear a nose-piercing/silver ring if traditional."
+        hi: "मिट्टी के पात्र में शहद भरकर शांत स्थान पर रखें और वाणी में सौम्यता रखें; बुधवार को मूंग दान करें।"
+    status: "reviewed"
+  9:
+    theme_en: "Mercury in the 9th house: questioning mind balancing logic with faith and ancestral respect"
+    theme_hi: "बुध नौवें भाव में: तर्कशील मन जो आस्था और पितृ-सम्मान के संतुलन से चमकता है"
+    upay:
+      - en: "Never disrespect elders or sages; wear a green handkerchief or keep saunf/coriander in green cloth if advised."
+        hi: "बड़ों व साधु-संतों का निरादर न करें; दुर्गा सप्तशती का पाठ करें और कन्याओं को भोजन कराएं।"
+    status: "reviewed"
+  10:
+    theme_en: "Mercury in the 10th house: versatile career, accounting/communication skill and pragmatism"
+    theme_hi: "बुध दसवें भाव में: बहुमुखी कार्यकुशलता, हिसाब-किताब में दक्षता और व्यावहारिकता"
+    upay:
+      - en: "Serve rice and milk at religious places and avoid keeping loud caged birds at home."
+        hi: "धार्मिक स्थान पर चावल-दूध का दान करें और घर में पिंजरे में पक्षी न पालें।"
+    status: "reviewed"
+  11:
+    theme_en: "Mercury in the 11th house: gains through intellect, careful promises and humble wealth"
+    theme_hi: "बुध ग्यारहवें भाव में: बुद्धि से लाभ, सोचे-समझे वचन और विनम्र समृद्धि"
+    upay:
+      - en: "Wear a copper coin around the neck or place an earthen pot filled with moong in a clean garden."
+        hi: "गले में तांबे का सिक्का पहनें और हरे पौधों की सेवा करें; किसी से किया वादा अवश्य निभाएं।"
+    status: "reviewed"
+  12:
+    theme_en: "Mercury in the 12th house: imaginative solitude needing structured plans and calm focus"
+    theme_hi: "बुध बारहवें भाव में: कल्पनाशील एकांत, जिसे सुव्यवस्थित योजना और शांत एकाग्रता से लाभ होता है"
+    upay:
+      - en: "Wear an iron/steel ring without joint or place a brass pot filled with moong in a temple; think twice before big spending."
+        hi: "मंदिर में पीतल के पात्र में हरे मूंग अर्पित करें और बड़े खर्चों से पहले भली-भांति विचार करें।"
+    status: "reviewed"
+
+Jupiter:
+  1:
+    theme_en: "Jupiter in the 1st house: dignified wisdom, self-reliance, righteousness and respected counsel"
+    theme_hi: "गुरु पहले भाव में: गरिमामय विवेक, आत्मनिर्भरता, धर्मनिष्ठा और सम्मानित परामर्श"
+    upay:
+      - en: "Apply a saffron or turmeric tilak on forehead and serve elders/teachers; avoid wearing dirty or torn clothes."
+        hi: "माथे पर केसर या हल्दी का तिलक लगाएं और गुरुजनों की सेवा करें; स्वच्छ व शालीन वस्त्र पहनें।"
+    status: "reviewed"
+  2:
+    theme_en: "Jupiter in the 2nd house (Pakka Ghar): family prosperity, sacred wisdom and golden speech"
+    theme_hi: "गुरु दूसरे भाव में (पक्का घर): पारिवारिक समृद्धि, सात्विक ज्ञान और शुभ वाणी"
+    upay:
+      - en: "Donate gram dal (chana dal) or yellow sweets at a temple; keep the front porch of your house clean."
+        hi: "मंदिर में चने की दाल या पीले मिष्ठान का दान करें; घर के मुख्य द्वार को स्वच्छ रखें।"
+    status: "reviewed"
+  3:
+    theme_en: "Jupiter in the 3rd house: thoughtful effort, spiritual curiosity and fair dealings with kin"
+    theme_hi: "गुरु तीसरे भाव में: विवेकपूर्ण प्रयास, आध्यात्मिक जिज्ञासा और परिजनों से न्यायपूर्ण व्यवहार"
+    upay:
+      - en: "Seek blessings of young girls (Kanya) and respect Durga Puja; avoid boasting before rivals."
+        hi: "कन्याओं का पूजन कर आशीर्वाद लें और देवी की आराधना करें; अहंकार से दूर रहें।"
+    status: "reviewed"
+  4:
+    theme_en: "Jupiter in the 4th house: blessed home, royal calm, maternal grace and lasting assets"
+    theme_hi: "गुरु चौथे भाव में: मंगलमय गृह, शांत गरिमा, मातृ कृपा और स्थायी संपत्ति"
+    upay:
+      - en: "Keep your heart pure and avoid keeping a temple cluttering the bedroom; float yellow flowers in clean water on Thursdays."
+        hi: "हृदय में पवित्रता रखें, शयनकक्ष में मंदिर न रखें और गुरुवार को पीले पुष्प प्रवाहित करें।"
+    status: "reviewed"
+  5:
+    theme_en: "Jupiter in the 5th house (Pakka Ghar): noble children, deep learning and divine protection"
+    theme_hi: "गुरु पांचवें भाव में (पक्का घर): सुयोग्य संतान, गहन विद्या और दैवीय संरक्षण"
+    upay:
+      - en: "Never accept dishonest bribes or gifts; serve sadhus, teachers and feed cows with soaked chana dal."
+        hi: "अनुचित उपहार या रिश्वत से दूर रहें; संतों व शिक्षकों का सम्मान करें तथा गाय को भीगी चने की दाल खिलाएं।"
+    status: "reviewed"
+  6:
+    theme_en: "Jupiter in the 6th house: simple selfless living bringing quiet protection over debts/illness"
+    theme_hi: "गुरु छठे भाव में: सरल व निःस्वार्थ जीवनशैली जो ऋण व रोग से रक्षा प्रदान करती है"
+    upay:
+      - en: "Offer yellow flowers, bananas or chana dal to priests/elders; serve father and avoid laziness."
+        hi: "पुजारी या बड़ों को पीले फल, पुष्प या चने की दाल भेंट करें; पिता की सेवा करें और आलस्य त्यागें।"
+    status: "reviewed"
+  7:
+    theme_en: "Jupiter in the 7th house: virtuous partnership requiring humility and domestic harmony"
+    theme_hi: "गुरु सातवें भाव में: सद्गुणी जीवनसाथी, जिसमें विनम्रता और गृह-सामंजस्य से शुभता बढ़ती है"
+    upay:
+      - en: "Do not wrap religious idols in old yellow clothes needlessly; keep a small piece of gold tied in yellow cloth safely."
+        hi: "घर के पूजन स्थान को सात्विक व व्यवस्थित रखें; गुरुवार को हल्दी/केसर का तिलक लगाएं।"
+    status: "reviewed"
+  8:
+    theme_en: "Jupiter in the 8th house: meditative strength and hidden help during testing turns"
+    theme_hi: "गुरु आठवें भाव में: ध्यानशील बल और कठिन मोड़ों पर अदृश्य दैवीय सहायता"
+    upay:
+      - en: "Plant a Peepal sapling or donate turmeric/chana dal at a temple regularly; maintain unbroken truthfulness."
+        hi: "पीपल का पौधा लगाएं या मंदिर में हल्दी व चने की दाल दान करें; सत्य और धर्म का पालन करें।"
+    status: "reviewed"
+  9:
+    theme_en: "Jupiter in the 9th house (Pakka Ghar): elevated fortune, dharma, pilgrimages and noble lineage"
+    theme_hi: "गुरु नौवें भाव में (पक्का घर): उत्तम भाग्य, धर्मनिष्ठा, तीर्थयात्रा और कुल की प्रतिष्ठा"
+    upay:
+      - en: "Visit religious places regularly, apply saffron/sandalwood tilak and never eat meat or intoxicants."
+        hi: "नियमित देव-दर्शन करें, केसर-चंदन का तिलक लगाएं और सात्विक आहार अपनाएं।"
+    status: "reviewed"
+  10:
+    theme_en: "Jupiter in the 10th house: steady ethical vocation where effort precedes sudden rewards"
+    theme_hi: "गुरु दसवें भाव में: नैतिक आजीविका जहाँ निरंतर परिश्रम के बाद स्थायी सम्मान प्राप्त होता है"
+    upay:
+      - en: "Never uncover secrets carelessly; clean your nose before morning prayers and float yellow lentils or copper slowly if work stalls."
+        hi: "कार्यों की गोपनीयता बनाए रखें; गुरुवार को मंदिर में पीले वस्त्र या चने की दाल अर्पित करें।"
+    status: "reviewed"
+  11:
+    theme_en: "Jupiter in the 11th house (Pakka Ghar): principled gains, respected elder kin and contentment"
+    theme_hi: "गुरु ग्यारहवें भाव में (पक्का घर): न्यायसंगत आय, बड़ों का स्नेह और संतोषजनक समृद्धि"
+    upay:
+      - en: "Wear something gold or yellow thread, offer water to a Peepal tree on Thursdays and maintain unbroken family ties."
+        hi: "गुरुवार को पीपल को जल अर्पित करें, पीला वस्त्र या स्वर्ण धारण करें और परिवार से जुड़ाव बनाए रखें।"
+    status: "reviewed"
+  12:
+    theme_en: "Jupiter in the 12th house (Pakka Ghar): serene wisdom, charitable spirit and peaceful rest"
+    theme_hi: "गुरु बारहवें भाव में (पक्का घर): शांत प्रज्ञा, दानशील स्वभाव और सुखद विश्राम"
+    upay:
+      - en: "Do not give false witness; serve saints and water a Peepal tree while wearing saffron or turmeric tilak."
+        hi: "झूठी गवाही से बचें; साधु-संतों की सेवा करें और माथे पर केसर-हल्दी का तिलक लगाएं।"
+    status: "reviewed"
+
+Venus:
+  1:
+    theme_en: "Venus in the 1st house: graceful bearing, artistic taste, charm and joyful vitality"
+    theme_hi: "शुक्र पहले भाव में: आकर्षक व्यक्तित्व, कलात्मक रुचि, सौम्यता और आनंदमय जीवन"
+    upay:
+      - en: "Respect women and spouse sincerely; donate black/white cow fodder or dress neatly before work."
+        hi: "स्त्री व जीवनसाथी का पूर्ण सम्मान करें; गौ-सेवा करें और स्वच्छ, सुगंधित वस्त्र धारण करें।"
+    status: "reviewed"
+  2:
+    theme_en: "Venus in the 2nd house: refined wealth, sweet voice, domestic luxury and loyal marriage"
+    theme_hi: "शुक्र दूसरे भाव में: सुसंस्कृत धन, मधुर वाणी, गृह-सज्जा और निष्ठावान दांपत्य"
+    upay:
+      - en: "Donate clarified butter (ghee) and potatoes/camphor at a temple; maintain pure character."
+        hi: "मंदिर में शुद्ध घी, आलू या कपूर का दान करें; चरित्र में पवित्रता बनाए रखें।"
+    status: "reviewed"
+  3:
+    theme_en: "Venus in the 3rd house: creative expression, warm social circle and devoted spouse"
+    theme_hi: "शुक्र तीसरे भाव में: रचनात्मक अभिव्यक्ति, स्नेही मित्र-मंडल और समर्पित जीवनसाथी"
+    upay:
+      - en: "Respect your wife/partner and treat guests warmly; avoid deceiving close relatives."
+        hi: "जीवनसाथी का सम्मान करें और अतिथियों का आदर सत्कार करें; परिजनों से कपट न करें।"
+    status: "reviewed"
+  4:
+    theme_en: "Venus in the 4th house: beautiful home, vehicles, artistic comfort and domestic harmony"
+    theme_hi: "शुक्र चौथे भाव में: सुंदर आवास, वाहन सुख, कलात्मक सुविधा और गृह शांति"
+    upay:
+      - en: "Remarry/renew vows symbolically or wash silver ornament in raw milk; keep your house well-lit and clean."
+        hi: "घर को स्वच्छ व प्रकाशयुक्त रखें; गाय की सेवा करें और चांदी को कच्चे दूध से धोकर रखें।"
+    status: "reviewed"
+  5:
+    theme_en: "Venus in the 5th house: romantic elegance, artistic talent and joyful creative fruits"
+    theme_hi: "शुक्र पांचवें भाव में: कलात्मक सौंदर्य, सृजनशील प्रतिभा और आनंददायक जीवन"
+    upay:
+      - en: "Stay faithful to spouse and wash private hygiene carefully; feed cows and honor elders."
+        hi: "दांपत्य निष्ठा बनाए रखें, स्वच्छता का ध्यान रखें तथा गाय और बड़ों की सेवा करें।"
+    status: "reviewed"
+  6:
+    theme_en: "Venus in the 6th house: comfort earned through tact, cleanliness and spouse's support"
+    theme_hi: "शुक्र छठे भाव में: व्यवहार-कुशलता, स्वच्छता और जीवनसाथी के सहयोग से सुख-प्राप्ति"
+    upay:
+      - en: "Keep wife/partner happy and gift her gold hairpins or pearl ornaments; avoid walking barefoot on dirty ground."
+        hi: "जीवनसाथी को प्रसन्न रखें व स्नेह से उपहार दें; स्वच्छ व व्यवस्थित जीवनशैली अपनाएं।"
+    status: "reviewed"
+  7:
+    theme_en: "Venus in the 7th house (Pakka Ghar): blessed marriage, hospitality, trade and shared joy"
+    theme_hi: "शुक्र सातवें भाव में (पक्का घर): सुखद दांपत्य, आतिथ्य, व्यापार और साझा समृद्धि"
+    upay:
+      - en: "Donate white jowar or ghee at a temple and honor cows; avoid extramarital temptations."
+        hi: "मंदिर में सफेद ज्वार या घी दान करें और गौ-सेवा करें; मर्यादित दांपत्य निभाएं।"
+    status: "reviewed"
+  8:
+    theme_en: "Venus in the 8th house: deep affection tempered with restraint, tact and truthfulness"
+    theme_hi: "शुक्र आठवें भाव में: गहन स्नेह, जिसे संयम, व्यवहार-कौशल और सत्यनिष्ठा से संवारना चाहिए"
+    upay:
+      - en: "Donate jowar equal to your weight or offer copper coin in dirty water-free clean earth if troubled; avoid accepting charity."
+        hi: "अनावश्यक दान लेने से बचें; मंदिर में शुक्र से संबंधित सफेद वस्तु (दही, घी) अर्पित करें।"
+    status: "reviewed"
+  9:
+    theme_en: "Venus in the 9th house: refined taste, lucky travels and blessings through gentle devotion"
+    theme_hi: "शुक्र नौवें भाव में: परिष्कृत रुचि, सुखद यात्राएं और कोमल भक्ति से भाग्योदय"
+    upay:
+      - en: "Keep a square silver piece safely and plant white flowers around home; honor elders and spouse."
+        hi: "घर में चांदी का चौकोर टुकड़ा रखें और सफेद पुष्प लगाएं; जीवनसाथी व बड़ों का सम्मान करें।"
+    status: "reviewed"
+  10:
+    theme_en: "Venus in the 10th house: creative profession, dignified style and balanced ambition"
+    theme_hi: "शुक्र दसवें भाव में: रचनात्मक कार्यक्षेत्र, शालीन शैली और संतुलित महत्वाकांक्षा"
+    upay:
+      - en: "Keep the western wall of your home well-maintained and donate black-and-white cows' fodder or white clothes."
+        hi: "घर की पश्चिम दिशा सुदृढ़ व स्वच्छ रखें; शुक्र शांति हेतु सफेद वस्त्र या गौ-सेवा करें।"
+    status: "reviewed"
+  11:
+    theme_en: "Venus in the 11th house: affluent friendships, pleasant gains and graceful generosity"
+    theme_hi: "शुक्र ग्यारहवें भाव में: समृद्ध मित्रता, सुखद आय और उदार आचरण"
+    upay:
+      - en: "Offer sesame/curd/oil charity respectfully on Fridays and keep personal habits pure."
+        hi: "शुक्रवार को दही या सफेद मिष्ठान का दान करें और आचरण में सात्विकता रखें।"
+    status: "reviewed"
+  12:
+    theme_en: "Venus in the 12th house: dreamy artistry, spouse's wise counsel and peaceful luxury"
+    theme_hi: "शुक्र बारहवें भाव में: कलात्मक कल्पना, जीवनसाथी की शुभ सलाह और शांत सुख"
+    upay:
+      - en: "Listen to your spouse's good advice and give blue flowers or clean white clothes to those in need."
+        hi: "जीवनसाथी की उचित सलाह का सम्मान करें और नीले पुष्प या स्वच्छ वस्त्र दान करें।"
+    status: "reviewed"
+
+Saturn:
+  1:
+    theme_en: "Saturn in the 1st house: patient endurance, methodical effort and late-blooming authority"
+    theme_hi: "शनि पहले भाव में: धैर्यपूर्ण सहनशक्ति, क्रमबद्ध परिश्रम और स्थायी प्रतिष्ठा"
+    upay:
+      - en: "Avoid alcohol and dishonest shortcuts; serve the elderly and feed mustard-oil bread to crows or black dogs."
+        hi: "नशे व अनुचित मार्ग से दूर रहें; बुजुर्गों की सेवा करें और सरसों के तेल की रोटी कौओं या श्वान को खिलाएं।"
+    status: "reviewed"
+  2:
+    theme_en: "Saturn in the 2nd house: steady slow-grown wealth, practical speech and enduring values"
+    theme_hi: "शनि दूसरे भाव में: धीरे-धीरे बढ़ने वाला स्थायी धन, व्यावहारिक वाणी और दृढ़ मूल्य"
+    upay:
+      - en: "Offer mustard oil and whole black urad at a Shani temple on Saturdays; go barefoot to temple occasionally."
+        hi: "शनिवार को मंदिर में सरसों का तेल और साबुत काली उड़द अर्पित करें; विनम्र भाव से दर्शन करें।"
+    status: "reviewed"
+  3:
+    theme_en: "Saturn in the 3rd house: persistent grit, realistic courage and disciplined siblings"
+    theme_hi: "शनि तीसरे भाव में: अटूट धैर्य, यथार्थवादी साहस और अनुशासित प्रयास"
+    upay:
+      - en: "Feed stray dogs regularly and keep a dark-colored or iron tool safely; offer eye-care help to the needy."
+        hi: "नियमित रूप से श्वान को भोजन दें और जरूरतमंदों की नेत्र या स्वास्थ्य सेवा में मदद करें।"
+    status: "reviewed"
+  4:
+    theme_en: "Saturn in the 4th house: heavy domestic duty eased by compassion and clean water charity"
+    theme_hi: "शनि चौथे भाव में: गृह-दायित्व का भार, जो करुणा और जल-दान से हल्का होता है"
+    upay:
+      - en: "Do not drink alcohol or eat non-veg at night; float milk into clean running water or offer help to laborers on Saturdays."
+        hi: "रात्रि में तामसिक आहार से बचें; शनिवार को श्रमिकों की मदद करें या धर्मस्थान में दूध अर्पित करें।"
+    status: "reviewed"
+  5:
+    theme_en: "Saturn in the 5th house: serious intellect, disciplined study and patient care for children"
+    theme_hi: "शनि पांचवें भाव में: गंभीर बुद्धि, अनुशासित अध्ययन और संतान के प्रति धैर्यपूर्ण देखभाल"
+    upay:
+      - en: "Keep walnuts or almonds at home and offer 10 walnuts/almonds at a temple; do not cheat anyone."
+        hi: "मंदिर में अखरोट या बादाम अर्पित करें; किसी के साथ धोखाधड़ी न करें और धैर्य रखें।"
+    status: "reviewed"
+  6:
+    theme_en: "Saturn in the 6th house: relentless hard work conquering rivals, delays and service hurdles"
+    theme_hi: "शनि छठे भाव में: अनवरत परिश्रम से बाधाओं, विरोधियों और विलंब पर विजय"
+    upay:
+      - en: "Serve dogs with chapati smeared with mustard oil and offer footwear or black cloth to working laborers."
+        hi: "तेल लगी रोटी श्वान को खिलाएं और मेहनतकश श्रमिकों को जूते या काले वस्त्र भेंट करें।"
+    status: "reviewed"
+  7:
+    theme_en: "Saturn in the 7th house (exalted Lal Kitab bhav): loyal lasting ties and fair partnership"
+    theme_hi: "शनि सातवें भाव में (उच्च स्थान): निष्ठावान दीर्घ संबंध और न्यायपूर्ण साझेदारी"
+    upay:
+      - en: "Respect spouse and bury a flute filled with sugar/jaggery in a secluded clean ground; feed black cows."
+        hi: "जीवनसाथी का सम्मान करें, बांसुरी में गुड़ भरकर शांत भूमि में दबाएं और काली गाय की सेवा करें।"
+    status: "reviewed"
+  8:
+    theme_en: "Saturn in the 8th house (Pakka Ghar): stoic longevity, deep discipline and quiet resilience"
+    theme_hi: "शनि आठवें भाव में (पक्का घर): धैर्यशील दीर्घायु, गहन अनुशासन और शांत सहनशीलता"
+    upay:
+      - en: "Keep a square silver piece in your pocket and feed crows; never trouble the helpless or elderly."
+        hi: "जेब में चांदी का चौकोर टुकड़ा रखें, कौओं को दाना दें और निर्बल व वृद्ध जनों को कभी कष्ट न दें।"
+    status: "reviewed"
+  9:
+    theme_en: "Saturn in the 9th house: tested faith ripening into mature wisdom and earned fortune"
+    theme_hi: "शनि नौवें भाव में: परीक्षित आस्था जो परिपक्व विवेक और कर्म-जनित भाग्य में बदलती है"
+    upay:
+      - en: "Keep a pot of water at home and serve three generations or elders kindly; float rice/black urad in flowing water."
+        hi: "घर में जल व्यवस्थित रखें, बुजुर्गों की सेवा करें और शनिवार को चावल या उड़द दान करें।"
+    status: "reviewed"
+  10:
+    theme_en: "Saturn in the 10th house (Pakka Ghar): slow-built towering career through honest toil"
+    theme_hi: "शनि दसवें भाव में (पक्का घर): ईमानदार श्रम से निर्मित सुदृढ़ व स्थायी करियर"
+    upay:
+      - en: "Work with integrity, serve handicapped/needy people on Saturdays and keep weapons/iron tools orderly."
+        hi: "निष्ठा से कार्य करें, शनिवार को दिव्यांग या जरूरतमंद की सहायता करें और औजारों को व्यवस्थित रखें।"
+    status: "reviewed"
+  11:
+    theme_en: "Saturn in the 11th house: steady accumulation, trustworthy elders and durable gains"
+    theme_hi: "शनि ग्यारहवें भाव में: क्रमशः संचय, विश्वसनीय वरिष्ठ जन और टिकाऊ लाभ"
+    upay:
+      - en: "Place a pitcher of water before starting big ventures and offer mustard oil at a temple on Saturdays."
+        hi: "बड़े कार्य से पूर्व जल से भरा पात्र रखें और शनिवार को मंदिर में सरसों का तेल अर्पित करें।"
+    status: "reviewed"
+  12:
+    theme_en: "Saturn in the 12th house: secluded strength, restful peace and protection from hidden loss"
+    theme_hi: "शनि बारहवें भाव में: एकांत शक्ति, शांति और अनावश्यक हानि से रक्षा"
+    upay:
+      - en: "Tie 12 almonds in a black cloth and keep in a dark iron container indoors; remain humble and calm."
+        hi: "12 बादाम काले कपड़े में बांधकर लोहे के डिब्बे में सुरक्षित रखें; विनम्र और शांत रहें।"
+    status: "reviewed"
+
+Rahu:
+  1:
+    theme_en: "Rahu in the 1st house: sharp unconventional thinking needing humility and clear focus"
+    theme_hi: "राहु पहले भाव में: मौलिक व तीक्ष्ण सोच, जिसे विनम्रता और स्पष्ट दिशा से बल मिलता है"
+    upay:
+      - en: "Wear a silver chain around the neck and float coconut or barley/coal in flowing water; avoid arrogance."
+        hi: "गले में चांदी की चेन पहनें और बहते जल में नारियल या जौ प्रवाहित करें; अहंकार से दूर रहें।"
+    status: "reviewed"
+  2:
+    theme_en: "Rahu in the 2nd house: sudden shifts in speech/savings stabilized by calm truthfulness"
+    theme_hi: "राहु दूसरे भाव में: वाणी व संचय में उतार-चढ़ाव, जो सत्यनिष्ठा और संयम से स्थिर होता है"
+    upay:
+      - en: "Keep a solid silver ball in your pocket and maintain cordial relations with mother and in-laws."
+        hi: "जेब में चांदी की ठोस गोली रखें और माता व ससुराल पक्ष से अच्छे संबंध बनाए रखें।"
+    status: "reviewed"
+  3:
+    theme_en: "Rahu in the 3rd house: fearless innovation, sharp courage and energetic communication"
+    theme_hi: "राहु तीसरे भाव में: निर्भय नवाचार, प्रखर साहस और प्रभावी संवाद"
+    upay:
+      - en: "Never store broken ivory or cluttered junk at home; keep a silver idol or respect younger siblings."
+        hi: "घर में टूटा-फूटा कबाड़ न जमा करें और छोटे भाई-बहनों का स्नेहपूर्वक ध्यान रखें।"
+    status: "reviewed"
+  4:
+    theme_en: "Rahu in the 4th house: restless domestic thoughts eased by honoring mother and cleanliness"
+    theme_hi: "राहु चौथे भाव में: पारिवारिक बेचैनी, जो माता के सम्मान और घर की स्वच्छता से शांत होती है"
+    upay:
+      - en: "Wear silver and keep barley/coriander tied neatly; avoid altering staircases or toilets recklessly."
+        hi: "चांदी धारण करें, जौ प्रवाहित करें और घर की स्वच्छता व वास्तु का ध्यान रखें।"
+    status: "reviewed"
+  5:
+    theme_en: "Rahu in the 5th house: clever intellect needing patience, steady ethics and calm parenthood"
+    theme_hi: "राहु पांचवें भाव में: चतुर बुद्धि, जिसे धैर्य, नैतिकता और शांत व्यवहार से संतुलित करें"
+    upay:
+      - en: "Keep a small silver elephant at home and perform lawful conduct toward spouse and children."
+        hi: "घर में चांदी का छोटा हाथी रखें और जीवनसाथी व संतान के प्रति धैर्य और प्रेम बनाए रखें।"
+    status: "reviewed"
+  6:
+    theme_en: "Rahu in the 6th house: bold resourcefulness overcoming enemies and obstacles"
+    theme_hi: "राहु छठे भाव में: साहसिक सूझबूझ से शत्रुओं व बाधाओं पर विजय"
+    upay:
+      - en: "Keep a black dog affectionately or donate lead/barley if needed; stand kindly by brothers-in-law."
+        hi: "काले श्वान की सेवा करें और ससुराल पक्ष व सहकर्मियों से मधुर संबंध रखें।"
+    status: "reviewed"
+  7:
+    theme_en: "Rahu in the 7th house: dynamic diplomacy needing loyalty and grounded partnership"
+    theme_hi: "राहु सातवें भाव में: सक्रिय कूटनीति, जिसमें निष्ठा और व्यावहारिकता से दांपत्य सुखी रहता है"
+    upay:
+      - en: "Keep six coconuts or float blue flowers in water; never disrespect your spouse."
+        hi: "जल में नीले पुष्प या नारियल प्रवाहित करें और जीवनसाथी का सदैव सम्मान करें।"
+    status: "reviewed"
+  8:
+    theme_en: "Rahu in the 8th house: intense curiosity needing truthful discipline and calm nerves"
+    theme_hi: "राहु आठवें भाव में: गहन जिज्ञासा, जिसे सत्य-निष्ठा और मानसिक शांति से संभालना चाहिए"
+    upay:
+      - en: "Keep a square silver piece safely and put fennel (saunf) under your pillow; stay strictly honest in trade."
+        hi: "चांदी का चौकोर टुकड़ा पास रखें, सिरहाने सौंफ रखें और व्यापार में पूर्ण ईमानदारी बरतें।"
+    status: "reviewed"
+  9:
+    theme_en: "Rahu in the 9th house: independent philosophy balanced by respecting elders and dharma"
+    theme_hi: "राहु नौवें भाव में: स्वतंत्र विचारधारा, जो बड़ों व धर्म के सम्मान से भाग्योदय देती है"
+    upay:
+      - en: "Put saffron tilak daily, keep a solid gold/brass item and treat a dog kindly at home."
+        hi: "प्रतिदिन केसर का तिलक लगाएं, पीतल/स्वर्ण का उपयोग करें और बड़ों का आशीर्वाद लें।"
+    status: "reviewed"
+  10:
+    theme_en: "Rahu in the 10th house: shrewd ambition thriving through clear focus and tidy habits"
+    theme_hi: "राहु दसवें भाव में: प्रबल महत्वाकांक्षा जो स्पष्ट लक्ष्य और अनुशासित आचरण से सफल होती है"
+    upay:
+      - en: "Wear blue/clean attire appropriately (never unclean rags) and offer barley washed with milk on Mondays/Saturdays."
+        hi: "स्वच्छ व व्यवस्थित वस्त्र पहनें और दूध से धुले जौ मंदिर या जल में अर्पित करें।"
+    status: "reviewed"
+  11:
+    theme_en: "Rahu in the 11th house: resourceful gains requiring clean associations and modesty"
+    theme_hi: "राहु ग्यारहवें भाव में: साधन-संपन्न लाभ, जिसे अच्छी संगति और विनम्रता से सुरक्षित रखें"
+    upay:
+      - en: "Wear iron/silver ring and donate milk/barley to the needy; never take father's gold lightly."
+        hi: "लोहे या चांदी का छल्ला पहनें, जरूरतमंद को दूध-जौ दान करें और पिता का आदर करें।"
+    status: "reviewed"
+  12:
+    theme_en: "Rahu in the 12th house (Pakka Ghar): fertile imagination calmed by sleep hygiene and honesty"
+    theme_hi: "राहु बारहवें भाव में (पक्का घर): उर्वर कल्पनाशक्ति, जो शांत दिनचर्या और ईमानदारी से फलती है"
+    upay:
+      - en: "Keep saunf and sugar in a red pouch under your pillow and eat meals calmly in the kitchen."
+        hi: "सिरहाने लाल थैली में सौंफ और खांड रखें तथा रसोई में बैठकर शांत भाव से भोजन करें।"
+    status: "reviewed"
+
+Ketu:
+  1:
+    theme_en: "Ketu in the 1st house: spiritual intuition, noble son/progeny luck and independent spirit"
+    theme_hi: "केतु पहले भाव में: आध्यात्मिक अंतर्दृष्टि, संतान-सुख और स्वतंत्र प्रवृत्ति"
+    upay:
+      - en: "Apply saffron tilak and offer jaggery or bananas at a temple; support dogs with love."
+        hi: "माथे पर केसर का तिलक लगाएं, मंदिर में गुड़ या केले अर्पित करें और श्वान की सेवा करें।"
+    status: "reviewed"
+  2:
+    theme_en: "Ketu in the 2nd house: detached attitude toward hoarding, blessed travels and quiet grace"
+    theme_hi: "केतु दूसरे भाव में: संग्रह से विरक्ति, शुभ यात्राएं और शांत कृपा"
+    upay:
+      - en: "Wear saffron tilak on forehead and earn with righteous effort; never speak ill of sacred places."
+        hi: "केसर का तिलक लगाएं, परिश्रम से आजीविका चलाएं और तीर्थस्थलों का सदैव सम्मान करें।"
+    status: "reviewed"
+  3:
+    theme_en: "Ketu in the 3rd house: restless energy channeled into courageous travel and service"
+    theme_hi: "केतु तीसरे भाव में: चंचल ऊर्जा, जो साहसिक यात्राओं और सेवा में शुभ परिणाम देती है"
+    upay:
+      - en: "Wear a small gold ring/stud and float jaggery and rice in flowing water if restless."
+        hi: "स्वर्ण धारण करें और मन शांत रखने हेतु गुड़ व चावल बहते जल में प्रवाहित करें।"
+    status: "reviewed"
+  4:
+    theme_en: "Ketu in the 4th house: intuitive guardian at home; calm domestic life through service"
+    theme_hi: "केतु चौथे भाव में: घर में सहज अंतर्ज्ञान; सेवा और संयम से पारिवारिक शांति"
+    upay:
+      - en: "Feed a spotted black-and-white dog or flow yellow lemons/chana dal gently into clean running water."
+        hi: "काली-सफेद चितकबरी श्वान को रोटी दें या चने की दाल जल में प्रवाहित करें।"
+    status: "reviewed"
+  5:
+    theme_en: "Ketu in the 5th house: perceptive mind, spiritual inclination and protection for children"
+    theme_hi: "केतु पांचवें भाव में: सूक्ष्म अंतर्दृष्टि, आध्यात्मिक झुकाव और संतान की रक्षा"
+    upay:
+      - en: "Donate milk and sugar or warm blankets at temples; speak truthfully with spouse and children."
+        hi: "मंदिर में दूध, चीनी या कंबल दान करें; जीवनसाथी व संतान से सत्य और प्रेम से बात करें।"
+    status: "reviewed"
+  6:
+    theme_en: "Ketu in the 6th house (Pakka Ghar): sharp intuition overcoming obstacles with quiet persistence"
+    theme_hi: "केतु छठे भाव में (पक्का घर): तीक्ष्ण अंतर्दृष्टि और शांत धैर्य से बाधाओं पर विजय"
+    upay:
+      - en: "Wear a gold ring on the left ring finger and serve spotted dogs; keep milk and saffron balanced."
+        hi: "बाएं हाथ में स्वर्ण की अंगूठी पहनें और चितकबरे श्वान की सेवा करें।"
+    status: "reviewed"
+  7:
+    theme_en: "Ketu in the 7th house: calm partnership built on modest promises and mutual respect"
+    theme_hi: "केतु सातवें भाव में: विनम्र वचन और पारस्परिक सम्मान पर आधारित शांत साझेदारी"
+    upay:
+      - en: "Never make false boasts; keep a saffron pouch cleanly with you and respect elders."
+        hi: "अतिशयोक्ति या झूठे वादों से बचें; केसर पास रखें और बड़ों का सम्मान करें।"
+    status: "reviewed"
+  8:
+    theme_en: "Ketu in the 8th house: deep spiritual endurance needing calm health care and honesty"
+    theme_hi: "केतु आठवें भाव में: गहन आध्यात्मिक धैर्य, जिसे स्वास्थ्य-सजगता व ईमानदारी से बल मिलता है"
+    upay:
+      - en: "Donate a black-and-white blanket at a temple and keep ear piercing or gold wire respectfully."
+        hi: "मंदिर में दोरंगा (काला-सफेद) कंबल दान करें और सात्विक दिनचर्या अपनाएं।"
+    status: "reviewed"
+  9:
+    theme_en: "Ketu in the 9th house: dutiful lineage, pilgrimages and blessings through elders' service"
+    theme_hi: "केतु नौवें भाव में: कर्तव्यनिष्ठ परंपरा, तीर्थयात्राएं और बड़ों की सेवा से सौभाग्य"
+    upay:
+      - en: "Keep a square gold piece at home and respect dogs and elders; remain devoted to righteous duties."
+        hi: "घर में छोटा चौकोर स्वर्ण सुरक्षित रखें, श्वान व बड़ों का सम्मान करें और धर्म-कर्म से जुड़े रहें।"
+    status: "reviewed"
+  10:
+    theme_en: "Ketu in the 10th house: earnest profession flourishing with humility and clean karma"
+    theme_hi: "केतु दसवें भाव में: कर्मठ आजीविका, जो विनम्रता और शुद्ध कर्म से उन्नति करती है"
+    upay:
+      - en: "Keep an earthen pot filled with honey indoors and never boast of good deeds."
+        hi: "घर में मिट्टी के पात्र में शहद रखें और अपने शुभ कर्मों का दिखावा न करें।"
+    status: "reviewed"
+  11:
+    theme_en: "Ketu in the 11th house: modest steady gains guarded by thrift and family care"
+    theme_hi: "केतु ग्यारहवें भाव में: मितव्ययिता व पारिवारिक देखभाल से सुरक्षित निरंतर लाभ"
+    upay:
+      - en: "Keep a black dog affectionately or serve black sesame/blankets at a temple on Saturdays."
+        hi: "श्वान को भोजन कराएं और शनिवार को मंदिर में काले तिल या कंबल दान करें।"
+    status: "reviewed"
+  12:
+    theme_en: "Ketu in the 12th house: serene spiritual awakening, peaceful rest and inner freedom"
+    theme_hi: "केतु बारहवें भाव में: शांत आध्यात्मिक जागृति, सुखद निद्रा और आंतरिक मुक्ति"
+    upay:
+      - en: "Serve/feed dogs regularly and donate a black-and-white blanket at a religious place; never turn away seekers."
+        hi: "नियमित रूप से श्वान को खिलाएं और धर्मस्थान में काला-सफेद कंबल दान करें।"
     status: "reviewed"

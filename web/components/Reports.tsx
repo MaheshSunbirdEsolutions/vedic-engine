@@ -8,6 +8,7 @@ import { Kundli, NorthChart, SIGNS, useLabels } from "./Charts";
 import { isCurrent } from "./Tabs";
 import { BhavTable, ExpandCtx, Fold, HealthWatch, NakDoshas, PlacementCard, RemedyDays, RemedyPlan, RemedySet } from "./Explain";
 import { DailyView } from "./DailyReport";
+import { LkChart, LkMonthGrid, LkRows, LkTevaSheet, LkWorksheet, PageLinks, RinBlock, VarshphalView } from "./VarshphalTab";
 
 const REPORTS = [
   { key: "simple", ep: "simple", label: "rep_simple" },
@@ -15,10 +16,10 @@ const REPORTS = [
   { key: "lifepred", ep: "lifelong", label: "rep_life_pred" }, { key: "yearpred", ep: "yearly", label: "rep_year_pred" },
   { key: "issues", ep: "issues", label: "rep_issues" }, { key: "wrong", ep: "full", label: "rep_wrong" },
   { key: "full", ep: "full", label: "rep_full" }, { key: "life", ep: "life-areas", label: "rep_life" },
-  { key: "varsh", ep: "varshphal", label: "rep_varsh" }, { key: "lk", ep: "lal-kitab", label: "rep_lk" },
+  { key: "varsh", ep: "varshphal", label: "rep_varsh" },
+  { key: "lk", ep: "lal-kitab", label: "rep_lk" },
   { key: "nak", ep: "nakshatra", label: "rep_nakshatra" }, { key: "tirtha", ep: "tirtha", label: "rep_tirtha" }, { key: "bhrigu", ep: "bhrigu", label: "rep_bhrigu" },
 ];
-const pad3 = (n: number) => String(n).padStart(3, "0");
 
 export default function Reports({ kundli, chart }: { kundli: K; chart: any }) {
   const { t, lang } = useI18n();
@@ -34,9 +35,20 @@ export default function Reports({ kundli, chart }: { kundli: K; chart: any }) {
   const cur = REPORTS.find((r) => r.key === rep)!;
   const key = `${cur.ep}|${lang}|${rep === "daily" ? day : year}`;
 
+  const lbl = (k: string) => {
+    const v = t(k);
+    if (v !== k) return v;
+    if (k === "lk_month_charts") return lang === "hi" ? "लाल किताब 12 मासिक कुंडलियाँ" : "Lal Kitab 12 Month Charts";
+    if (k === "lk_month") return lang === "hi" ? "मास" : "Month";
+    if (k === "lk_teva") return lang === "hi" ? "टेवा तालिका" : "Teva Sheet";
+    if (k === "lk_worksheet") return lang === "hi" ? "ग्रह-भाव अभ्यास" : "Interactive Worksheet";
+    return v;
+  };
+
   useEffect(() => { api("/books/status").then(setBooks).catch(() => {}); }, []);
   useEffect(() => {
-    if (data[key]) return;
+    if (rep !== "daily" && (year < 1900 || year > 2200)) return;
+    if (data[key] && (rep !== "lk" || data[key].teva)) return;
     setErr("");
     api(`/report/${cur.ep}`, { ...birthOf(kundli), lang, year, day, at: nowIn(kundli.tz) })
       .then((d) => setData((x) => ({ ...x, [key]: d }))).catch((e) => setErr(e.message));
@@ -46,7 +58,7 @@ export default function Reports({ kundli, chart }: { kundli: K; chart: any }) {
   return (
     <div>
       <div className="subtabs noprint">
-        {REPORTS.map((r) => <button key={r.key} className={rep === r.key ? "on" : ""} onClick={() => setRep(r.key)}>{t(r.label)}</button>)}
+        {REPORTS.map((r) => <button key={r.key} className={rep === r.key ? "on" : ""} onClick={() => setRep(r.key)}>{lbl(r.label)}</button>)}
       </div>
       <div className="noprint btnrow" style={{ marginBottom: 10, alignItems: "end" }}>
         {rep === "daily"
@@ -60,15 +72,15 @@ export default function Reports({ kundli, chart }: { kundli: K; chart: any }) {
       {d && (
         <ExpandCtx.Provider value={expand}>
         <div className="rep">
-          <HeaderBlock title={t(cur.label) + (rep === "varsh" ? ` ${d.year}` : "")} kundli={kundli} chart={chart} />
+          {rep !== "lk" && <HeaderBlock title={lbl(cur.label) + (rep === "varsh" ? ` ${d.year}` : "")} kundli={kundli} chart={chart} />}
           {rep === "simple" && <Simple r={d} />}
           {rep === "daily" && <DailyView r={d} kundli={kundli} userEmail={userEmail} lockToUserEmail={Boolean(user)} showAllDetails onSelectDay={setDay} />}
           {rep === "issues" && <Issues r={d} books={books} />}
           {rep === "wrong" && <Wrong r={d} />}
           {rep === "full" && <Full r={d} />}
           {rep === "life" && <Life r={d} />}
-          {rep === "varsh" && <Varsh r={d} books={books} />}
-          {rep === "lk" && <LK r={d} books={books} />}
+          {rep === "varsh" && <VarshphalView r={d} books={books} />}
+          {rep === "lk" && <LK r={d} books={books} kundli={kundli} chart={chart} lbl={lbl} />}
           {rep === "nak" && <Nak r={d} />}
           {rep === "tirtha" && <Tirtha r={d} />}
           {rep === "lifepred" && <LifePred r={d} />}
@@ -84,14 +96,6 @@ function HeaderBlock({ title, kundli, chart }: { title: string; kundli: K; chart
   const { t, T } = useI18n();
   return (<><h2>{title}</h2>
     <p className="note">{kundli.name} · {kundli.datetime_local.replace("T", " ")} · {kundli.place} · {t("lagna")}: {T(chart.lagna.sign)} · {t("moon_sign")}: {T(chart.planets.Moon.sign)} · {t("nakshatra")}: {T(chart.planets.Moon.nakshatra.name)}</p></>);
-}
-
-function PageLinks({ kind, pages, books, offset = 0 }: { kind: "lalkitab" | "bhrigu"; pages: number[]; books: any; offset?: number }) {
-  const { t } = useI18n();
-  if (!books[kind]) return <span className="note">{t("books_missing")}</span>;
-  return <>{pages.map((p) => (
-    <a key={p} href={`/books/${kind}/p${pad3(p)}.jpg`} target="_blank" rel="noopener noreferrer" className="chip gray" style={{ textDecoration: "none" }}>
-      {t("view_page")} {kind === "lalkitab" ? (p <= 142 ? p - 20 : p - 22) : p + offset}</a>))}</>;
 }
 
 const sevClass = (n: number) => (n >= 3 ? "bad" : n === 2 ? "mixed" : "gray");
@@ -110,19 +114,6 @@ function AfflList({ list }: { list: any[] }) {
           <div className="src">{t("house")}: {a.houses.join(", ")} · {t("affects")}: {a.areas.map(area).join(", ")}</div>
         </div>))}</div>);
   })}</>;
-}
-
-function RinBlock({ rin, rules }: { rin: any[]; rules?: any[] }) {
-  const { t, T } = useI18n();
-  return (<>
-    <h2>{t("rin")}</h2>
-    {rin.length ? rin.map((x, i) => (
-      <div key={i} className="finding challenging"><h4>{x.name}</h4>
-        <p><b>{t("rin_trigger")}:</b> {x.trigger.map(T).join(", ")} → {t("house")} {x.houses.join("/")}</p>
-        <p><b>{t("rin_sign")}:</b> {x.sign}</p><p><b>{t("family_upay")}:</b> {x.upay}</p><div className="src">{x.source}</div></div>))
-      : <p className="note">{t("no_rin")}</p>}
-    {rules?.length ? <><h3>{t("upay_rules")}</h3><ul>{rules.map((r, i) => <li key={i}>{r.text} <span className="note">({r.source})</span></li>)}</ul></> : null}
-  </>);
 }
 
 function Issues({ r }: { r: any; books: any }) {
@@ -236,76 +227,65 @@ function Life({ r }: { r: any }) {
   </>);
 }
 
-function LkRows({ list, annual, books }: { list: any[]; annual: boolean; books: any }) {
+function LK({ r, books, kundli, chart, lbl }: { r: any; books: any; kundli: K; chart: any; lbl: (k: string) => string }) {
   const { t, T } = useI18n();
-  return <>{list.map((e: any) => {
-    const x = annual ? e.annual : e;
-    return (
-      <div key={e.planet} className="finding">
-        <h4>{T(e.planet)} – {t("house")} {x.house}{x.house_info ? ` (${x.house_info.name})` : ""} <span className="note">“{x.title_hi}”</span> {x.pakka_ghar && <span className="chip good">{t("pakka")}</span>}</h4>
-        {x.house_info && <p className="note">{t("meaning")}: {x.house_info.meaning}</p>}
-        {x.theme && <p>{x.theme}</p>}
-        {x.upay.length ? <><b>{t("lk_upay")}:</b><ul>{x.upay.map((u: string, i: number) => <li key={i}>{u}</li>)}</ul></> : <p className="note">{t("upay_pending")}</p>}
-        <div className="src">Lal Kitab (Arun Sanhita), p. {x.book_page} · {t("read_in_book")}: <PageLinks kind="lalkitab" pages={x.pdf_pages || []} books={books} /></div>
-        {e.vedic && <Fold summary={t("vedic_view")}><PlacementCard pl={e.vedic} /></Fold>}
-        {e.other_remedies && <Fold summary={t("other_remedies")}><RemedySet fs={e.other_remedies} /></Fold>}
-      </div>);
-  })}</>;
-}
-
-function lkHouses(houses: Record<string, number>) {
-  const by: Record<number, string[]> = {};
-  for (let i = 0; i < 12; i++) by[i] = [];
-  return { by, houses };
-}
-
-function LkChart({ houses }: { houses: Record<string, number> }) {
-  const { abbr } = useI18n();
-  const { by } = lkHouses(houses);
-  for (const [p, h] of Object.entries(houses)) by[h - 1].push(abbr(p));
-  return <NorthChart lagna={0} bySign={by} />;
-}
-
-function Varsh({ r, books }: { r: any; books: any }) {
-  const { t, T } = useI18n();
-  const labels = useLabels();
-  const tp = r.tithi_pravesha, tc = tp.chart;
-  const d1 = Object.fromEntries(Object.entries<any>(tc.planets).map(([p, v]) => [p, v.sign_index - 1]));
+  const [lkView, setLkView] = useState<"charts" | "months" | "teva" | "worksheet">("charts");
   return (<>
-    <h3>{t("tp")}</h3>
-    <div className="summary">
-      <div className="stat"><span>{t("start")}</span><b>{tp.moment.replace("T", " ")}</b></div>
-      <div className="stat"><span>{t("valid_until")}</span><b>{tp.valid_until.replace("T", " ")}</b></div>
-      <div className="stat"><span>{t("vara_lord")}</span><b>{T(tp.vara_lord)}</b></div>
-      <div className="stat"><span>{t("hora_lord")}</span><b>{T(tp.hora_lord)}</b></div>
-      <div className="stat"><span>{t("lagna")}</span><b>{T(tc.lagna.sign)}</b></div>
+    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 14, marginBottom: 6 }}>
+      <h2 style={{ margin: 0 }}>{t("rep_lk")}</h2>
+      <div className="subtabs noprint" style={{ marginBottom: 0 }}>
+        <button className={lkView === "charts" ? "on" : ""} onClick={() => setLkView("charts")}>
+          {t("rep_lk")}
+        </button>
+        <button className={lkView === "months" ? "on" : ""} onClick={() => setLkView("months")}>
+          {lbl("lk_month_charts")} ({t("age_running")} {r.age})
+        </button>
+        <button className={lkView === "teva" ? "on" : ""} onClick={() => setLkView("teva")}>
+          {lbl("lk_teva")}
+        </button>
+        <button className={lkView === "worksheet" ? "on" : ""} onClick={() => setLkView("worksheet")}>
+          {lbl("lk_worksheet")}
+        </button>
+      </div>
     </div>
-    <div className="mini">
-      <div className="chartbox"><div className="cap">{t("tp")}</div><Kundli style="north" lagna={tc.lagna.sign_index - 1} bySign={labels(d1)} /></div>
-      <div className="chartbox"><div className="cap">{t("lk_annual")} ({t("year")} {r.age})</div><LkChart houses={r.lal_kitab.varshphal.annual_houses} /></div>
-    </div>
-    <table><tbody><tr><th>{t("graha")}</th><th>{t("house")} (TP)</th><th>{t("bhav")}</th><th>{t("sign")}</th><th>{t("dignity")}</th><th>{t("meaning")}</th></tr>
-      {Object.entries<any>(tc.planets).map(([p, v]) => <tr key={p}><td><b>{T(p)}</b></td><td>{v.house}</td><td>{r.bhav_names?.[v.house]?.name}</td><td>{T(v.sign)}</td>
-        <td>{v.dignity === "n/a" ? "—" : T(v.dignity)}</td><td className="note">{r.bhav_names?.[v.house]?.meaning}</td></tr>)}</tbody></table>
-    {tp.placements && <Fold summary={t("planets_explained")}>{tp.placements.map((pl: any) => <PlacementCard key={pl.planet} pl={pl} compact />)}</Fold>}
-    <h3>{t("lk_annual")}</h3><LkRows list={r.lal_kitab.planets} annual books={books} />
-  </>);
-}
-
-function LK({ r, books }: { r: any; books: any }) {
-  const { t, T } = useI18n();
-  return (<>
+    <p className="note" style={{ marginTop: 0 }}>
+      {kundli.name} · {kundli.datetime_local.replace("T", " ")} · {kundli.place} · {t("lagna")}: {T(chart.lagna.sign)} · {t("moon_sign")}: {T(chart.planets.Moon.sign)} · {t("nakshatra")}: {T(chart.planets.Moon.nakshatra.name)}
+    </p>
     <p className="note">{t("lk_note")}</p>
-    <div className="mini">
-      <div className="chartbox"><div className="cap">{t("lk_chart")}</div><LkChart houses={r.varshphal.natal_houses} /></div>
-      <div className="chartbox"><div className="cap">{t("lk_annual")} ({t("age_running")} {r.age})</div><LkChart houses={r.varshphal.annual_houses} /></div>
-    </div>
-    <p><b>{t("empty_houses")}:</b> {r.empty_houses.join(", ")}</p>
-    <LkRows list={r.planets} annual={false} books={books} />
-    <h3>{t("lk_quick")}</h3>
-    <ul>{r.quick.filter(Boolean).map((q: any) => <li key={q.planet}><b>{T(q.planet)}:</b> {q.text}</li>)}</ul>
-    <p className="note">{r.quick.find(Boolean)?.source}</p>
-    <RinBlock rin={r.rin} rules={r.rules} />
+
+    {lkView === "months" ? (
+      <LkMonthGrid
+        monthCharts={r.month_charts}
+        annualHouses={r.varshphal?.annual_houses}
+        birthLocal={kundli.datetime_local}
+        tz={kundli.tz}
+        age={r.age}
+        bhavNames={r.bhav_names}
+      />
+    ) : lkView === "teva" ? (
+      <LkTevaSheet teva={r.teva} houses={r.varshphal.natal_houses} />
+    ) : lkView === "worksheet" ? (
+      <LkWorksheet initialHouses={r.varshphal.natal_houses} initialReport={r} books={books} />
+    ) : (
+      <>
+        <div className="charts" style={{ maxWidth: 860, margin: "0 auto 14px", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
+          <div className="chartbox">
+            <div className="cap">{t("lk_chart")}</div>
+            <div style={{ maxWidth: 360, margin: "0 auto" }}><LkChart houses={r.varshphal.natal_houses} /></div>
+          </div>
+          <div className="chartbox">
+            <div className="cap">{t("lk_annual")} ({t("age_running")} {r.age})</div>
+            <div style={{ maxWidth: 360, margin: "0 auto" }}><LkChart houses={r.varshphal.annual_houses} /></div>
+          </div>
+        </div>
+        <p><b>{t("empty_houses")}:</b> {r.empty_houses.join(", ")}</p>
+        <LkRows list={r.planets} annual={false} books={books} />
+        <h3>{t("lk_quick")}</h3>
+        <ul>{r.quick.filter(Boolean).map((q: any) => <li key={q.planet}><b>{T(q.planet)}:</b> {q.text}</li>)}</ul>
+        <p className="note">{r.quick.find(Boolean)?.source}</p>
+        <RinBlock rin={r.rin} rules={r.rules} />
+      </>
+    )}
   </>);
 }
 
