@@ -130,8 +130,19 @@ def test_kaal_sarp_and_manglik_shapes():
 def test_api_endpoints():
     client = TestClient(app)
     birth = {"datetime_local": "1990-05-14T06:30:00", **DELHI}
-    assert client.post("/chart", json=birth).status_code == 200
+    cr = client.post("/chart", json=birth)
+    assert cr.status_code == 200
+    cb = cr.json()
+    assert "chalit" in cb and len(cb["chalit"]["cusps"]) == 12
+    assert cb["planets"]["Moon"]["chandra_house"] == 1
+    assert all(1 <= p["chalit_house"] <= 12 and 1 <= p["chandra_house"] <= 12 for p in cb["planets"].values())
     assert client.post("/dasha", json={**birth, "levels": 2}).status_code == 200
+    d4 = client.post("/dasha", json={**birth, "levels": 4, "at": "2026-12-03T16:00:00"})
+    assert d4.status_code == 200
+    d4_json = d4.json()
+    assert len(d4_json["current"]) == 4
+    first_pd = d4_json["mahadashas"][0]["sub"][0]["sub"][0]
+    assert len(first_pd["sub"]) == 9 and first_pd["sub"][0]["start"] == first_pd["start"] and first_pd["sub"][-1]["end"] == first_pd["end"]
     assert client.post("/panchang", json={"day": "2024-11-01", **DELHI}).status_code == 200
     r = client.post("/match", json={"groom": birth, "bride": {**birth, "datetime_local": "1992-08-02T14:10:00"}})
     assert r.status_code == 200 and r.json()["max"] == 36
@@ -161,10 +172,35 @@ def test_parity_with_jagannatha_hora(path):
                 assert delta <= fx.get("tolerance_days", 2), f"{md['lord']} MD start off by {delta} days"
 
 
-def test_place_search_and_ui():
+def test_place_search_and_ui(monkeypatch):
+    from vedic_engine import api as api_mod
+    api_mod._OSM_CACHE.clear()
+
+    class _FakeResp:
+        status_code = 200
+        def json(self):
+            return [{
+                "lat": "31.7088",
+                "lon": "76.9320",
+                "name": "Mandi",
+                "display_name": "Mandi, Himachal Pradesh, India",
+                "address": {"town": "Mandi", "state": "Himachal Pradesh", "country": "India", "country_code": "in"},
+            }]
+
+    monkeypatch.setattr(api_mod._httpx, "get", lambda *a, **kw: _FakeResp())
     client = TestClient(app)
     res = client.get("/places", params={"q": "mandi"}).json()
-    assert res[0]["name"] == "Mandi" and res[0]["tz"] == "Asia/Kolkata"
+    assert res[0]["name"] == "Mandi"
+    assert res[0]["country"] == "Himachal Pradesh, India"
+    assert res[0]["tz"] == "Asia/Kolkata"
+
+    # Offline / Nominatim failure falls back to GeoNames
+    api_mod._OSM_CACHE.clear()
+    def _boom(*a, **kw):
+        raise RuntimeError("offline")
+    monkeypatch.setattr(api_mod._httpx, "get", _boom)
+    fb = client.get("/places", params={"q": "mandi"}).json()
+    assert fb[0]["name"] == "Mandi" and fb[0]["tz"] == "Asia/Kolkata"
     assert client.get("/").status_code == 200
 
 

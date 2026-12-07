@@ -5,9 +5,11 @@ import asyncio
 from contextlib import asynccontextmanager
 from datetime import date, datetime
 import html as _html
+import math
 import os
 import pathlib
 import sys
+import time
 from typing import Literal
 
 import geonamescache
@@ -17,8 +19,9 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import auth, doshas, emailer as _email, i18n, matching, predictions as _pred, nakshatra as _nak, placements as _pl, remedies as _rem, subscriptions as _subs, tantra as _tantra, temples as _tmp
-from .chart import build_chart
+from . import auth, doshas, emailer as _email, ephemeris as _eph, i18n, kp as _kp, matching, predictions as _pred, nakshatra as _nak, placements as _pl, remedies as _rem, subscriptions as _subs, tantra as _tantra, temples as _tmp
+from .chart import build_chart, dms as _dms, sign_index as _sign_index
+from .constants import SIGN_LORDS as _SIGN_LORDS, SIGNS as _SIGNS
 from .dasha import vimshottari
 from .ephemeris import Settings
 from .panchang import panchang
@@ -77,13 +80,42 @@ class BirthIn(BaseModel):
 
 @app.post("/chart")
 def chart(b: BirthIn):
-    c = build_chart(b.datetime_local.replace(tzinfo=None), b.tz, b.lat, b.lon, b.settings.to())
+    s = b.settings.to()
+    c = build_chart(b.datetime_local.replace(tzinfo=None), b.tz, b.lat, b.lon, s)
     c["doshas"] = {"manglik": doshas.manglik(c), "kaal_sarp": doshas.kaal_sarp(c)}
+
+    moon_idx = c["planets"]["Moon"]["sign_index"]
+    madhya, sandhi = _eph.sripati_cusps(c["julian_day_ut"], b.lat, b.lon, s)
+    chalit_houses: dict[str, int] = {}
+    shifted = []
+    for pname, pdata in c["planets"].items():
+        ch_h = _kp.house_of_lon(pdata["longitude"], sandhi)
+        pdata["chandra_house"] = (pdata["sign_index"] - moon_idx) % 12 + 1
+        pdata["chalit_house"] = ch_h
+        chalit_houses[pname] = ch_h
+        if ch_h != pdata["house"]:
+            shifted.append({"planet": pname, "rashi_house": pdata["house"], "chalit_house": ch_h})
+
+    cusp_rows = []
+    for i in range(12):
+        ms = _sign_index(madhya[i])
+        ss = _sign_index(sandhi[i])
+        cusp_rows.append({
+            "house": i + 1,
+            "madhya_sign": _SIGNS[ms],
+            "madhya_deg": _dms(madhya[i] % 30.0),
+            "madhya_lon": round(madhya[i], 4),
+            "sandhi_sign": _SIGNS[ss],
+            "sandhi_deg": _dms(sandhi[i] % 30.0),
+            "lord": _SIGN_LORDS[ms],
+            "planets": [p for p, h in chalit_houses.items() if h == i + 1],
+        })
+    c["chalit"] = {"system": "Sripati Bhava", "houses": chalit_houses, "shifted": shifted, "cusps": cusp_rows}
     return c
 
 
 class DashaIn(BirthIn):
-    levels: int = Field(3, ge=1, le=3)
+    levels: int = Field(3, ge=1, le=4)
     at: datetime | None = None
 
 
@@ -91,6 +123,26 @@ class DashaIn(BirthIn):
 def dasha(b: DashaIn):
     at = (b.at or datetime.now()).replace(tzinfo=None)
     return vimshottari(b.datetime_local.replace(tzinfo=None), b.tz, b.settings.to(), b.levels, at)
+
+
+class DashaSystemsIn(BirthIn):
+    lang: Literal["en", "hi"] = "en"
+    at: datetime | None = None
+
+
+@app.post("/dasha/systems")
+def dasha_systems(b: DashaSystemsIn):
+    """Additional Dasha systems: Char Dasha (Jaimini), Yogini Dasha, and Lal Kitab Dasha."""
+    from . import dasha_systems as _ds
+    s = b.settings.to()
+    birth = b.datetime_local.replace(tzinfo=None)
+    now = (b.at or datetime.now()).replace(tzinfo=None)
+    c = build_chart(birth, b.tz, b.lat, b.lon, s)
+    return {
+        "chara": _ds.chara_dasha(c, birth, b.tz, s, at=now),
+        "yogini": _ds.yogini_dasha(birth, b.tz, s, levels=3, at=now),
+        "lal_kitab": _ds.lal_kitab_dasha(c, birth, b.tz, s, levels=2, at=now),
+    }
 
 
 @app.post("/sade-sati")
@@ -162,11 +214,12 @@ def health():
 
 
 # ---------- reports ----------
-from . import afflictions as _aff, annual as _annual, ashtakavarga as _av, issues as _issues, jaimini as _jai, lifeareas as _life, lalkitab as _lk  # noqa: E402
+from . import afflictions as _aff, annual as _annual, ashtakavarga as _av, issues as _issues, jaimini as _jai, lifeareas as _life, lalkitab as _lk, numerology as _num  # noqa: E402
 from .constants import SIGNS as _SIGNS  # noqa: E402
 
 
 class ReportIn(BirthIn):
+    name: str = ""
     lang: Literal["en", "hi"] = "en"
     year: int | None = None
     day: date | None = None
@@ -288,6 +341,12 @@ def report_lal_kitab_worksheet(b: LkWorksheetIn):
     for e in ws["planets"]:
         e["house_info"] = _pl.house_info(e["house"], b.lang)
     return {**ws, "bhav_names": {h: _pl.house_info(h, b.lang) for h in range(1, 13)}}
+
+
+@app.post("/report/numerology")
+def report_numerology(b: ReportIn):
+    """Vedic & Chaldean Numerology report (Mulank, Bhagyank, Namank, Place/Time, Health/Career, Fasts & Remedies)."""
+    return _num.report(b.name, _birth(b), lang=b.lang)
 
 
 @app.post("/report/issues")
@@ -859,8 +918,9 @@ def kundlis_delete(kid: str, user: auth.AuthUser = Depends(auth.require_user)):
     return {"deleted": kid}
 
 
-# ---------- offline place search (GeoNames, cities with population > 15,000) ----------
+# ---------- place search (OpenStreetMap Nominatim + offline GeoNames fallback & TZ lookup) ----------
 _PLACES: list[dict] | None = None
+_OSM_CACHE: dict[tuple[str, int], tuple[float, list[dict]]] = {}
 
 
 def _places() -> list[dict]:
@@ -870,6 +930,7 @@ def _places() -> list[dict]:
         countries = {c["iso"]: c["name"] for c in gc.get_countries().values()}
         _PLACES = sorted(
             ({"name": c["name"], "country": countries.get(c["countrycode"], c["countrycode"]),
+              "cc": c["countrycode"].lower(),
               "lat": c["latitude"], "lon": c["longitude"], "tz": c["timezone"],
               "population": c["population"],
               "_keys": {c["name"].lower(), *(a.lower() for a in c.get("alternatenames", []) if a.isascii())}}
@@ -878,25 +939,97 @@ def _places() -> list[dict]:
     return _PLACES
 
 
-@app.get("/places")
-def places(q: str, limit: int = 10):
-    q = q.strip().lower()
-    if len(q) < 2:
-        return []
+def _tz_for_coords(lat: float, lon: float, country_code: str = "") -> str:
+    """Resolve IANA timezone for coordinates using nearest GeoNames city (matching country first)."""
+    all_cities = _places()
+    cc = country_code.strip().lower()
+    pool = [p for p in all_cities if p["cc"] == cc] if cc else []
+    if not pool:
+        pool = all_cities
+    cos_lat = math.cos(math.radians(lat))
+    best = min(pool, key=lambda p: (p["lat"] - lat) ** 2 + ((p["lon"] - lon) * cos_lat) ** 2)
+    return best["tz"] or "UTC"
+
+
+def _offline_places(q: str, limit: int = 10) -> list[dict]:
+    ql = q.strip().lower()
     # tiers: 0 name exact, 1 name prefix, 2 alternate-name exact, 3 alternate-name prefix
     tiers: list[list[dict]] = [[], [], [], []]
     for p in _places():  # already sorted by population
         name = p["name"].lower()
-        if name == q:
+        if name == ql:
             tiers[0].append(p)
-        elif name.startswith(q):
+        elif name.startswith(ql):
             tiers[1].append(p)
-        elif q in p["_keys"]:
+        elif ql in p["_keys"]:
             tiers[2].append(p)
-        elif any(k.startswith(q) for k in p["_keys"]):
+        elif any(k.startswith(ql) for k in p["_keys"]):
             tiers[3].append(p)
     ranked = [p for t in tiers for p in t][:limit]
-    return [{k: v for k, v in p.items() if k != "_keys"} for p in ranked]
+    return [{k: v for k, v in p.items() if k not in ("_keys", "cc")} for p in ranked]
+
+
+def _osm_places(q: str, limit: int = 10) -> list[dict] | None:
+    """Query OpenStreetMap Nominatim and enrich coordinates with nearest IANA timezone."""
+    key = (q.lower(), limit)
+    now_mono = time.monotonic()
+    cached = _OSM_CACHE.get(key)
+    if cached and (now_mono - cached[0]) < 3600:
+        return cached[1]
+    try:
+        resp = _httpx.get(
+            "https://nominatim.openstreetmap.org/search",
+            params={"q": q, "format": "jsonv2", "addressdetails": 1, "limit": max(1, min(limit, 20))},
+            headers={"User-Agent": "vedic-engine/1.1 (kundli-place-search)", "Accept-Language": "en"},
+            timeout=4.0,
+        )
+        if resp.status_code != 200:
+            return None
+        raw_items = resp.json()
+    except Exception:
+        return None
+
+    out: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    for item in raw_items:
+        try:
+            lat = round(float(item["lat"]), 5)
+            lon = round(float(item["lon"]), 5)
+        except (KeyError, TypeError, ValueError):
+            continue
+        addr = item.get("address") or {}
+        name = (
+            addr.get("city") or addr.get("town") or addr.get("village")
+            or addr.get("hamlet") or addr.get("suburb") or addr.get("municipality")
+            or addr.get("county") or item.get("name") or item.get("display_name", "").split(",")[0]
+        ).strip()
+        if not name:
+            continue
+        state = (addr.get("state") or addr.get("region") or "").strip()
+        country = (addr.get("country") or "").strip()
+        subtitle = ", ".join(part for part in (state, country) if part and part.lower() != name.lower()) or country
+        dedup_key = (name.lower(), subtitle.lower())
+        if dedup_key in seen:
+            continue
+        seen.add(dedup_key)
+        tz = _tz_for_coords(lat, lon, addr.get("country_code", ""))
+        out.append({"name": name, "country": subtitle, "lat": lat, "lon": lon, "tz": tz})
+
+    if len(_OSM_CACHE) > 256:
+        _OSM_CACHE.clear()
+    _OSM_CACHE[key] = (now_mono, out[:limit])
+    return out[:limit]
+
+
+@app.get("/places")
+def places(q: str, limit: int = 10):
+    q = q.strip()
+    if len(q) < 2:
+        return []
+    osm = _osm_places(q, limit)
+    if osm:
+        return osm
+    return _offline_places(q, limit)
 
 
 # The web UI (must be mounted last so API routes take priority)

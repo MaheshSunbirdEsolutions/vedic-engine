@@ -51,7 +51,7 @@ export function NorthChart({ lagna, bySign }: { lagna: number; bySign: Record<nu
 
 const POS: Record<number, [number, number]> = { 11: [0, 0], 0: [1, 0], 1: [2, 0], 2: [3, 0], 3: [3, 1], 4: [3, 2], 5: [3, 3], 6: [2, 3], 7: [1, 3], 8: [0, 3], 9: [0, 2], 10: [0, 1] };
 
-export function SouthChart({ lagna, bySign }: { lagna: number; bySign: Record<number, string[]> }) {
+export function SouthChart({ lagna, bySign, centerLabel }: { lagna: number; bySign: Record<number, string[]>; centerLabel?: string }) {
   const { t, T, lang } = useI18n();
   return (
     <svg className="kundli" viewBox="-2 -2 404 404">
@@ -67,11 +67,11 @@ export function SouthChart({ lagna, bySign }: { lagna: number; bySign: Record<nu
           </g>
         );
       })}
-      <text x={200} y={196} fontSize={14} textAnchor="middle" fill="#7a6f66">{t("rashi")}</text>
+      <text x={200} y={196} fontSize={14} textAnchor="middle" fill="#7a6f66">{centerLabel || t("rashi")}</text>
     </svg>
   );
 }
 
-export function Kundli({ style, lagna, bySign }: { style: "north" | "south"; lagna: number; bySign: Record<number, string[]> }) {
-  return style === "north" ? <NorthChart lagna={lagna} bySign={bySign} /> : <SouthChart lagna={lagna} bySign={bySign} />;
+export function Kundli({ style, lagna, bySign, centerLabel }: { style: "north" | "south"; lagna: number; bySign: Record<number, string[]>; centerLabel?: string }) {
+  return style === "north" ? <NorthChart lagna={lagna} bySign={bySign} /> : <SouthChart lagna={lagna} bySign={bySign} centerLabel={centerLabel} />;
 }

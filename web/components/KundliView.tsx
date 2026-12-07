@@ -30,7 +30,7 @@ export default function KundliView({ initial }: { initial: K }) {
   useEffect(() => {
     const b = birthOf(k);
     setData(null); setErr("");
-    Promise.all([api("/chart", b), api("/dasha", { ...b, levels: 3, at: nowIn(k.tz) }), api("/sade-sati", b)])
+    Promise.all([api("/chart", b), api("/dasha", { ...b, levels: 4, at: nowIn(k.tz) }), api("/sade-sati", b)])
       .then(([chart, dasha, sade]) => setData({ chart, dasha, sade })).catch((e) => setErr(e.message));
   }, [k.datetime_local, k.tz, k.lat, k.lon, k.settings?.ayanamsa, k.settings?.node]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -96,7 +96,7 @@ export default function KundliView({ initial }: { initial: K }) {
         {tab === "kp" && <KpTab kundli={k} />}
         {data && tab !== "kp" && (<>
           {tab === "chart" && <ChartTab c={data.chart} />}
-          {tab === "dasha" && <DashaTab d={data.dasha} />}
+          {tab === "dasha" && <DashaTab d={data.dasha} kundli={k} />}
           {tab === "interp" && (interp ? <InterpTab r={interp} /> : <div className="empty">{t("loading")}</div>)}
           {tab === "sade" && <SadeTab s={data.sade} />}
           {tab === "reports" && <Reports kundli={k} chart={data.chart} />}

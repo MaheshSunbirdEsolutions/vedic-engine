@@ -100,6 +100,20 @@ def placidus_cusps(jd: float, lat: float, lon: float,
     return [cusps[i] % 360 for i in range(1, 13)], ascmc[0] % 360
 
 
+def sripati_cusps(jd: float, lat: float, lon: float,
+                  settings: Settings = Settings()) -> tuple[list[float], list[float]]:
+    """Sripati Bhava Madhya (Porphyry) and Bhava Sandhi (start boundary) longitudes for houses 1..12."""
+    fl = _flags(settings)
+    cusps, _ = swe.houses_ex(jd, lat, lon, b"O", fl)
+    madhya = [cusps[i] % 360 for i in range(1, 13)]
+    sandhi = []
+    for i in range(12):
+        prev = madhya[(i - 1) % 12]
+        span = (madhya[i] - prev) % 360.0
+        sandhi.append((prev + span / 2.0) % 360.0)
+    return madhya, sandhi
+
+
 def sunrise_sunset(jd_start: float, lat: float, lon: float) -> tuple[float, float]:
     """Next sunrise after jd_start and the sunset after that (upper limb, refraction)."""
     geo = (lon, lat, 0)

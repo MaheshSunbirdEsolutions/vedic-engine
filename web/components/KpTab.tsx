@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { api, birthOf, nowIn, type Kundli as K } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import { Kundli, useLabels } from "./Charts";
 
 const KP_SECTIONS = [
+  { key: "charts", labelKey: "kp_planets_cusps", en: "Planets & Cusps + Cusp Chart", hi: "ग्रह, कस्प व कस्प कुंडली" },
   { key: "sigs", labelKey: "kp_significators_rps", en: "Significators & RPs", hi: "संकेतक व रूलिंग ग्रह" },
   { key: "fourstep", labelKey: "kp_four_step", en: "4-Step Significator", hi: "4-चरण संकेतक" },
   { key: "interlink", labelKey: "kp_cuspal_interlinks", en: "Cuspal Interlinks", hi: "कस्पल इंटरलिंक" },
@@ -42,10 +44,13 @@ const ASP_HI: Record<string, string> = {
 
 export default function KpTab({ kundli }: { kundli: K }) {
   const { t, T, lang } = useI18n();
+  const labels = useLabels();
   const birthKey = `${kundli.datetime_local}|${kundli.tz}|${kundli.lat}|${kundli.lon}|${kundli.settings?.node || "mean"}`;
   const secCacheKey = `kp:sec:${kundli.id || birthKey}`;
-  const [sec, setSec] = useState<KpSec>(() => KP_SEC_CACHE.get(secCacheKey) ?? "sigs");
+  const [sec, setSec] = useState<KpSec>(() => KP_SEC_CACHE.get(secCacheKey) ?? "charts");
   const [kp, setKp] = useState<any>(() => KP_CACHE.get(birthKey) ?? null);
+  const [chartStyle, setChartStyle] = useState<"north" | "south">("north");
+  const [todayChartMode, setTodayChartMode] = useState<"today_cusp" | "natal_transit" | "today_rashi">("today_cusp");
   const [err, setErr] = useState("");
   const [interlinkMode, setInterlinkMode] = useState<"both" | "sub" | "subsub">("both");
   const [nadiView, setNadiView] = useState<"view1" | "view2" | "both">("view1");
@@ -67,7 +72,7 @@ export default function KpTab({ kundli }: { kundli: K }) {
 
   useEffect(() => {
     const existing = KP_CACHE.get(birthKey);
-    if (existing) {
+    if (existing && existing.today?.ascendant && existing.today?.cusps) {
       setKp(existing);
       setErr("");
       return;
@@ -134,6 +139,18 @@ export default function KpTab({ kundli }: { kundli: K }) {
   const td = kp.today;
   const rps = kp.ruling_planets;
 
+  const toRetroMap = (items: any[]) =>
+    Object.fromEntries(items.map((p: any) => [p.planet, p.retrograde && !["Rahu", "Ketu"].includes(p.planet)]));
+  const toCuspSignMap = (items: any[], ascIdx: number, houseKey: string) =>
+    Object.fromEntries(items.map((p: any) => [p.planet, (ascIdx + ((p[houseKey] ?? 1) - 1)) % 12]));
+  const chartStyleToggle = !printing && (
+    <div>
+      <span className="note">{t("chart_style")}</span>
+      <button className="ghost" onClick={() => setChartStyle("north")}>{chartStyle === "north" ? <b>{t("north")}</b> : t("north")}</button>
+      <button className="ghost" onClick={() => setChartStyle("south")}>{chartStyle === "south" ? <b>{t("south")}</b> : t("south")}</button>
+    </div>
+  );
+
   return (
     <div className={`kp-root ${printing ? "kp-printing" : ""}`}>
       {printing && (
@@ -159,6 +176,135 @@ export default function KpTab({ kundli }: { kundli: K }) {
       </div>
 
       {err && <p className="err" style={{ display: "block" }}>{err}</p>}
+
+      {showSection("charts") && kp.cusps && kp.planets && (() => {
+        const ascIdx = kp.ascendant.sign_index - 1;
+        const kpRetro = toRetroMap(kp.planets);
+        const kpRashiMap = Object.fromEntries(kp.planets.map((p: any) => [p.planet, p.sign_index - 1]));
+        const kpCuspMap = toCuspSignMap(kp.planets, ascIdx, "house");
+        const kpShifted = kp.planets.filter((p: any) => (((p.sign_index - 1 - ascIdx + 12) % 12) + 1) !== p.house);
+        return (
+          <section className="kp-print-section">
+            <div className="summary">
+              <div className="stat">
+                <span>{t("lagna")} (KP)</span>
+                <b>{T(kp.ascendant.sign)} {kp.ascendant.degree_in_sign}</b>
+                <span className="note">{[kp.ascendant.sign_lord, kp.ascendant.star_lord, kp.ascendant.sub_lord].map(T).join(" / ")}</span>
+              </div>
+              <div className="stat">
+                <span>{t("ayanamsa")} (KP)</span>
+                <b>{kp.ayanamsa.dms}</b>
+                <span className="note">{kp.ayanamsa.value}°</span>
+              </div>
+              <div className="stat">
+                <span>{lang === "hi" ? "I लग्न कस्प (CSL / CSSL)" : "Cusp I (CSL / CSSL)"}</span>
+                <b>{T(kp.cusps[0].sub_lord)} → {T(kp.cusps[0].sub_sub_lord)}</b>
+              </div>
+              <div className="stat">
+                <span>{lang === "hi" ? "VII भाव कस्प" : "Cusp VII (CSL)"}</span>
+                <b>{T(kp.cusps[6].sub_lord)} → {T(kp.cusps[6].sub_sub_lord)}</b>
+              </div>
+              <div className="stat">
+                <span>{lang === "hi" ? "X कर्म कस्प" : "Cusp X (CSL)"}</span>
+                <b>{T(kp.cusps[9].sub_lord)} → {T(kp.cusps[9].sub_sub_lord)}</b>
+              </div>
+            </div>
+
+            {chartStyleToggle && <div style={{ marginBottom: 8 }}>{chartStyleToggle}</div>}
+
+            <div className="charts" style={{ marginBottom: 14 }}>
+              <div className="chartbox">
+                <div className="cap">{lbl("kp_cusp_chart", "KP Cusp Chart (Nirayana Bhava Chalit)", "कृष्णमूर्ति कस्प कुंडली (निरयण भाव चलित)")}</div>
+                <Kundli style={chartStyle} lagna={ascIdx} bySign={labels(kpCuspMap, kpRetro)} centerLabel={lang === "hi" ? "KP कस्प" : "KP Cusp"} />
+              </div>
+              <div className="chartbox">
+                <div className="cap">{lbl("kp_rashi_chart", "KP Rashi Chart (D1)", "कृष्णमूर्ति राशि कुंडली (D1)")}</div>
+                <Kundli style={chartStyle} lagna={ascIdx} bySign={labels(kpRashiMap, kpRetro)} centerLabel={lang === "hi" ? "KP राशि" : "KP Rashi"} />
+              </div>
+            </div>
+
+            {kpShifted.length > 0 && (
+              <p style={{ marginBottom: 14 }}>
+                <b>{lbl("kp_cusp_shifts", "Rashi → KP Cusp Shifts", "राशि → कस्प परिवर्तन")}:</b>{" "}
+                {kpShifted.map((p: any) => {
+                  const rashiH = ((p.sign_index - 1 - ascIdx + 12) % 12) + 1;
+                  return <span key={p.planet} className="chip mixed">{T(p.planet)}: H{rashiH} → Cusp {p.house}</span>;
+                })}
+              </p>
+            )}
+
+            <h3>{lbl("kp_planets_table", "Krishnamurti Paddhati Planets", "कृष्णमूर्ति पद्धति ग्रह स्पष्ट")}</h3>
+            <div style={{ overflow: "auto", marginBottom: 16 }}>
+              <table>
+                <tbody>
+                  <tr>
+                    <th>{t("graha")}</th>
+                    <th>{lbl("kp_cusp_house", "KP House", "कस्प भाव")}</th>
+                    <th>{t("sign")} &amp; {t("degree")}</th>
+                    <th>{lang === "hi" ? "देशांतर" : "Longitude"}</th>
+                    <th>{t("nakshatra")}</th>
+                    <th>RL</th>
+                    <th>NL</th>
+                    <th><b>SL</b></th>
+                    <th>SSL</th>
+                    <th>{lbl("kp_owned_cusps", "Owned", "स्वामित्व")}</th>
+                  </tr>
+                  {kp.planets.map((p: any) => (
+                    <tr key={p.planet}>
+                      <td>
+                        <b>{T(p.planet)}</b>
+                        {kpRetro[p.planet] && <span className="chip gray"> {lang === "en" ? "R" : "वक्री"}</span>}
+                        {p.untenanted && <span className="chip mixed"> {lbl("kp_untenanted", "Untenanted", "अभुक्त")}</span>}
+                      </td>
+                      <td><b>{p.house}</b></td>
+                      <td>{T(p.sign)} {p.degree_in_sign}</td>
+                      <td>{p.longitude?.toFixed(2)}°</td>
+                      <td>{T(p.nakshatra)} ({p.pada})</td>
+                      <td>{T(p.sign_lord)}</td>
+                      <td>{T(p.star_lord)}</td>
+                      <td><b>{T(p.sub_lord)}</b></td>
+                      <td>{T(p.sub_sub_lord)}</td>
+                      <td className="note">{fmtList(p.owned_houses)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <h3>{lbl("kp_cusps_table", "Krishnamurti Paddhati Cusps (Placidus I–XII)", "कृष्णमूर्ति पद्धति भाव कस्प (प्लैसिडस I–XII)")}</h3>
+            <div style={{ overflow: "auto" }}>
+              <table>
+                <tbody>
+                  <tr>
+                    <th>{t("house")}</th>
+                    <th>{t("sign")} &amp; {t("degree")}</th>
+                    <th>{lang === "hi" ? "देशांतर" : "Longitude"}</th>
+                    <th>{t("nakshatra")}</th>
+                    <th>RL</th>
+                    <th>NL</th>
+                    <th><b>SL</b></th>
+                    <th>SSL</th>
+                    <th>{t("occupants")}</th>
+                  </tr>
+                  {kp.cusps.map((c: any) => (
+                    <tr key={c.house}>
+                      <td><b>{rom(c.house)} ({c.house})</b></td>
+                      <td>{T(c.sign)} {c.degree_in_sign}</td>
+                      <td>{c.longitude?.toFixed(2)}°</td>
+                      <td>{T(c.nakshatra)} ({c.pada})</td>
+                      <td>{T(c.sign_lord)}</td>
+                      <td>{T(c.star_lord)}</td>
+                      <td><b>{T(c.sub_lord)}</b></td>
+                      <td>{T(c.sub_sub_lord)}</td>
+                      <td>{fmtList(c.planets, T)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        );
+      })()}
 
       {showSection("sigs") && (
         <section className="kp-print-section">
@@ -510,6 +656,72 @@ export default function KpTab({ kundli }: { kundli: K }) {
             </div>
           </div>
 
+          {kp.ascendant && kp.planets && (() => {
+            const natalAscIdx = kp.ascendant.sign_index - 1;
+            const natalRetro = toRetroMap(kp.planets);
+            const natalCuspMap = toCuspSignMap(kp.planets, natalAscIdx, "house");
+
+            const todayAsc = td.ascendant || td.ruling_planets?.ascendant || kp.ascendant;
+            const todayAscIdx = todayAsc.sign_index - 1;
+            const tdRetro = toRetroMap(td.transits);
+            const todayModeMap =
+              todayChartMode === "natal_transit"
+                ? toCuspSignMap(td.transits, natalAscIdx, "natal_house")
+                : todayChartMode === "today_rashi"
+                  ? Object.fromEntries(td.transits.map((tr: any) => [tr.planet, tr.sign_index - 1]))
+                  : toCuspSignMap(td.transits, todayAscIdx, "today_house");
+            const todayLagnaIdx = todayChartMode === "natal_transit" ? natalAscIdx : todayAscIdx;
+            const todayCenterLabel =
+              todayChartMode === "natal_transit"
+                ? (lang === "hi" ? "गोचर कस्प" : "Transit Cusp")
+                : todayChartMode === "today_rashi"
+                  ? (lang === "hi" ? "आज राशि" : "Today Rashi")
+                  : (lang === "hi" ? "आज KP" : "Today KP");
+            const activeAsc = todayChartMode === "natal_transit" ? kp.ascendant : todayAsc;
+
+            return (
+              <div style={{ marginBottom: 18 }}>
+                {!printing && (
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 8 }}>
+                    {chartStyleToggle}
+                    <div className="subtabs" style={{ marginBottom: 0 }}>
+                      {([
+                        ["today_cusp", lbl("kp_today_cusp_mode", "Today's KP Cusp", "आज की कस्प कुंडली")],
+                        ["natal_transit", lbl("kp_transit_natal_mode", "Transits on Natal Cusps", "जन्म कस्प पर गोचर")],
+                        ["today_rashi", lbl("kp_today_rashi_mode", "Today's Rashi", "आज की राशि कुंडली")],
+                      ] as const).map(([modeKey, modeLabel]) => (
+                        <button key={modeKey} className={todayChartMode === modeKey ? "on" : ""} onClick={() => setTodayChartMode(modeKey)}>
+                          {modeLabel}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="charts">
+                  <div className="chartbox">
+                    <div className="cap">
+                      {lbl("kp_cusp_chart", "KP Cusp Chart (Nirayana Bhava Chalit)", "कृष्णमूर्ति कस्प कुंडली (निरयण भाव चलित)")}
+                    </div>
+                    <div className="note" style={{ marginBottom: 6 }}>
+                      {T(kp.ascendant.sign)} {kp.ascendant.degree_in_sign} ({[kp.ascendant.sign_lord, kp.ascendant.star_lord, kp.ascendant.sub_lord].map(T).join(" / ")})
+                    </div>
+                    <Kundli style={chartStyle} lagna={natalAscIdx} bySign={labels(natalCuspMap, natalRetro)} centerLabel={lang === "hi" ? "KP कस्प" : "KP Cusp"} />
+                  </div>
+                  <div className="chartbox">
+                    <div className="cap">
+                      {lbl("kp_today_chart", "Today's KP Chart", "आज की कृष्णमूर्ति कुंडली")} ({td.at.replace("T", " ")})
+                    </div>
+                    <div className="note" style={{ marginBottom: 6 }}>
+                      {T(activeAsc.sign)} {activeAsc.degree_in_sign} ({[activeAsc.sign_lord, activeAsc.star_lord, activeAsc.sub_lord].map(T).join(" / ")})
+                    </div>
+                    <Kundli style={chartStyle} lagna={todayLagnaIdx} bySign={labels(todayModeMap, tdRetro)} centerLabel={todayCenterLabel} />
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
           <h4>{lbl("kp_running_dasha_detail", "Running Krishnamurti Paddhati Dasha Breakdown", "वर्तमान कृष्णमूर्ति पद्धति दशा विवरण")}</h4>
           <div className="mini" style={{ marginBottom: 16 }}>
             {td.dasha.lords_detail.map((d: any) => (
@@ -528,6 +740,7 @@ export default function KpTab({ kundli }: { kundli: K }) {
                 <tr>
                   <th>{t("graha")}</th>
                   <th>{lbl("kp_natal_house", "Natal Krishnamurti Paddhati House", "जन्म कृष्णमूर्ति पद्धति भाव")}</th>
+                  <th>{lbl("kp_today_house", "Today House", "आज का भाव")}</th>
                   <th>{t("sign")} & {t("degree")}</th>
                   <th>{t("nakshatra")}</th>
                   <th>{lbl("kp_star_lord", "Star Lord", "नक्षत्र स्वामी")}</th>
@@ -539,6 +752,7 @@ export default function KpTab({ kundli }: { kundli: K }) {
                   <tr key={tr.planet}>
                     <td><b>{T(tr.planet)}</b>{tr.retrograde && !["Rahu", "Ketu"].includes(tr.planet) && <span className="chip gray"> R</span>}</td>
                     <td><b>{tr.natal_house}</b></td>
+                    <td><b>{tr.today_house ?? "—"}</b></td>
                     <td>{T(tr.sign)} {tr.degree_in_sign}</td>
                     <td>{T(tr.nakshatra)} ({tr.pada})</td>
                     <td>{T(tr.star_lord)}{tr.nl_in_rp && <span className="chip good"> RP</span>}</td>

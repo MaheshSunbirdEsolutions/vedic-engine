@@ -9,6 +9,7 @@ import { isCurrent } from "./Tabs";
 import { BhavTable, ExpandCtx, Fold, HealthWatch, NakDoshas, PlacementCard, RemedyDays, RemedyPlan, RemedySet } from "./Explain";
 import { DailyView } from "./DailyReport";
 import { LkChart, LkMonthGrid, LkRows, LkTevaSheet, LkWorksheet, PageLinks, RinBlock, VarshphalView } from "./VarshphalTab";
+import { NumerologyView } from "./NumerologyView";
 
 const REPORTS = [
   { key: "simple", ep: "simple", label: "rep_simple" },
@@ -18,6 +19,7 @@ const REPORTS = [
   { key: "full", ep: "full", label: "rep_full" }, { key: "life", ep: "life-areas", label: "rep_life" },
   { key: "varsh", ep: "varshphal", label: "rep_varsh" },
   { key: "lk", ep: "lal-kitab", label: "rep_lk" },
+  { key: "numerology", ep: "numerology", label: "rep_numerology" },
   { key: "nak", ep: "nakshatra", label: "rep_nakshatra" }, { key: "tirtha", ep: "tirtha", label: "rep_tirtha" }, { key: "bhrigu", ep: "bhrigu", label: "rep_bhrigu" },
 ];
 
@@ -33,7 +35,7 @@ export default function Reports({ kundli, chart }: { kundli: K; chart: any }) {
   const [books, setBooks] = useState({ lalkitab: 0, bhrigu: 0 });
   const [expand, setExpand] = useState(false);
   const cur = REPORTS.find((r) => r.key === rep)!;
-  const key = `${cur.ep}|${lang}|${rep === "daily" ? day : year}`;
+  const key = `${cur.ep}|${lang}|${rep === "daily" ? day : year}|${rep === "numerology" ? kundli.name || "" : ""}`;
 
   const lbl = (k: string) => {
     const v = t(k);
@@ -50,7 +52,7 @@ export default function Reports({ kundli, chart }: { kundli: K; chart: any }) {
     if (rep !== "daily" && (year < 1900 || year > 2200)) return;
     if (data[key] && (rep !== "lk" || data[key].teva)) return;
     setErr("");
-    api(`/report/${cur.ep}`, { ...birthOf(kundli), lang, year, day, at: nowIn(kundli.tz) })
+    api(`/report/${cur.ep}`, { ...birthOf(kundli), name: kundli.name || "", lang, year, day, at: nowIn(kundli.tz) })
       .then((d) => setData((x) => ({ ...x, [key]: d }))).catch((e) => setErr(e.message));
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -81,6 +83,7 @@ export default function Reports({ kundli, chart }: { kundli: K; chart: any }) {
           {rep === "life" && <Life r={d} />}
           {rep === "varsh" && <VarshphalView r={d} books={books} />}
           {rep === "lk" && <LK r={d} books={books} kundli={kundli} chart={chart} lbl={lbl} />}
+          {rep === "numerology" && <NumerologyView r={d} kundli={kundli} />}
           {rep === "nak" && <Nak r={d} />}
           {rep === "tirtha" && <Tirtha r={d} />}
           {rep === "lifepred" && <LifePred r={d} />}
@@ -158,19 +161,57 @@ function Wrong({ r }: { r: any }) {
       {bad.map((f: any) => <div key={f.id} className="finding challenging"><h4>{f.name}</h4><p>{f.text}</p><div className="src">{t("source")}: {f.source}</div></div>)}</>}</>);
 }
 
+const SHODASHVARGA = ["D1", "D2", "D3", "D4", "D7", "D9", "D10", "D12", "D16", "D20", "D24", "D27", "D30", "D40", "D45", "D60"];
+const VARGA_NAMES: Record<string, { en: string; hi: string; domain_en: string; domain_hi: string }> = {
+  D1:  { en: "Rashi",        hi: "राशि",          domain_en: "Body & Physical Life",     domain_hi: "लग्न व शारीरिक स्थिति" },
+  D2:  { en: "Hora",         hi: "होरा",          domain_en: "Wealth & Resources",       domain_hi: "धन व संपत्ति" },
+  D3:  { en: "Drekkana",     hi: "द्रेष्काण",      domain_en: "Siblings & Courage",       domain_hi: "भाई-बहन व पराक्रम" },
+  D4:  { en: "Chaturthamsa", hi: "चतुर्थांश",     domain_en: "Property & Fortune",       domain_hi: "भूमि, भवन व भाग्य" },
+  D6:  { en: "Shashtamsa",   hi: "षष्टांश",       domain_en: "Health & Obstacles",       domain_hi: "स्वास्थ्य व शत्रु" },
+  D7:  { en: "Saptamsa",     hi: "सप्तांश",       domain_en: "Children & Progeny",       domain_hi: "संतान सुख" },
+  D9:  { en: "Navamsa",      hi: "नवांश",         domain_en: "Spouse, Dharma & Strength",domain_hi: "दांपत्य, धर्म व बल" },
+  D10: { en: "Dashamsa",     hi: "दशमांश",        domain_en: "Career & Profession",      domain_hi: "कर्म, आजीविका व पद" },
+  D12: { en: "Dwadashamsa",  hi: "द्वादशांश",     domain_en: "Parents & Lineage",        domain_hi: "माता-पिता व कुल" },
+  D16: { en: "Shodashamsa",  hi: "षोडशांश",       domain_en: "Vehicles & Comforts",      domain_hi: "वाहन व सुख-साधन" },
+  D20: { en: "Vimsamsa",     hi: "विंशांश",       domain_en: "Spiritual Progress",       domain_hi: "आध्यात्मिक साधना" },
+  D24: { en: "Chaturvimsamsa", hi: "चतुर्विंशांश", domain_en: "Education & Learning",     domain_hi: "शिक्षा व विद्या" },
+  D27: { en: "Bhamsa",       hi: "भांश",          domain_en: "Strengths & Endurance",    domain_hi: "बल व क्षमता" },
+  D30: { en: "Trimsamsa",    hi: "त्रिंशांश",      domain_en: "Arishta & Misfortunes",    domain_hi: "अरिष्ट व दोष विचार" },
+  D40: { en: "Khavedamsa",   hi: "खवेदांश",       domain_en: "Maternal Legacy",          domain_hi: "मातृ पक्ष व शुभत्व" },
+  D45: { en: "Akshavedamsa", hi: "अक्षवेदांश",     domain_en: "Paternal Legacy",          domain_hi: "पितृ पक्ष व आचरण" },
+  D60: { en: "Shashtiamsa",  hi: "षष्ट्यंश",      domain_en: "Past Karma & Deep Root",   domain_hi: "पूर्व कर्म व सूक्ष्म फल" },
+};
+
 function Full({ r }: { r: any }) {
   const { t, T, lang, fmtD } = useI18n();
   const labels = useLabels();
+  const [style, setStyle] = useState<"north" | "south">("north");
   const c = r.chart, j = r.jaimini, av = r.ashtakavarga;
   const vargas = Object.keys(c.vargas);
   const vmap = (D: string) => Object.fromEntries(Object.entries<any>(c.vargas[D].planets).map(([p, s]) => [p, SIGNS.indexOf(s)]));
   const d1 = Object.fromEntries(Object.entries<any>(c.planets).map(([p, v]) => [p, v.sign_index - 1]));
+  const retro = Object.fromEntries(Object.entries<any>(c.planets).map(([p, v]) => [p, v.retrograde && !["Rahu", "Ketu"].includes(p)]));
   const short = (s: string) => (lang === "en" ? s.slice(0, 3) : T(s));
+  const vargaName = (D: string) => (VARGA_NAMES[D] ? (lang === "hi" ? VARGA_NAMES[D].hi : VARGA_NAMES[D].en) : D);
+  const vargaTitle = (D: string) => {
+    const key = `varga_${D}`;
+    const tr = t(key);
+    if (tr !== key) return tr;
+    const info = VARGA_NAMES[D];
+    return info ? `${D} · ${lang === "hi" ? `${info.hi} (${info.domain_hi})` : `${info.en} (${info.domain_en})`}` : D;
+  };
   return (<>
+    <h3>{t("shodashvarga") === "shodashvarga" ? (lang === "hi" ? "षोडशवर्ग कुंडलियाँ (16 वर्ग चक्र)" : "Shodashvarga Charts (16 Divisional Charts)") : t("shodashvarga")}</h3>
+    <p className="note">{t("shodashvarga_note") === "shodashvarga_note" ? (lang === "hi" ? "सभी 16 प्रमुख विभागीय वर्ग कुंडलियाँ नाम व विषय सहित।" : "All 16 classical Parashari divisional charts (D1–D60) with real chart names.") : t("shodashvarga_note")}</p>
+    <div className="noprint" style={{ marginBottom: 10 }}><span className="note">{t("chart_style")}</span>
+      <button className="ghost" onClick={() => setStyle("north")}>{style === "north" ? <b>{t("north")}</b> : t("north")}</button>
+      <button className="ghost" onClick={() => setStyle("south")}>{style === "south" ? <b>{t("south")}</b> : t("south")}</button></div>
     <div className="mini">
-      {["D1", "D9", "D10", "D2", "D4", "D7", "D12", "D24", "D60"].map((D) => (
-        <div key={D} className="chartbox"><div className="cap">{D}</div>
-          <NorthChart lagna={D === "D1" ? c.lagna.sign_index - 1 : SIGNS.indexOf(c.vargas[D].lagna)} bySign={labels(D === "D1" ? d1 : vmap(D))} /></div>))}
+      {SHODASHVARGA.filter((D) => c.vargas[D]).map((D) => (
+        <div key={D} className="chartbox">
+          <div className="cap">{vargaTitle(D)}</div>
+          <Kundli style={style} lagna={D === "D1" ? c.lagna.sign_index - 1 : SIGNS.indexOf(c.vargas[D].lagna)} bySign={labels(D === "D1" ? d1 : vmap(D), D === "D1" ? retro : undefined)} centerLabel={vargaName(D)} />
+        </div>))}
     </div>
     <h3>{t("positions")}</h3>
     <div style={{ overflow: "auto" }}><table><tbody>
@@ -182,7 +223,7 @@ function Full({ r }: { r: any }) {
     {r.placements.map((pl: any) => <PlacementCard key={pl.planet} pl={pl} />)}
     <h3>{t("vargas_all")}</h3>
     <div style={{ overflow: "auto" }}><table><tbody>
-      <tr><th>{t("graha")}</th>{vargas.map((D) => <th key={D}>{D}</th>)}</tr>
+      <tr><th>{t("graha")}</th>{vargas.map((D) => <th key={D} title={vargaTitle(D)}>{D}<div className="note" style={{ fontWeight: 400 }}>{vargaName(D)}</div></th>)}</tr>
       <tr><td><b>{T("Lagna")}</b></td>{vargas.map((D) => <td key={D}>{short(c.vargas[D].lagna)}</td>)}</tr>
       {Object.keys(c.planets).map((p) => <tr key={p}><td><b>{T(p)}</b></td>{vargas.map((D) => <td key={D}>{short(c.vargas[D].planets[p])}</td>)}</tr>)}
     </tbody></table></div>
