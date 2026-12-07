@@ -214,11 +214,12 @@ def health():
 
 
 # ---------- reports ----------
-from . import afflictions as _aff, annual as _annual, ashtakavarga as _av, issues as _issues, jaimini as _jai, lifeareas as _life, lalkitab as _lk  # noqa: E402
+from . import afflictions as _aff, annual as _annual, ashtakavarga as _av, issues as _issues, jaimini as _jai, lifeareas as _life, lalkitab as _lk, numerology as _num  # noqa: E402
 from .constants import SIGNS as _SIGNS  # noqa: E402
 
 
 class ReportIn(BirthIn):
+    name: str = ""
     lang: Literal["en", "hi"] = "en"
     year: int | None = None
     day: date | None = None
@@ -320,6 +321,12 @@ def report_lal_kitab(b: ReportIn):
     lk = _lk.report(c, age, b.lang)
     _add_vedic(c, lk, b.lang)
     return {"age": age, **lk, "bhav_names": {h: _pl.house_info(h, b.lang) for h in range(1, 13)}}
+
+
+@app.post("/report/numerology")
+def report_numerology(b: ReportIn):
+    """Vedic & Chaldean Numerology report (Mulank, Bhagyank, Namank, Place/Time, Health/Career, Fasts & Remedies)."""
+    return _num.report(b.name, _birth(b), lang=b.lang)
 
 
 @app.post("/report/issues")
