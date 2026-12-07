@@ -85,6 +85,13 @@ def test_lal_kitab_age_and_varshphal(chart):
     vp = annual.lal_kitab_varshphal(chart, 1)
     assert vp["annual_houses"] == vp["natal_houses"] or True  # year 1 row maps 1->1 for house 1
     assert annual.lal_kitab_varshphal(chart, 46)["annual_houses"]["Rahu"] == VARSHPHAL[46][chart["planets"]["Rahu"]["house"] - 1]
+    mc = annual.lal_kitab_month_charts(chart, 46, dt_birth=B, at=NOW)
+    assert len(mc) == 12
+    assert sum(1 for m in mc if m["active"]) == 1
+    vp46 = annual.lal_kitab_varshphal(chart, 46)["annual_houses"]
+    assert mc[0]["month_houses"] == vp46
+    assert mc[1]["month_houses"]["Rahu"] == (vp46["Rahu"] % 12) + 1
+    assert mc[2]["month_houses"]["Rahu"] == ((vp46["Rahu"] + 1) % 12) + 1
 
 
 # ---- afflictions / issues / life areas ----
@@ -116,15 +123,47 @@ def test_life_areas(chart):
 def test_lal_kitab_data():
     t = lalkitab.titles()
     assert sum(len(v) for v in t.values()) == 108
+    u = lalkitab.upay_data()
+    assert sum(len(v) for v in u.values()) == 108
+    for p in lalkitab.TEVA_PLANETS:
+        for h in range(1, 13):
+            for lang in ("en", "hi"):
+                e = lalkitab.entry(p, h, lang)
+                assert e["upay"] and e["theme"], (p, h, lang)
     e = lalkitab.entry("Sun", 7, "hi")
     assert e["upay"] and e["title_hi"].startswith("कम कबीला")
+
+
+def test_lal_kitab_teva_and_worksheet():
+    c = TestClient(app)
+    b = {"datetime_local": "1980-12-27T22:46:00", "tz": TZ, "lat": LAT, "lon": LON, "lang": "en", "at": "2026-11-18T11:40:00"}
+    lk = c.post("/report/lal-kitab", json=b)
+    assert lk.status_code == 200
+    body = lk.json()
+    assert len(body["teva"]["rows"]) == 9
+    assert body["teva"]["teva_type"]["code"] in ("dharmi", "andha", "samanya")
+
+    ws_houses = {"Sun": 1, "Moon": 4, "Mars": 8, "Mercury": 1, "Jupiter": 2, "Venus": 1, "Saturn": 10, "Rahu": 12, "Ketu": 6}
+    ws = c.post("/report/lal-kitab/worksheet", json={"houses": ws_houses, "lang": "hi"})
+    assert ws.status_code == 200
+    w = ws.json()
+    assert len(w["planets"]) == 9 and all(x["upay"] for x in w["planets"])
+    assert len(w["teva"]["rows"]) == 9
+    assert any(m["house"] == 1 for m in w["teva"]["masnui"])
+    moon_row = next(r for r in w["teva"]["rows"] if r["planet"] == "Moon")
+    assert moon_row["in_pakka_ghar"] is True and moon_row["dignity"] == "pakka_ghar"
+    assert len(w["bhav_names"]) == 12
 
 
 def test_report_endpoints():
     c = TestClient(app)
     b = {"datetime_local": "1980-12-27T22:46:00", "tz": TZ, "lat": LAT, "lon": LON, "lang": "hi", "at": "2026-11-18T11:40:00"}
     for ep in ("full", "life-areas", "varshphal", "lal-kitab", "issues"):
-        assert c.post(f"/report/{ep}", json=b).status_code == 200, ep
+        r = c.post(f"/report/{ep}", json=b)
+        assert r.status_code == 200, ep
+        if ep in ("lal-kitab", "varshphal"):
+            mc = r.json()["month_charts"] if ep == "lal-kitab" else r.json()["lal_kitab"]["month_charts"]
+            assert len(mc) == 12
 
 
 def test_bhrigu_index_and_report(chart):

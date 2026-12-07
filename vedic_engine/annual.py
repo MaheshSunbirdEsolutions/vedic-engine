@@ -117,3 +117,47 @@ def lal_kitab_varshphal(chart: dict, age: int) -> dict:
     houses = {h: [p for p, x in annual.items() if x == h] for h in range(1, 13)}
     return {"age": age, "natal_houses": natal, "annual_houses": annual, "houses": houses,
             "source": "Lal Kitab (Arun Sanhita) varshphal table, book pp. 71-73"}
+
+
+def _add_calendar_months(dt: datetime, months: int) -> datetime:
+    """Advance `dt` by `months` calendar months, clamping day to the target month's length."""
+    from calendar import monthrange
+    total_m = (dt.month - 1) + months
+    y = dt.year + total_m // 12
+    m = total_m % 12 + 1
+    d = min(dt.day, monthrange(y, m)[1])
+    return dt.replace(year=y, month=m, day=d)
+
+
+def lal_kitab_month_charts(chart: dict, age: int, dt_birth: datetime | None = None,
+                           at: datetime | None = None) -> list[dict]:
+    """Build all 12 Lal Kitab monthly charts (Masaphal) for running `age` (1-120).
+
+    Month 1 starts with the annual Varshphal chart for `age`, and each
+    subsequent month rotates every planet +1 house counter-clockwise:
+    `month_house = (annual_house - 1 + (month - 1)) % 12 + 1`.
+    """
+    vp = lal_kitab_varshphal(chart, age)
+    annual_houses = vp["annual_houses"]
+    start_anchor = _add_calendar_months(dt_birth, (age - 1) * 12) if dt_birth else None
+    months = []
+    for m in range(1, 13):
+        m_houses = {p: ((h - 1) + (m - 1)) % 12 + 1 for p, h in annual_houses.items()}
+        by_house = {h: [p for p, x in m_houses.items() if x == h] for h in range(1, 13)}
+        empty = [h for h in range(1, 13) if not by_house[h]]
+        entry: dict = {
+            "month": m,
+            "month_houses": m_houses,
+            "houses": by_house,
+            "empty_houses": empty,
+            "active": False,
+        }
+        if start_anchor is not None:
+            ms = _add_calendar_months(start_anchor, m - 1)
+            me = _add_calendar_months(start_anchor, m)
+            entry["start"] = ms.date().isoformat()
+            entry["end"] = me.date().isoformat()
+            if at is not None:
+                entry["active"] = ms <= at < me
+        months.append(entry)
+    return months
