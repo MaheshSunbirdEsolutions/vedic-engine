@@ -195,14 +195,10 @@ def _evaluate_interlink(cusp_house: int, houses: list[int]) -> str:
     return "mixed"
 
 
-def _build_base_chart_kp(dt_birth: datetime, tz: str, lat: float, lon: float,
-                         settings: eph.Settings = eph.Settings()) -> dict[str, Any]:
-    """Build core KP planets, Placidus cusps, significators, 4-step, interlinks, nadi, and cusp aspects."""
-    ks = kp_settings(settings)
-    jd = eph.local_to_jd(dt_birth, tz)
+def _chart_snapshot(jd: float, lat: float, lon: float, ks: eph.Settings) -> dict[str, Any]:
+    """Compute KP Placidus cusps, Ascendant, and 9 planet placements for Julian Day `jd`."""
     cusps_lon, asc_lon = eph.placidus_cusps(jd, lat, lon, ks)
     pos = eph.planet_longitudes(jd, ks)
-    aya_val = eph.ayanamsa(jd, ks)
 
     cusps_list: list[dict[str, Any]] = []
     for h_idx in range(12):
@@ -225,6 +221,25 @@ def _build_base_chart_kp(dt_birth: datetime, tz: str, lat: float, lon: float,
             "speed": round(info["speed"], 5),
             **k,
         }
+
+    return {
+        "cusps_lon": cusps_lon,
+        "ascendant": {**kp_lords(asc_lon)},
+        "cusps": cusps_list,
+        "planets_map": planets_map,
+    }
+
+
+def _build_base_chart_kp(dt_birth: datetime, tz: str, lat: float, lon: float,
+                         settings: eph.Settings = eph.Settings()) -> dict[str, Any]:
+    """Build core KP planets, Placidus cusps, significators, 4-step, interlinks, nadi, and cusp aspects."""
+    ks = kp_settings(settings)
+    jd = eph.local_to_jd(dt_birth, tz)
+    aya_val = eph.ayanamsa(jd, ks)
+    snap = _chart_snapshot(jd, lat, lon, ks)
+    cusps_lon = snap["cusps_lon"]
+    cusps_list = snap["cusps"]
+    planets_map = snap["planets_map"]
 
     starred_lords = {planets_map[p]["star_lord"] for p in PLANETS}
     for p in PLANETS:
@@ -442,7 +457,7 @@ def _build_base_chart_kp(dt_birth: datetime, tz: str, lat: float, lon: float,
 
     return {
         "ayanamsa": {"name": "krishnamurti", "value": round(aya_val, 6), "dms": dms(aya_val)},
-        "ascendant": {**kp_lords(asc_lon)},
+        "ascendant": snap["ascendant"],
         "cusps": cusps_list,
         "planets": [planets_map[p] for p in PLANETS],
         "planets_map": planets_map,
@@ -495,22 +510,26 @@ def kp_today(dt_birth: datetime, tz: str, lat: float, lon: float,
     rp_set = {r["planet"] for r in rps["ruling_planets"]}
 
     jd_now = eph.local_to_jd(now, tz)
-    pos_now = eph.planet_longitudes(jd_now, ks)
+    today_snap = _chart_snapshot(jd_now, lat, lon, ks)
     cusps_lon = base["cusps_lon"]
     dasha_set = set(cur_lords + ([sookshma] if sookshma else []))
+    _lord_keys = (
+        "sign", "sign_index", "degree_in_sign", "longitude",
+        "nakshatra", "pada", "sign_lord", "star_lord", "sub_lord", "sub_sub_lord",
+    )
     transits = []
     for p in PLANETS:
-        info = pos_now[p]
-        k = kp_lords(info["lon"])
-        natal_house = house_of_lon(info["lon"], cusps_lon)
+        pl_t = today_snap["planets_map"][p]
+        natal_house = house_of_lon(pl_t["longitude"], cusps_lon)
         transits.append({
             "planet": p,
-            "retrograde": info["speed"] < 0 if p not in ("Rahu", "Ketu") else True,
+            "retrograde": pl_t["retrograde"],
             "natal_house": natal_house,
-            **k,
-            "nl_in_rp": k["star_lord"] in rp_set,
-            "sl_in_rp": k["sub_lord"] in rp_set,
-            "dasha_sync": k["star_lord"] in dasha_set or k["sub_lord"] in dasha_set,
+            "today_house": pl_t["house"],
+            **{k_name: pl_t[k_name] for k_name in _lord_keys},
+            "nl_in_rp": pl_t["star_lord"] in rp_set,
+            "sl_in_rp": pl_t["sub_lord"] in rp_set,
+            "dasha_sync": pl_t["star_lord"] in dasha_set or pl_t["sub_lord"] in dasha_set,
         })
 
     dasha_houses = sorted({h for p in dasha_set for h in fs_by_p.get(p, [])})
@@ -524,6 +543,8 @@ def kp_today(dt_birth: datetime, tz: str, lat: float, lon: float,
 
     return {
         "at": now.isoformat(timespec="minutes"),
+        "ascendant": today_snap["ascendant"],
+        "cusps": today_snap["cusps"],
         "dasha": {
             "current": cur_lords,
             "sookshma": sookshma,
