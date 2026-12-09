@@ -765,3 +765,318 @@ simple:
     step_temple: 'Temple visit (when possible): {name}, {state} – best on {when}.'
     step_gem_avoid: Do NOT wear this planet's gem ({gem}) – it would make the problem stronger.
     step_gem_ok: 'Gem: {gem} can help – but show your chart to an astrologer before wearing it.'
+  rep_nakshatra: Nakshatra & remedy timing
+  remedy_days: Best days to start these remedies
+  health_watch: Health watch from nakshatras (body parts & tendencies)
+  nak_doshas: Nakshatra doshas at birth
+  janma_nak: Janma nakshatra
+  anujanma: Anujanma (10th)
+  trijanma: Trijanma (19th)
+  ghat_nak: Ghat nakshatra (avoid for new starts)
+  taras: Tara bala – the nine taras from your birth star
+  tara: Tara
+  body_parts: Body parts
+  watch_for: Watch for
+  yogas: Yogas
+  for_planet: Suits remedies of
+  no_nak_doshas: No gand-mool, Jwalamukhi or Vishkanya combination at birth.
+  point: Point
+  good: good
+  avoid: avoid
+  considered: Planets considered
+  date: Date
+  weekday: Day
+  health_disclaimer: Traditional correspondences only – not a diagnosis. See a doctor for any health concern.
+  rep_tirtha: Temples & Tantra
+  temples_for_you: Temples suggested for your chart
+  temple_directory: Temple directory – filter by planet or dosha
+  why_here: Why for you
+  when_to_go: When
+  tantra_layer: Tantra layer (Mahavidyas)
+  tantra_principles: Principles of sadhana (from the tantra book)
+  ten_flowers: The ten flowers of inner worship
+  mahavidya_table: Planet → Mahavidya
+  for_you: For the planets that need attention now
+  sys_tantra: Tantra – Mahavidya
+  sys_temple: Temples / tirtha
+  next_ashlesha: Next Ashlesha days (for Ashlesha Bali at Kukke)
+  all: All
+  sources: Sources
+  planet: Planet
+  dosha: Dosha
+  place: Place
+  mahavidya: Mahavidya
+  open_practice: Open to all
+  inner_flowers: Inner flowers
+  from_time: from
+  book_page: p.
+  tantra_mapping_note: The planet–Mahavidya pairing is from tantra-jyotish tradition and varies by lineage; the principles are from the book.
+  deity_label: Deity
+  rep_life_pred: Life-long prediction
+  rep_year_pred: Year-wise prediction
+  overview: Overview
+  strongest: Most supportive planets
+  weakest: Planets that need care
+  yogas_present: Yogas present
+  life_areas_summary: Life areas – promise and timing
+  dasha_journey: The journey through the dashas
+  age: Age
+  antardashas: Antardashas
+  best_period: Best sub-period
+  hardest_period: Hardest sub-period
+  milestones: Milestones
+  current_period: running now
+  years_ahead: Year-by-year outlook (click a year)
+  dasha_periods_year: Dasha periods this year
+  transits_year: Slow-planet transits this year
+  area_outlook: Area-by-area outlook
+  month_by_month: Month by month
+  tp_year: Year chart (Tithi Pravesha)
+  lk_year: Lal Kitab annual chart
+  method: Method
+  jupiter_sign: Jupiter
+  saturn_sign: Saturn
+  to: to
+  windows: Likely windows
+  remedy_hint: For remedies see the Current issues and Temples & Tantra reports.
+  life_story: Your life story
+  chapter: Chapter
+  detailed_analysis: Detailed analysis – dasha tables, milestones, life areas
+  rep_simple: Simple summary
+  simple_now: Current period
+  tab_ask: Ask
+  ask_title: Ask a question
+  ask_intro: Ask about any part of your life, a planet, a house, a dosha or a remedy. The answer is worked out from this kundli and points you to the pages of the books (Lal Kitab, Bhrigu Samhita, PVR Narasimha Rao, Nakshatra Jyotish, Tantra Shastra) that discuss it.
+  ask_placeholder: e.g. When will I get a promotion? / What does Saturn in my 2nd house mean?
+  ask_button: Ask
+  ask_thinking: Working out the answer…
+  ask_use_ai: Write the answer with AI
+  ask_ai_on: AI answers on
+  ask_ai_off: Offline answers (no AI key)
+  ask_settings: AI settings
+  ask_key_help: 'Optional: with an Anthropic API key (console.anthropic.com), Claude writes the answer from your chart and the matching book pages. The key is saved only on this computer (data/ai.json); each question costs a small API fee. Without a key, answers are assembled offline by the engine.'
+  ask_key: Anthropic API key
+  ask_model: Model
+  ask_remove_key: Remove key
+  ask_save_key: Save key
+  ask_empty: No questions yet – type one above or tap an example.
+  ask_clear: Clear question history
+  ask_ai_written: Written by AI from your chart and the book pages below
+  ask_ai_failed: AI answer failed, showing the offline answer
+  ask_show_details: Show the chart details behind this answer
+  ask_hide_details: Hide the chart details
+  ask_remedies: What you can do
+  ask_books: Where the books discuss this
+  nav_horoscope: Daily Horoscope
+  rep_daily: Daily horoscope
+  daily_title: Daily Horoscope
+  daily_sub: Choose a Moon sign (Rashi) or pick one of your saved kundlis for a personalized daily reading.
+  by_rashi: By Moon sign (12 Rashis)
+  by_kundli: For a saved kundli
+  chandrabala: Chandrabala (Moon today)
+  tarabala: Tarabala
+  bindus: BAV bindus
+  daily_favour: Supportive today
+  daily_avoid: Be mindful of
+  daily_tip: Daily tip & colour
+  lucky_colour: Supportive colour
+  next_7_days: Next 7 days (click a day)
+  transits_today: All 9 planetary transits today
+  daily_highlights: Highlights
+  transit_moon: Today's Moon
+  open_kundli_full: Open full kundli
+  view_details: View full details
+  all_signs: All 12 signs
+  lucky_numbers: Lucky numbers
+  deity_worship: Deity / Avatar
+  transits_from_rashi: All 9 planetary transits from
+  next_7_days_rashi: Next 7 days outlook
+  sade_dhaiya: Saturn phase
+  normal_saturn: Normal
+  health_watch_today: Body watch (today's nakshatra)
+  email_share_btn: Share via Email
+  email_title: Share daily horoscope via SMTP email
+  email_to: Recipient email
+  email_to_ph: e.g. name@example.com (comma-separated for multiple)
+  email_send: Send email
+  email_sending: Sending…
+  email_sent_ok: Sent via SMTP to
+  email_need_to: Enter at least one recipient email address.
+  email_smtp_ready: SMTP ready
+  email_smtp_missing: SMTP not set in .env
+  email_env_hint: Set SMTP_HOST, SMTP_PORT, SMTP_SECURITY, SMTP_USER, SMTP_PASSWORD, and SMTP_FROM in the root .env file and restart the engine.
+  email_preview: Preview email
+  abhijit_muhurta: Abhijit muhurta
+  dasha_backdrop: Running dasha & active themes
+  dasha_themes: Active themes
+  natal_profile: Birth chart
+  sade_sati_status: Saturn transit
+  send_to_my_email: Send to my email
+  signed_in_as: Signed in as
+  sign_in_horoscope: Sign in to view your personal daily horoscope with full details and send it to your email.
+  need_kundli_horoscope: Save your birth details once to see your personal daily horoscope.
+  create_my_kundli: Save my birth details
+  add_kundli: Add new birth chart
+  birth_nak_watch: Birth star
+  today_nak_watch: Today's star
+  karaka_focus: Planetary focus
+  janma_rashi: Janma Rashi (Moon)
+  rashi_lord: Rashi lord
+  sub_btn: Daily Subscription
+  sub_on: 'ON'
+  sub_off: 'OFF'
+  sub_title: Daily Horoscope Email Subscription (Custom Time)
+  sub_time: Delivery time
+  sub_tz: Time zone
+  sub_lang: Email language
+  sub_save: Subscribe / Save time
+  sub_saving: Saving…
+  sub_saved_on: Daily horoscope subscription saved for
+  sub_saved_off: Subscription unsubscribed.
+  sub_list_title: Active daily subscribers
+  sub_unsub: Unsubscribe
+  sub_next: Next email
+  sub_last_sent: Last sent
+  sub_auto_chk: Also subscribe for daily automatic email at
+  lang_hinglish: Hinglish (English + Hindi)
+  tab_kp: Krishnamurti Paddhati
+  kp_significators_rps: Significators & RPs
+  kp_four_step: 4-Step Significator
+  kp_cuspal_interlinks: Cuspal Interlinks
+  kp_nadi: Nakshatra Nadi
+  kp_cusp_aspects: Aspect on Krishnamurti Paddhati Cusp
+  kp_today: My Krishnamurti Paddhati Today
+  kp_print_pdf: Print Krishnamurti Paddhati Report (PDF)
+  kp_sign_lord: Sign Lord
+  kp_star_lord: Star Lord
+  kp_sub_lord: Sub Lord
+  kp_sub_sub_lord: Sub-Sub Lord
+  kp_ruling_planets: Krishnamurti Paddhati Ruling Planets (RPs)
+  kp_interlink_sub: Cuspal Interlink (SUB)
+  kp_interlink_sub_sub: Cuspal Interlink (SUB - SUB)
+  kp_nadi_view1: Nakshatra Nadi (View 1)
+  kp_nadi_view2: Signification View 2
+  kp_untenanted: Untenanted
+  tab_varshphal: Varshphal
+  tajika_varsha: Tajika Varsha (Solar Return)
+  tajika_solar_chart: Solar Return Chart (Tajika)
+  tajika_muntha: Muntha
+  tajika_varshash: Varshash (Year Lord)
+  tajika_pancha_adhikari: Pancha-Adhikari (5 Office Bearers)
+  tajika_panchavargiya: Panchavargiya Bala (0–20)
+  tajika_harsha_bala: Harsha Bala (0–20)
+  tajika_mudda_dasha: Mudda Dasha (Vimshottari)
+  tajika_patyayini_dasha: Patyayini Dasha
+  tajika_yogas: Tajika Yogas
+  tajika_aspects: Tajika Aspects (Deepthaamsha)
+  tajika_sahams: Sahams (Annual Points)
+  tajika_tripataki: Tri-Pataki Chakra
+  tajika_masapravesha: Masapravesha (12 Monthly Returns)
+  lk_month_chart: Monthly chart
+  lk_month_charts: Lal Kitab 12 Month Charts
+  lk_month: Month
+  lk_teva: Teva Sheet
+  lk_worksheet: Interactive Worksheet
+  lk_teva_type: Teva Pattern
+  lk_pakka_ghar: Pakka Ghar
+  lk_dignity: Status
+  lk_lord_rel: House Lord
+  lk_drishti_out: Aspects (Drishti)
+  lk_drishti_in: Aspected By
+  lk_masnui: Masnui Grah (Compound Yogas)
+  lk_awakened_houses: Awakened houses (occupied / aspected)
+  lk_truly_asleep: Un-aspected empty houses
+  lk_ws_note: Move any planet to another Lal Kitab house (1–12) to inspect Drishti, Masnui Grah, Pitri Rin and Upay live.
+  lk_ws_reset: Reset to Natal Chart
+  lk_ws_planet: Planet
+  lk_ws_house: House
+  lk_rel_own: Own
+  lk_rel_friend: Friend
+  lk_rel_enemy: Enemy
+  lk_rel_neutral: Neutral
+  lk_dig_exalted: Exalted
+  lk_dig_debilitated: Debilitated
+  lk_dig_pakka_ghar: Pakka Ghar
+  lk_dig_own: Own
+  lk_dig_normal: Regular
+  kp_planets_cusps: Planets & Cusps + Cusp Chart
+  kp_cusp_chart: KP Cusp Chart (Nirayana Bhava Chalit)
+  kp_rashi_chart: KP Rashi Chart (D1)
+  kp_planets_table: Krishnamurti Paddhati Planets
+  kp_cusps_table: Krishnamurti Paddhati Cusps (Placidus I–XII)
+  kp_owned_cusps: Owned
+  kp_cusp_house: KP House
+  kp_cusp_shifts: Rashi → KP Cusp Shifts
+  kp_today_chart: Today's KP Chart
+  kp_today_cusp_mode: Today's KP Cusp
+  kp_transit_natal_mode: Transits on Natal Cusps
+  kp_today_rashi_mode: Today's Rashi
+  kp_today_house: Today House
+  shodashvarga: Shodashvarga Charts (16 Divisional Charts)
+  shodashvarga_note: All 16 classical Parashari divisional charts (D1–D60) with their names and life domains.
+  varga_D1: D1 · Rashi (Body & Physical Life)
+  varga_D2: D2 · Hora (Wealth & Resources)
+  varga_D3: D3 · Drekkana (Siblings & Courage)
+  varga_D4: D4 · Chaturthamsa (Property & Fortune)
+  varga_D6: D6 · Shashtamsa (Health & Obstacles)
+  varga_D7: D7 · Saptamsa (Children & Progeny)
+  varga_D9: D9 · Navamsa (Spouse, Dharma & Strength)
+  varga_D10: D10 · Dashamsa (Career & Profession)
+  varga_D12: D12 · Dwadashamsa (Parents & Lineage)
+  varga_D16: D16 · Shodashamsa (Vehicles & Comforts)
+  varga_D20: D20 · Vimsamsa (Spiritual Progress)
+  varga_D24: D24 · Chaturvimsamsa (Education & Learning)
+  varga_D27: D27 · Nakshatramsa / Bhamsa (Strengths)
+  varga_D30: D30 · Trimsamsa (Arishta & Misfortunes)
+  varga_D40: D40 · Khavedamsa (Maternal Legacy)
+  varga_D45: D45 · Akshavedamsa (Paternal Legacy & Character)
+  varga_D60: D60 · Shashtiamsa (Past Karma & Root)
+  chalit_chart: Bhava Chalit Chart (Sripati)
+  chandra_chart: Chandra Chart (Moon Chart)
+  chalit_house: Chalit House
+  chandra_house: Chandra House
+  chalit_shifts: Chalit House Shifts
+  no_chalit_shifts: All planets remain in the same house as the Lagna chart.
+  bhava_cusps: Bhava Chalit Cusps (Sripati)
+  bhava_sandhi: Start (Sandhi)
+  bhava_madhya: Midpoint (Madhya)
+  dasha_vimshottari: Vimshottari Dasha
+  dasha_chara: Char Dasha (Jaimini)
+  dasha_yogini: Yogini Dasha
+  dasha_lalkitab: Lal Kitab Dasha
+  rep_numerology: Numerology
+  num_key_details: Key Details
+  num_mulank: Radical Number (Mulank)
+  num_bhagyank: Destiny Number (Bhagyank)
+  num_namank: Name Number
+  num_place_time: Auspicious Place & Time
+  num_health_career: Health & Career (Numerology)
+  num_fasts_remedies: Fasts & Remedies (Numerology)
+  num_ruling_planet: Ruling Planet
+  num_friendly: Friendly Numbers
+  num_neutral: Neutral Numbers
+  num_enemy: Enemy Numbers
+  num_lucky_dates: Lucky Dates
+  num_lucky_days: Auspicious Days
+  num_lucky_colors: Lucky Colors
+  num_lucky_gem: Lucky Gemstone
+  num_lucky_metal: Lucky Metal
+  num_direction: Favourable Direction
+  num_deity: Presiding Deity
+  num_mantra: Mantra
+  num_dob: Date of Birth
+  num_name: Name
+  num_compound: Compound Total
+  num_chaldean: Chaldean System
+  num_pythagorean: Pythagorean System
+  num_vs_mulank: Harmony with Mulank
+  num_vs_bhagyank: Harmony with Bhagyank
+  num_test_name: Test Another Name / Spelling
+  num_test_btn: Check Name
+  num_reset_name: Reset to Profile Name
+  num_places: Auspicious Places
+  num_times: Auspicious Time Periods
+  num_health: Health & Vitality
+  num_career: Career & Professions
+  num_fast_day: Recommended Fast
+  num_remedies: Remedies & Precautions

@@ -63,8 +63,11 @@ def test_kp_placidus_and_report_structure():
     td = r["today"]
     assert len(td["dasha"]["current"]) == 3
     assert td["dasha"]["sookshma"] in [p["planet"] for p in r["planets"]]
+    assert "sign_index" in td["ascendant"]
+    assert len(td["cusps"]) == 12
     assert len(td["transits"]) == 9
     assert all(1 <= tr["natal_house"] <= 12 for tr in td["transits"])
+    assert all(1 <= tr["today_house"] <= 12 for tr in td["transits"])
 
 
 def test_kp_api_endpoints_and_i18n():

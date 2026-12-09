@@ -5,9 +5,11 @@ import asyncio
 from contextlib import asynccontextmanager
 from datetime import date, datetime, time
 import html as _html
+import math
 import os
 import pathlib
 import sys
+import time
 from typing import Literal
 
 import geonamescache
@@ -246,12 +248,13 @@ def health():
 
 
 # ---------- reports ----------
-from . import afflictions as _aff, annual as _annual, ashtakavarga as _av, issues as _issues, jaimini as _jai, lifeareas as _life, lalkitab as _lk  # noqa: E402
+from . import afflictions as _aff, annual as _annual, ashtakavarga as _av, issues as _issues, jaimini as _jai, lifeareas as _life, lalkitab as _lk, numerology as _num  # noqa: E402
 from .constants import SIGNS as _SIGNS  # noqa: E402
 
 
 class ReportIn(BirthIn):
-    lang: LangCode = "en"
+    name: str = ""
+    lang: Literal["en", "hi"] = "en"
     year: int | None = None
     day: date | None = None
     at: datetime | None = None
@@ -318,16 +321,19 @@ def report_life(b: ReportIn):
 
 @app.post("/report/varshphal")
 def report_varshphal(b: ReportIn):
+    from . import tajika as _tajika
     s = b.settings.to()
     now = (b.at or datetime.now()).replace(tzinfo=None)
     year = b.year or now.year
     c = build_chart(_birth(b), b.tz, b.lat, b.lon, s)
     tp = _annual.tithi_pravesha(_birth(b), b.tz, b.lat, b.lon, year, s=s)
     age = year - _birth(b).year + 1   # Lal Kitab year of life that starts on the birthday in `year`
-    lk = _lk.report(c, max(1, min(120, age)), b.lang)
+    lk = _lk.report(c, max(1, min(120, age)), b.lang, dt_birth=_birth(b), at=now)
     tp["placements"] = _pl.all_planets(tp["chart"], b.lang)
     _add_vedic(c, lk, b.lang, annual=True)
-    return {"year": year, "tithi_pravesha": tp, "lal_kitab": lk, "age": age,
+    tj = _tajika.report(_birth(b), b.tz, b.lat, b.lon, year, s=s, at=now, natal_chart=c)
+    tj["chart"]["placements"] = _pl.all_planets(tj["chart"], b.lang)
+    return {"year": year, "tithi_pravesha": tp, "lal_kitab": lk, "tajika": tj, "age": age,
             "bhav_names": {h: _pl.house_info(h, b.lang) for h in range(1, 13)}}
 
 
@@ -347,9 +353,13 @@ def _add_vedic(c: dict, lk: dict, lang: str, annual: bool = False) -> None:
 def report_lal_kitab(b: ReportIn):
     s = b.settings.to()
     now = (b.at or datetime.now()).replace(tzinfo=None)
-    c = build_chart(_birth(b), b.tz, b.lat, b.lon, s)
-    age = _annual.age_running(_birth(b), now)
-    lk = _lk.report(c, age, b.lang)
+    birth = _birth(b)
+    c = build_chart(birth, b.tz, b.lat, b.lon, s)
+    if b.year and b.year != now.year:
+        age = max(1, min(120, b.year - birth.year + 1))
+    else:
+        age = max(1, min(120, _annual.age_running(birth, now)))
+    lk = _lk.report(c, age, b.lang, dt_birth=birth, at=now)
     _add_vedic(c, lk, b.lang)
     return {"age": age, **lk, "bhav_names": {h: _pl.house_info(h, b.lang) for h in range(1, 13)}}
 
@@ -474,6 +484,23 @@ def report_brihat_kundli(b: ReportIn):
     c = chart(b)
     d = vimshottari(birth, b.tz, s, levels=2, at=now)
     return _fr.brihat_kundli_report(c, d, birth, b.tz, b.lat, b.lon, b.lang, s, now)
+class LkWorksheetIn(BaseModel):
+    houses: dict[str, int]
+    lang: Literal["en", "hi"] = "en"
+
+
+@app.post("/report/lal-kitab/worksheet")
+def report_lal_kitab_worksheet(b: LkWorksheetIn):
+    ws = _lk.worksheet_report(b.houses, b.lang)
+    for e in ws["planets"]:
+        e["house_info"] = _pl.house_info(e["house"], b.lang)
+    return {**ws, "bhav_names": {h: _pl.house_info(h, b.lang) for h in range(1, 13)}}
+
+
+@app.post("/report/numerology")
+def report_numerology(b: ReportIn):
+    """Vedic & Chaldean Numerology report (Mulank, Bhagyank, Namank, Place/Time, Health/Career, Fasts & Remedies)."""
+    return _num.report(b.name, _birth(b), lang=b.lang)
 
 
 @app.post("/report/issues")
@@ -1045,8 +1072,9 @@ def kundlis_delete(kid: str, user: auth.AuthUser = Depends(auth.require_user)):
     return {"deleted": kid}
 
 
-# ---------- offline place search (GeoNames, cities with population > 15,000) ----------
+# ---------- place search (OpenStreetMap Nominatim + offline GeoNames fallback & TZ lookup) ----------
 _PLACES: list[dict] | None = None
+_OSM_CACHE: dict[tuple[str, int], tuple[float, list[dict]]] = {}
 
 
 def _places() -> list[dict]:
@@ -1056,6 +1084,7 @@ def _places() -> list[dict]:
         countries = {c["iso"]: c["name"] for c in gc.get_countries().values()}
         _PLACES = sorted(
             ({"name": c["name"], "country": countries.get(c["countrycode"], c["countrycode"]),
+              "cc": c["countrycode"].lower(),
               "lat": c["latitude"], "lon": c["longitude"], "tz": c["timezone"],
               "population": c["population"],
               "_keys": {c["name"].lower(), *(a.lower() for a in c.get("alternatenames", []) if a.isascii())}}
@@ -1064,25 +1093,97 @@ def _places() -> list[dict]:
     return _PLACES
 
 
-@app.get("/places")
-def places(q: str, limit: int = 10):
-    q = q.strip().lower()
-    if len(q) < 2:
-        return []
+def _tz_for_coords(lat: float, lon: float, country_code: str = "") -> str:
+    """Resolve IANA timezone for coordinates using nearest GeoNames city (matching country first)."""
+    all_cities = _places()
+    cc = country_code.strip().lower()
+    pool = [p for p in all_cities if p["cc"] == cc] if cc else []
+    if not pool:
+        pool = all_cities
+    cos_lat = math.cos(math.radians(lat))
+    best = min(pool, key=lambda p: (p["lat"] - lat) ** 2 + ((p["lon"] - lon) * cos_lat) ** 2)
+    return best["tz"] or "UTC"
+
+
+def _offline_places(q: str, limit: int = 10) -> list[dict]:
+    ql = q.strip().lower()
     # tiers: 0 name exact, 1 name prefix, 2 alternate-name exact, 3 alternate-name prefix
     tiers: list[list[dict]] = [[], [], [], []]
     for p in _places():  # already sorted by population
         name = p["name"].lower()
-        if name == q:
+        if name == ql:
             tiers[0].append(p)
-        elif name.startswith(q):
+        elif name.startswith(ql):
             tiers[1].append(p)
-        elif q in p["_keys"]:
+        elif ql in p["_keys"]:
             tiers[2].append(p)
-        elif any(k.startswith(q) for k in p["_keys"]):
+        elif any(k.startswith(ql) for k in p["_keys"]):
             tiers[3].append(p)
     ranked = [p for t in tiers for p in t][:limit]
-    return [{k: v for k, v in p.items() if k != "_keys"} for p in ranked]
+    return [{k: v for k, v in p.items() if k not in ("_keys", "cc")} for p in ranked]
+
+
+def _osm_places(q: str, limit: int = 10) -> list[dict] | None:
+    """Query OpenStreetMap Nominatim and enrich coordinates with nearest IANA timezone."""
+    key = (q.lower(), limit)
+    now_mono = time.monotonic()
+    cached = _OSM_CACHE.get(key)
+    if cached and (now_mono - cached[0]) < 3600:
+        return cached[1]
+    try:
+        resp = _httpx.get(
+            "https://nominatim.openstreetmap.org/search",
+            params={"q": q, "format": "jsonv2", "addressdetails": 1, "limit": max(1, min(limit, 20))},
+            headers={"User-Agent": "vedic-engine/1.1 (kundli-place-search)", "Accept-Language": "en"},
+            timeout=4.0,
+        )
+        if resp.status_code != 200:
+            return None
+        raw_items = resp.json()
+    except Exception:
+        return None
+
+    out: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    for item in raw_items:
+        try:
+            lat = round(float(item["lat"]), 5)
+            lon = round(float(item["lon"]), 5)
+        except (KeyError, TypeError, ValueError):
+            continue
+        addr = item.get("address") or {}
+        name = (
+            addr.get("city") or addr.get("town") or addr.get("village")
+            or addr.get("hamlet") or addr.get("suburb") or addr.get("municipality")
+            or addr.get("county") or item.get("name") or item.get("display_name", "").split(",")[0]
+        ).strip()
+        if not name:
+            continue
+        state = (addr.get("state") or addr.get("region") or "").strip()
+        country = (addr.get("country") or "").strip()
+        subtitle = ", ".join(part for part in (state, country) if part and part.lower() != name.lower()) or country
+        dedup_key = (name.lower(), subtitle.lower())
+        if dedup_key in seen:
+            continue
+        seen.add(dedup_key)
+        tz = _tz_for_coords(lat, lon, addr.get("country_code", ""))
+        out.append({"name": name, "country": subtitle, "lat": lat, "lon": lon, "tz": tz})
+
+    if len(_OSM_CACHE) > 256:
+        _OSM_CACHE.clear()
+    _OSM_CACHE[key] = (now_mono, out[:limit])
+    return out[:limit]
+
+
+@app.get("/places")
+def places(q: str, limit: int = 10):
+    q = q.strip()
+    if len(q) < 2:
+        return []
+    osm = _osm_places(q, limit)
+    if osm:
+        return osm
+    return _offline_places(q, limit)
 
 
 # The web UI (must be mounted last so API routes take priority)
