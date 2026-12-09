@@ -48,6 +48,35 @@ def test_interpret_in_hindi():
 
 
 def test_i18n_endpoint():
-    r = TestClient(app).get("/i18n/hi").json()
+    cl = TestClient(app)
+    r = cl.get("/i18n/hi").json()
     assert r["terms"]["Saturn"] == "शनि" and r["ui"]["generate"] == "कुंडली बनाएँ"
-    assert TestClient(app).get("/i18n/fr").status_code == 422
+    assert set(i18n.LANGS) == {"en", "hi"}
+    assert cl.get("/i18n/ta").status_code == 422
+    assert cl.get("/i18n/fr").status_code == 422
+
+
+def test_simple_report_all_languages():
+    cl = TestClient(app)
+    payload = {
+        "datetime_local": "1990-05-14T06:30:00",
+        "tz": "Asia/Kolkata",
+        "lat": 28.6139,
+        "lon": 77.2090,
+        "lang": "en",
+    }
+    en_res = cl.post("/report/simple", json=payload)
+    assert en_res.status_code == 200
+    en_body = en_res.json()
+    en_titles = [s["title"] for s in en_body["sections"]]
+    for code in ("hi",):
+        res = cl.post("/report/simple", json={**payload, "lang": code})
+        assert res.status_code == 200, code
+        body = res.json()
+        assert body["sections"], code
+        assert body["closing"] != en_body["closing"], code
+        titles = [s["title"] for s in body["sections"]]
+        assert titles != en_titles, code
+        for s in body["sections"]:
+            for p in s.get("paras", []):
+                assert "{" not in p, (code, p)

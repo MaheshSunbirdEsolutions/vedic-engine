@@ -284,19 +284,59 @@ export default function Match() {
       {toast && <div className="toast">{toast}</div>}
       {m && <div style={{ marginTop: 18 }}>
         <div className="summary">
-          <div className="stat"><span>{t("guna_milan")}</span><div className="big">{m.total}<span style={{ fontSize: 18, color: "var(--muted)" }}> / 36</span></div></div>
+          <div className="stat">
+            <span>{t("guna_milan")}</span>
+            <div className="big">{m.total}<span style={{ fontSize: 18, color: "var(--muted)" }}> / 36</span></div>
+            {m.raw_total != null && m.raw_total !== m.total && <span className="note">{t("raw_score")}: {m.raw_total} / 36</span>}
+          </div>
           <div className="stat"><span>{t("verdict")}</span><b><span className={`chip ${ok ? "good" : "bad"}`}>{t(ok ? "acceptable" : "below")}</span></b></div>
           <div className="stat"><span>{t("doshas")}</span><b>
             {m.doshas.nadi_dosha && <span className="chip bad">{t("nadi_dosha")}</span>}
+            {!m.doshas.nadi_dosha && m.doshas.nadi_cancelled && <span className="chip good">{t("nadi_dosha")} ({t("cancelled")})</span>}
             {m.doshas.bhakoot_dosha && <span className="chip bad">{t("bhakoot_dosha")}</span>}
-            {!m.doshas.nadi_dosha && !m.doshas.bhakoot_dosha && <span className="chip good">{t("none")}</span>}</b></div>
-          <div className="stat"><span>{t("manglik_gb")}</span><b>{t(m.manglik.groom ? "yes" : "no")} / {t(m.manglik.bride ? "yes" : "no")}</b></div>
+            {!m.doshas.bhakoot_dosha && m.doshas.bhakoot_cancelled && <span className="chip good">{t("bhakoot_dosha")} ({t("cancelled")})</span>}
+            {!m.doshas.nadi_dosha && !m.doshas.nadi_cancelled && !m.doshas.bhakoot_dosha && !m.doshas.bhakoot_cancelled && <span className="chip good">{t("none")}</span>}</b></div>
+          <div className="stat">
+            <span>{t("manglik_gb")}</span>
+            <b>{t(m.manglik.groom ? "yes" : "no")} / {t(m.manglik.bride ? "yes" : "no")}</b>
+            {m.manglik.reason_en && (
+              <span className={`chip ${m.manglik.compatible ? "good" : "bad"}`} style={{ marginTop: 4 }}>
+                {m.manglik.mutual_cancellation ? t("cancelled") : m.manglik.compatible ? t("compatible") : t("manglik")}
+              </span>
+            )}
+          </div>
         </div>
         <table><tbody>
           <tr><th>{t("koota")}</th><th>{t("groom")}</th><th>{t("bride")}</th><th>{t("score")}</th></tr>
-          {Object.entries<any>(m.kootas).map(([k, v]) => <tr key={k}><td><b>{T(k) === k ? k.replace("_", " ").replace(/^./, (c: string) => c.toUpperCase()) : T(k)}</b>{v.simplified && <span className="chip gray"> {t("simplified")}</span>}</td>
-            <td>{v.groom ? T(v.groom) : "—"}</td><td>{v.bride ? T(v.bride) : "—"}</td><td><b>{v.score}</b> / {v.max}</td></tr>)}
+          {Object.entries<any>(m.kootas).map(([k, v]) => <tr key={k}><td><b>{T(k) === k ? k.replace("_", " ").replace(/^./, (c: string) => c.toUpperCase()) : T(k)}</b>{v.cancelled && <span className="chip good" style={{ marginLeft: 6 }}>{t("cancelled")}</span>}</td>
+            <td>{v.groom ? T(v.groom) : "—"}</td><td>{v.bride ? T(v.bride) : "—"}</td><td><b>{v.score}</b> / {v.max}{v.cancelled && v.raw_score != null ? <span className="note"> ({v.raw_score} → {v.score})</span> : null}</td></tr>)}
         </tbody></table>
+        {(m.doshas.nadi_cancelled || m.doshas.bhakoot_cancelled || m.manglik.mutual_cancellation || m.manglik.groom_detail?.cancelled || m.manglik.bride_detail?.cancelled) && (
+          <div className="finding benefic" style={{ marginTop: 12 }}>
+            <h4>{t("parihara_title")}</h4>
+            <ul style={{ margin: "4px 0 0 18px" }}>
+              {(m.doshas.nadi_cancellations || []).map((c: any) => {
+                const ck = `cancel_${c.id}`;
+                return <li key={`n-${c.id}`}><b>{t("nadi_dosha")}:</b> {t(ck) !== ck ? t(ck) : (lang === "hi" ? c.hi : c.en)}</li>;
+              })}
+              {(m.doshas.bhakoot_cancellations || []).map((c: any) => {
+                const ck = `cancel_${c.id}`;
+                return <li key={`b-${c.id}`}><b>{t("bhakoot_dosha")}:</b> {t(ck) !== ck ? t(ck) : (lang === "hi" ? c.hi : c.en)}</li>;
+              })}
+              {m.manglik.mutual_cancellation && (
+                <li><b>{t("manglik")}:</b> {lang === "hi" ? m.manglik.reason_hi : m.manglik.reason_en}</li>
+              )}
+              {m.manglik.groom_detail?.cancelled && (m.manglik.groom_detail.cancellations || []).map((c: any) => {
+                const ck = `cancel_${c.id}`;
+                return <li key={`mg-${c.id}`}><b>{t("manglik")} ({t("groom")}):</b> {t(ck) !== ck ? t(ck) : (lang === "hi" ? c.hi : c.en)}</li>;
+              })}
+              {m.manglik.bride_detail?.cancelled && (m.manglik.bride_detail.cancellations || []).map((c: any) => {
+                const ck = `cancel_${c.id}`;
+                return <li key={`mb-${c.id}`}><b>{t("manglik")} ({t("bride")}):</b> {t(ck) !== ck ? t(ck) : (lang === "hi" ? c.hi : c.en)}</li>;
+              })}
+            </ul>
+          </div>
+        )}
         <p className="note">{t("match_note")}</p>
       </div>}
     </section></div>

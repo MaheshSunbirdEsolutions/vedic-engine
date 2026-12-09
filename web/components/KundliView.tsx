@@ -95,7 +95,7 @@ export default function KundliView({ initial }: { initial: K }) {
         {!data && tab !== "kp" && !err && <div className="empty">{t("loading")}</div>}
         {tab === "kp" && <KpTab kundli={k} />}
         {data && tab !== "kp" && (<>
-          {tab === "chart" && <ChartTab c={data.chart} />}
+          {tab === "chart" && <ChartTab c={data.chart} d={data.dasha} kundli={k} />}
           {tab === "dasha" && <DashaTab d={data.dasha} kundli={k} />}
           {tab === "interp" && (interp ? <InterpTab r={interp} /> : <div className="empty">{t("loading")}</div>)}
           {tab === "sade" && <SadeTab s={data.sade} />}

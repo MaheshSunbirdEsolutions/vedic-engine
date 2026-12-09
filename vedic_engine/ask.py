@@ -35,9 +35,11 @@ PLANETS = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu
 
 AREA_WORDS = {  # life-area key (lifeareas.py) -> words in questions (en + hi)
     "marriage": "marriage marry married wedding wife husband spouse partner love relationship divorce "
-                "विवाह शादी पत्नी पति जीवनसाथी प्रेम रिश्ता तलाक दाम्पत्य",
+                "विवाह शादी पत्नी पति जीवनसाथी प्रेम रिश्ता तलाक दाम्पत्य "
+                "திருமண திருமணம் விவாகம் விவாஹா వివాహం বিবাহ લગ્ન ವಿವಾಹ വിവാഹം लग्न विवाह",
     "career": "career job work business profession promotion office boss employment "
-              "करियर नौकरी कार्य व्यापार व्यवसाय पद तरक्की प्रमोशन रोजगार",
+              "करियर नौकरी कार्य व्यापार व्यवसाय पद तरक्की प्रमोशन रोजगार "
+              "தொழில் பதவி உயர்வு வேலை ప్రమోషన్ కెరీర్ কর্মজীবন পদোন্নতি કારકિર્દી પ્રમોશન ವೃತ್ತಿ ಬಡ್ತಿ കരിയർ പ്രമോഷൻ करिअर बढती",
     "wealth": "money wealth finance savings rich financial धन पैसा संपत्ति बचत आर्थिक",
     "gains": "income gain gains profit earnings आय आमदनी लाभ कमाई मुनाफा",
     "children": "child children son daughter pregnancy baby kids संतान बच्चे पुत्र पुत्री गर्भ",
@@ -53,15 +55,15 @@ HOUSE_NUM_HI = {"प्रथम": 1, "पहले": 1, "द्वितीय"
                 "आठवें": 8, "नवम": 9, "नौवें": 9, "दशम": 10, "दसवें": 10, "एकादश": 11, "ग्यारहवें": 11,
                 "द्वादश": 12, "बारहवें": 12}
 INTENT = {
-    "when": r"\bwhen\b|\bwhich year\b|\bhow long\b|\btime\b|\btiming\b|\bby when\b|कब|किस साल|कितने समय|समय",
-    "remedy": r"remed|\bupay|solution|what (should|can) i do|\bgem|\bmantra|\bpuja|\bpooja|\bdonat|\bfast\b|उपाय|टोटका|समाधान|रत्न|मंत्र|दान|पूजा|क्या करूँ|क्या करें",
+    "when": r"\bwhen\b|\bwhich year\b|\bhow long\b|\btime\b|\btiming\b|\bby when\b|कब|किस साल|कितने समय|समय|எப்போது|ఎప్పుడు|কবে|ક્યારે|ಯಾವಾಗ|എപ്പോൾ|कधी",
+    "remedy": r"remed|\bupay|solution|what (should|can) i do|\bgem|\bmantra|\bpuja|\bpooja|\bdonat|\bfast\b|उपाय|टोटका|समाधान|रत्न|मंत्र|दान|पूजा|क्या करूँ|क्या करें|பரிகாரம்|పరిహార|প্রতিকার|ઉપાય|ಪರಿಹಾರ|പരിഹാരം|उपाय",
     "why": r"\bwhy\b|\breason\b|क्यों|कारण",
     "tantra": r"tantra|mahavidya|sadhana|devi|goddess|\bkali\b|तंत्र|महाविद्या|साधना|देवी",
-    "temple": r"temple|tirtha|pilgrim|मंदिर|तीर्थ",
+    "temple": r"temple|tirtha|pilgrim|मंदिर|तीर्थ|கோவில்|దేవాలయ|মন্দির|મંદિર|ದೇವಾಲಯ|ക്ഷേത്ര|मंदिर",
 }
 DOSHA_WORDS = {
-    "manglik": r"manglik|mangal dosh|kuja|मांगलिक|मंगल दोष",
-    "kaal_sarp": r"kaal ?sarp|kalsarp|काल ?सर्प",
+    "manglik": r"manglik|mangal dosh|kuja|मांगलिक|मंगल दोष|செவ்வாய் தோஷ|కుజ దోష|মাঙ্গলিক|માંગલિક|ಕುಜ ದೋಷ|ചൊവ്വാ ദോഷ|मांगलिक",
+    "kaal_sarp": r"kaal ?sarp|kalsarp|काल ?सर्प|காலசர்ப்ப|కాలసర్ప|কালসর্প|કાળસર્પ|ಕಾಲಸರ್ಪ|കാളസർപ്പ|कालसर्प",
     "sade_sati": r"sade ?sati|sadesati|dhaiya|shani|साढ़े ?साती|साढ़ेसाती|ढैया",
     "gand_mool": r"gand ?mool|gandmool|gandanta|मूल नक्षत्र|गंड ?मूल|गंडांत",
 }
@@ -201,15 +203,29 @@ def answer_offline(question: str, chart: dict, dasha: dict, life: list[dict], la
     for d in pq["doshas"]:
         if d == "manglik":
             m = doshas.manglik(chart)
-            txt = (L("Manglik dosha is present in your chart (Mars in a sensitive house).", "आपकी कुंडली में मांगलिक दोष है (मंगल संवेदनशील भाव में)।")
-                   if m["present"] else L("Your chart is not Manglik: Mars is not in houses 1, 4, 7, 8 or 12 from the Lagna, Moon or Venus.",
-                                          "आपकी कुंडली मांगलिक नहीं है: मंगल लग्न, चंद्र या शुक्र से 1, 4, 7, 8 या 12वें भाव में नहीं है।"))
+            if m["present"]:
+                txt = L("Manglik dosha is present in your chart (Mars in a sensitive house without classical cancellation).",
+                        "आपकी कुंडली में सक्रिय मांगलिक दोष है (मंगल संवेदनशील भाव में और कोई परिहार लागू नहीं)।")
+            elif m.get("cancelled"):
+                reasons = "; ".join(c["hi" if hi else "en"] for c in m.get("cancellations", []))
+                txt = L(f"Mars occupies a Manglik house, but the dosha is cancelled (Parihara): {reasons}",
+                        f"मंगल मांगलिक भाव में है, परंतु शास्त्रीय परिहार से दोष भंग है: {reasons}")
+            else:
+                txt = L("Your chart is not Manglik: Mars is not in houses 1, 2, 4, 7, 8 or 12 from the Lagna.",
+                        "आपकी कुंडली मांगलिक नहीं है: मंगल लग्न से 1, 2, 4, 7, 8 या 12वें भाव में नहीं है।")
             focus_planets.append("Mars")
         elif d == "kaal_sarp":
             k = doshas.kaal_sarp(chart)
-            txt = (L("Kaal Sarp dosha is present: all seven planets lie on one side of the Rahu–Ketu axis.",
-                     "कालसर्प दोष है: सातों ग्रह राहु–केतु अक्ष के एक ओर हैं।") if k["present"]
-                   else L("There is no Kaal Sarp dosha in your chart.", "आपकी कुंडली में कालसर्प दोष नहीं है।"))
+            if k["present"]:
+                kname = k.get("type_hi" if hi else "type") or ""
+                txt = L(f"Kaal Sarp dosha ({kname}) is present: all seven planets lie on one side of the Rahu–Ketu axis.",
+                        f"कालसर्प दोष ({kname}) है: सातों ग्रह राहु–केतु अक्ष के एक ओर हैं।")
+            elif k.get("cancelled"):
+                reasons = "; ".join(c["hi" if hi else "en"] for c in k.get("cancellations", []))
+                txt = L(f"Planets lie on one side of Rahu–Ketu, but Kaal Sarp is neutralized (Bhanga): {reasons}",
+                        f"ग्रह राहु–केतु के एक ओर हैं, परंतु शास्त्रीय भंग नियमों से कालसर्प दोष शांत है: {reasons}")
+            else:
+                txt = L("There is no Kaal Sarp dosha in your chart.", "आपकी कुंडली में कालसर्प दोष नहीं है।")
             focus_planets += ["Rahu", "Ketu"]
         elif d == "sade_sati":
             ss = sade_sati_status
@@ -321,6 +337,18 @@ def _chart_brief(chart: dict, dasha: dict, now: datetime) -> str:
     return "\n".join(lines)
 
 
+_ANSWER_LANG = {
+    "hi": "Answer in Hindi (Devanagari).",
+    "ta": "Answer in Tamil.",
+    "te": "Answer in Telugu.",
+    "bn": "Answer in Bengali.",
+    "gu": "Answer in Gujarati.",
+    "kn": "Answer in Kannada.",
+    "ml": "Answer in Malayalam.",
+    "mr": "Answer in Marathi.",
+}
+
+
 def answer_ai(question: str, offline: dict, chart: dict, dasha: dict, lang: str, now: datetime,
               afflictions: list[str], timeout: float = 90.0) -> dict:
     st = ai_status()
@@ -342,7 +370,7 @@ def answer_ai(question: str, offline: dict, chart: dict, dasha: dict, lang: str,
         "tendencies, not certainties; for health, legal or money matters remind the user to consult a professional. "
         "Keep it clear and practical: a direct answer first, then the reasons from the chart, then what to do (remedies) if "
         "relevant. 150–350 words. Use simple Markdown (short paragraphs, a few bullets at most). "
-        + ("Answer in Hindi (Devanagari)." if lang == "hi" else "Answer in English."))
+        + _ANSWER_LANG.get(lang, "Answer in English."))
     user = (f"Question: {question}\n\nChart:\n{_chart_brief(chart, dasha, now)}\n\nAfflictions found by the engine: "
             f"{'; '.join(afflictions) or 'none'}\n\nEngine findings:\n" + "\n".join(findings)
             + "\n\nBook pages:\n" + ("\n\n".join(pages) or "(no matching pages)"))

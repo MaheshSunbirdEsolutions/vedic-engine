@@ -4,12 +4,17 @@ import { useI18n } from "@/lib/i18n";
 
 export const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
 
+const RETRO_MARK: Record<string, string> = {
+  en: "ᴿ", hi: "(व)", mr: "(व)", ta: "(வ)", te: "(వ)", bn: "(ব)", gu: "(વ)", kn: "(ವ)", ml: "(വ)",
+};
+
 export function useLabels() {
   const { abbr, lang } = useI18n();
   return (planetSigns: Record<string, number>, retro?: Record<string, boolean>) => {
     const by: Record<number, string[]> = {};
     for (let i = 0; i < 12; i++) by[i] = [];
-    for (const [p, s] of Object.entries(planetSigns)) by[s].push(abbr(p) + (retro?.[p] ? (lang === "en" ? "ᴿ" : "(व)") : ""));
+    const mark = RETRO_MARK[lang] || "ᴿ";
+    for (const [p, s] of Object.entries(planetSigns)) by[s].push(abbr(p) + (retro?.[p] ? mark : ""));
     return by;
   };
 }
@@ -72,6 +77,76 @@ export function SouthChart({ lagna, bySign, centerLabel }: { lagna: number; bySi
   );
 }
 
-export function Kundli({ style, lagna, bySign, centerLabel }: { style: "north" | "south"; lagna: number; bySign: Record<number, string[]>; centerLabel?: string }) {
-  return style === "north" ? <NorthChart lagna={lagna} bySign={bySign} /> : <SouthChart lagna={lagna} bySign={bySign} centerLabel={centerLabel} />;
+// East Indian (Bengali / Oriya / Assamese) fixed-sign chart: 3x3 grid with diagonally split corners, counter-clockwise from top-center Aries.
+const E_T = 400 / 3;
+const EAST_CELLS: { sign: number; poly: string; lx: number; ly: number; cx: number; cy: number; tri?: boolean }[] = [
+  { sign: 0, poly: `${E_T},0 ${2 * E_T},0 ${2 * E_T},${E_T} ${E_T},${E_T}`, lx: 200, ly: 16, cx: 200, cy: 70 },
+  { sign: 1, poly: `0,0 ${E_T},0 ${E_T},${E_T}`, lx: 92, ly: 16, cx: 92, cy: 48, tri: true },
+  { sign: 2, poly: `0,0 ${E_T},${E_T} 0,${E_T}`, lx: 24, ly: 122, cx: 44, cy: 86, tri: true },
+  { sign: 3, poly: `0,${E_T} ${E_T},${E_T} ${E_T},${2 * E_T} 0,${2 * E_T}`, lx: 66, ly: 150, cx: 66, cy: 204 },
+  { sign: 4, poly: `0,${2 * E_T} ${E_T},${2 * E_T} 0,400`, lx: 24, ly: 282, cx: 44, cy: 316, tri: true },
+  { sign: 5, poly: `${E_T},${2 * E_T} ${E_T},400 0,400`, lx: 92, ly: 390, cx: 92, cy: 356, tri: true },
+  { sign: 6, poly: `${E_T},${2 * E_T} ${2 * E_T},${2 * E_T} ${2 * E_T},400 ${E_T},400`, lx: 200, ly: 284, cx: 200, cy: 338 },
+  { sign: 7, poly: `${2 * E_T},${2 * E_T} 400,400 ${2 * E_T},400`, lx: 308, ly: 390, cx: 308, cy: 356, tri: true },
+  { sign: 8, poly: `${2 * E_T},${2 * E_T} 400,${2 * E_T} 400,400`, lx: 376, ly: 282, cx: 356, cy: 316, tri: true },
+  { sign: 9, poly: `${2 * E_T},${E_T} 400,${E_T} 400,${2 * E_T} ${2 * E_T},${2 * E_T}`, lx: 334, ly: 150, cx: 334, cy: 204 },
+  { sign: 10, poly: `${2 * E_T},${E_T} 400,0 400,${E_T}`, lx: 376, ly: 122, cx: 356, cy: 86, tri: true },
+  { sign: 11, poly: `${2 * E_T},0 400,0 ${2 * E_T},${E_T}`, lx: 308, ly: 16, cx: 308, cy: 48, tri: true },
+];
+
+export function EastChart({ lagna, bySign, centerLabel }: { lagna: number; bySign: Record<number, string[]>; centerLabel?: string }) {
+  const { t, T, lang } = useI18n();
+  return (
+    <svg className="kundli" viewBox="-2 -2 404 404">
+      <rect x={0} y={0} width={400} height={400} fill="#fffdf9" stroke="#c9b9a6" strokeWidth={2} />
+      {EAST_CELLS.map((cell) => {
+        const s = cell.sign, labels = bySign[s] || [];
+        const cols = cell.tri || labels.length <= 2 ? 1 : 2;
+        return (
+          <g key={s}>
+            <polygon points={cell.poly} fill={s === lagna ? "#fbeadf" : "none"} stroke="#c9b9a6" strokeWidth={1.2} />
+            <text x={cell.lx} y={cell.ly} fontSize={10} fill="#b39a82" textAnchor="middle">
+              {lang === "en" ? SIGNS[s].slice(0, 3) : T(SIGNS[s])}{s === lagna ? ` · ${t("asc")}` : ""}
+            </text>
+            {labels.map((p, k) => {
+              const col = k % cols, rw = Math.floor(k / cols);
+              const px = cell.cx + (cols === 2 ? (col ? 22 : -22) : 0);
+              const py = cell.cy + rw * 14 - (Math.ceil(labels.length / cols) - 1) * 7;
+              return <text key={k} x={px} y={py} fontSize={cell.tri ? 11.5 : 12.5} fontWeight={600} fill="#2b2420" textAnchor="middle" dominantBaseline="middle">{p}</text>;
+            })}
+          </g>
+        );
+      })}
+      <rect x={E_T} y={E_T} width={E_T} height={E_T} fill="#fffdf9" stroke="#c9b9a6" strokeWidth={1.2} />
+      <text x={200} y={200} fontSize={13.5} textAnchor="middle" dominantBaseline="middle" fill="#7a6f66">{centerLabel || t("rashi")}</text>
+    </svg>
+  );
+}
+
+export type ChartStyle = "north" | "south" | "east";
+
+export function Kundli({ style, lagna, bySign, centerLabel }: { style: ChartStyle; lagna: number; bySign: Record<number, string[]>; centerLabel?: string }) {
+  if (style === "north") return <NorthChart lagna={lagna} bySign={bySign} />;
+  if (style === "east") return <EastChart lagna={lagna} bySign={bySign} centerLabel={centerLabel} />;
+  return <SouthChart lagna={lagna} bySign={bySign} centerLabel={centerLabel} />;
+}
+
+export function ChartStylePicker({ style, setStyle }: { style: ChartStyle; setStyle: (s: ChartStyle) => void }) {
+  const { t, lang } = useI18n();
+  const label = (k: ChartStyle) => {
+    const v = t(k);
+    if (v !== k) return v;
+    if (k === "east") return lang === "hi" ? "पूर्व भारतीय" : "East Indian";
+    return k;
+  };
+  return (
+    <div className="noprint" style={{ marginBottom: 8 }}>
+      <span className="note">{t("chart_style")} </span>
+      {(["north", "south", "east"] as const).map((k) => (
+        <button key={k} className="ghost" onClick={() => setStyle(k)}>
+          {style === k ? <b>{label(k)}</b> : label(k)}
+        </button>
+      ))}
+    </div>
+  );
 }

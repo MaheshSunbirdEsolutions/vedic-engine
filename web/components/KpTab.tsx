@@ -42,6 +42,52 @@ const ASP_HI: Record<string, string> = {
   Opposition: "समसप्तक",
 };
 
+export function KpCuspAspectsTable({ cuspAspects }: { cuspAspects: any }) {
+  const { t, T, lang } = useI18n();
+  if (!cuspAspects?.by_cusp) return null;
+  const lbl = (k: string, en: string, hi: string) => {
+    const v = t(k);
+    return v === k ? (lang === "hi" ? hi : en) : v;
+  };
+  return (
+    <section className="kp-print-section">
+      <h3>{lbl("kp_cusp_aspects", "Aspect on Krishnamurti Paddhati Cusps", "कृष्णमूर्ति पद्धति भावों पर ग्रह दृष्टि")}</h3>
+      <div style={{ overflow: "auto", marginBottom: 16 }}>
+        <table>
+          <tbody>
+            <tr>
+              <th>{t("house")}</th>
+              <th>{t("sign")} & {t("degree")}</th>
+              <th>{lbl("kp_sub_lord", "Sub Lord", "उप स्वामी")}</th>
+              <th>{lbl("kp_orb_aspects", "Krishnamurti Paddhati Orb Aspects (0°/60°/90°/120°/180°)", "कृष्णमूर्ति पद्धति कोणीय दृष्टि")}</th>
+              <th>{lbl("kp_vedic_drishti", "Vedic Graha Drishti", "वैदिक ग्रह दृष्टि")}</th>
+            </tr>
+            {cuspAspects.by_cusp.map((ca: any) => (
+              <tr key={ca.house}>
+                <td><b>{rom(ca.house)} ({ca.house})</b></td>
+                <td>{T(ca.sign)} {ca.degree}</td>
+                <td>{T(ca.sub_lord)}</td>
+                <td>
+                  {ca.orb_aspects.length ? ca.orb_aspects.map((a: any, i: number) => (
+                    <span key={i} className={`chip ${VERDICT_CHIP[a.nature] || "gray"}`}>
+                      {T(a.planet)} {lang === "hi" ? (ASP_HI[a.aspect] || a.aspect) : a.aspect} {a.angle}° ({a.orb_dms})
+                    </span>
+                  )) : "—"}
+                </td>
+                <td>
+                  {ca.vedic_drishti.length
+                    ? ca.vedic_drishti.map((v: any) => `${T(v.planet)} (${v.aspect_house}${lang === "hi" ? "वीं" : "th"})`).join(", ")
+                    : "—"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 export default function KpTab({ kundli }: { kundli: K }) {
   const { t, T, lang } = useI18n();
   const labels = useLabels();
@@ -579,43 +625,7 @@ export default function KpTab({ kundli }: { kundli: K }) {
         </section>
       )}
 
-      {showSection("aspects") && (
-        <section className="kp-print-section">
-          <h3>{lbl("kp_cusp_aspects", "Aspect on Krishnamurti Paddhati Cusps", "कृष्णमूर्ति पद्धति भावों पर ग्रह दृष्टि")}</h3>
-          <div style={{ overflow: "auto", marginBottom: 16 }}>
-            <table>
-              <tbody>
-                <tr>
-                  <th>{t("house")}</th>
-                  <th>{t("sign")} & {t("degree")}</th>
-                  <th>{lbl("kp_sub_lord", "Sub Lord", "उप स्वामी")}</th>
-                  <th>{lbl("kp_orb_aspects", "Krishnamurti Paddhati Orb Aspects (0°/60°/90°/120°/180°)", "कृष्णमूर्ति पद्धति कोणीय दृष्टि")}</th>
-                  <th>{lbl("kp_vedic_drishti", "Vedic Graha Drishti", "वैदिक ग्रह दृष्टि")}</th>
-                </tr>
-                {kp.cusp_aspects.by_cusp.map((ca: any) => (
-                  <tr key={ca.house}>
-                    <td><b>{rom(ca.house)} ({ca.house})</b></td>
-                    <td>{T(ca.sign)} {ca.degree}</td>
-                    <td>{T(ca.sub_lord)}</td>
-                    <td>
-                      {ca.orb_aspects.length ? ca.orb_aspects.map((a: any, i: number) => (
-                        <span key={i} className={`chip ${VERDICT_CHIP[a.nature] || "gray"}`}>
-                          {T(a.planet)} {lang === "hi" ? (ASP_HI[a.aspect] || a.aspect) : a.aspect} {a.angle}° ({a.orb_dms})
-                        </span>
-                      )) : "—"}
-                    </td>
-                    <td>
-                      {ca.vedic_drishti.length
-                        ? ca.vedic_drishti.map((v: any) => `${T(v.planet)} (${v.aspect_house}${lang === "hi" ? "वीं" : "th"})`).join(", ")
-                        : "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
+      {showSection("aspects") && <KpCuspAspectsTable cuspAspects={kp.cusp_aspects} />}
 
       {showSection("today") && td && (
         <section className="kp-print-section">

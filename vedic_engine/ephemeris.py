@@ -28,6 +28,12 @@ _BODIES = {
     "Sun": swe.SUN, "Moon": swe.MOON, "Mars": swe.MARS, "Mercury": swe.MERCURY,
     "Jupiter": swe.JUPITER, "Venus": swe.VENUS, "Saturn": swe.SATURN,
 }
+_WESTERN_BODIES = {
+    **_BODIES,
+    "Uranus": swe.URANUS,
+    "Neptune": swe.NEPTUNE,
+    "Pluto": swe.PLUTO,
+}
 
 
 @dataclass(frozen=True)
@@ -120,3 +126,26 @@ def sunrise_sunset(jd_start: float, lat: float, lon: float) -> tuple[float, floa
     _, rise = swe.rise_trans(jd_start, swe.SUN, swe.CALC_RISE, geo)
     _, sett = swe.rise_trans(rise[0], swe.SUN, swe.CALC_SET, geo)
     return rise[0], sett[0]
+
+
+def tropical_chart(jd: float, lat: float, lon: float, settings: Settings = Settings()) -> dict:
+    """Western (Sayana / Tropical) planetary longitudes, Placidus cusps, Ascendant and MC."""
+    fl = swe.FLG_SWIEPH | swe.FLG_SPEED
+    bodies = {}
+    for name, body in _WESTERN_BODIES.items():
+        xx = swe.calc_ut(jd, body, fl)[0]
+        bodies[name] = {"lon": xx[0] % 360.0, "speed": xx[3]}
+    node = swe.MEAN_NODE if settings.node == "mean" else swe.TRUE_NODE
+    xx = swe.calc_ut(jd, node, fl)[0]
+    bodies["North Node"] = {"lon": xx[0] % 360.0, "speed": xx[3]}
+    bodies["South Node"] = {"lon": (xx[0] + 180.0) % 360.0, "speed": xx[3]}
+    try:
+        cusps, ascmc = swe.houses_ex(jd, lat, lon, b"P", fl)
+    except swe.Error:
+        cusps, ascmc = swe.houses_ex(jd, lat, lon, b"O", fl)
+    return {
+        "planets": bodies,
+        "cusps": [cusps[i] % 360.0 for i in range(1, 13)],
+        "asc": ascmc[0] % 360.0,
+        "mc": ascmc[1] % 360.0,
+    }

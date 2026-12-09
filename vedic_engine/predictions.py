@@ -57,6 +57,13 @@ def _rate(score: float, hi: bool) -> tuple[str, str]:
     return "challenging", "चुनौतीपूर्ण" if hi else "challenging"
 
 
+def _rate_lang(score: float, lang: str) -> tuple[str, str]:
+    rk, rl = _rate(score, lang == "hi")
+    if lang not in ("en", "hi"):
+        rl = i18n.load(lang)["simple"]["rating"].get(rk, rl)
+    return rk, rl
+
+
 def _dt(s: str) -> datetime:
     return datetime.fromisoformat(s).replace(tzinfo=None)
 
@@ -130,7 +137,7 @@ def period_reading(chart: dict, md: str, ad: str | None, lang: str) -> dict:
     else:
         themes = _themes(chart, pl_md, hi)
         kar = KARAKA[md][1 if hi else 0]
-    key, label = _rate(score, hi)
+    key, label = _rate_lang(score, lang)
     return {"score": round(score, 2), "rating": key, "rating_label": label, "themes": themes, "karaka": kar, "reasons": reasons}
 
 
@@ -371,10 +378,13 @@ def _area_outlook(chart: dict, pers: list[dict], segs: dict, av: dict, lang: str
                     if planet in ("Rahu", "Ketu") and hh == hl:
                         sc += (0.3 if hh in (3, 6, 11) else -0.35) * frac
                         why.append((f"{_T(lang, planet)} भाव {hh} में ({period})" if hi else f"{planet} in house {hh} ({period})"))
-        rk, rl = _rate(sc, hi)
+        rk, rl = _rate_lang(sc, lang)
         why = list(dict.fromkeys(why))[:5] or ["इस वर्ष कोई प्रबल दशा/गोचर संकेत नहीं – सामान्य प्रवाह" if hi else
                                                "No strong dasha or transit trigger this year – ordinary flow"]
-        out.append({"area": key, "title": h_ if hi else en, "score": round(sc, 2), "rating": rk, "rating_label": rl,
+        title = h_ if hi else en
+        if lang not in ("en", "hi"):
+            title = i18n.load(lang)["simple"]["areas"].get(key, title)
+        out.append({"area": key, "title": title, "score": round(sc, 2), "rating": rk, "rating_label": rl,
                     "reasons": why})
     return out
 
@@ -403,8 +413,13 @@ def _month_table(chart, dasha, year: int, tz: str, s, lang: str) -> list[dict]:
             sc += {"Sun": 0.35, "Mars": 0.35, "Venus": 0.2, "Mercury": 0.15}[p] * (1 if good else -1)
             if p in ("Sun", "Mars"):
                 notes.append((f"{_T(lang, p)} चंद्र से {hm}" if hi else f"{p} {hm} from Moon") + (" ✓" if good else ""))
-        rk, rl = _rate(sc, hi)
-        out.append({"month": (months_hi if hi else months_en)[m - 1], "rating": rk, "rating_label": rl,
+        rk, rl = _rate_lang(sc, lang)
+        m_label = (months_hi if hi else months_en)[m - 1]
+        if lang not in ("en", "hi"):
+            loc_months = i18n.load(lang)["simple"].get("months")
+            if loc_months and len(loc_months) == 12:
+                m_label = loc_months[m - 1]
+        out.append({"month": m_label, "rating": rk, "rating_label": rl,
                     "score": round(sc, 2), "notes": notes, "pd": pd})
     return out
 
@@ -452,7 +467,7 @@ def years_table(chart: dict, dasha: dict, birth: datetime, tz: str, s, start_yea
     out = []
     for y in range(start_year, start_year + n):
         sc, parts = year_score(chart, dasha, y, tz, s, av, ss_status)
-        rk, rl = _rate(sc, hi)
+        rk, rl = _rate_lang(sc, lang)
         main = max(parts["periods"], key=lambda p: _overlap_days(_dt(p["start"]), _dt(p["end"]), datetime(y, 1, 1), datetime(y, 12, 31))) if parts["periods"] else None
         jd = eph.local_to_jd(datetime(y, 7, 1, 12), tz)
         L = _lons(jd, s)

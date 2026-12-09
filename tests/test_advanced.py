@@ -38,6 +38,30 @@ def test_karakas_and_arudha(chart):
     assert ar["AL"] == 0          # Leo lagna, Sun in Sagittarius (5th) -> 5th from Sun = Aries
     for h, s in ar.items():       # no arudha in 1st/7th from its own house
         pass
+    js = jaimini.summary(chart)
+    assert js["karakamsa"]["atmakaraka"] == k["AK"]
+    assert js["karakamsa"]["lagna_sign"] == chart["vargas"]["D9"]["planets"][k["AK"]]
+    assert js["swamsa"]["lagna_sign"] == js["karakamsa"]["lagna_sign"]
+    assert len(js["arudha_chart"]["rows"]) == 12
+    assert sum(len(v) for v in js["arudha_chart"]["by_sign"].values()) == 12
+
+
+def test_isht_devata_calculator(chart):
+    rep = jaimini.isht_devata_report(chart, "en")
+    assert rep["atmakaraka"] == jaimini.chara_karakas(chart["planets"])["AK"]
+    assert rep["karakamsa_sign"] == chart["vargas"]["D9"]["planets"][rep["atmakaraka"]]
+    assert rep["ishta"]["deity"] and rep["ishta"]["mantra"]
+    assert rep["dharma"]["deity"] and rep["palana"]["deity"] and rep["mantra_5th"]["deity"]
+    assert len(rep["swamsa_houses"]) == 12
+
+    cl = TestClient(app)
+    res = cl.post("/report/isht-devata", json={
+        "datetime_local": B.isoformat(), "tz": TZ, "lat": LAT, "lon": LON, "lang": "hi",
+    })
+    assert res.status_code == 200
+    d = res.json()
+    assert d["ishta"]["indicator_planet"] == rep["ishta"]["indicator_planet"]
+    assert d["ishta"]["deity"] != rep["ishta"]["deity"] or d["ishta"]["title"] == "इष्ट देवता"
 
 
 def test_arudha_exception():

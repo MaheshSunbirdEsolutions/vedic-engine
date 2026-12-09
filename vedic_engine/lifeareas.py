@@ -124,10 +124,19 @@ def analyse_area(chart: dict, dasha: dict, area: str, lang: str = "en", now: dat
                 windows.append({"md": md["lord"], "ad": ad["lord"], "start": ad["start"][:10], "end": ad["end"][:10]})
     verdict = "strong" if score >= 2.5 else ("moderate" if score >= 0 else "needs care")
     verdict_hi = {"strong": "मज़बूत", "moderate": "मध्यम", "needs care": "सावधानी आवश्यक"}[verdict]
+    title = A["hi"] if hi else A["en"]
+    v_label = verdict_hi if hi else verdict
+    if lang not in ("en", "hi"):
+        bundle = i18n.load(lang)
+        title = bundle["simple"]["areas"].get(area, title)
+        if verdict == "needs care":
+            v_label = bundle["simple"]["priority"].get("high", v_label)
+        else:
+            v_label = bundle["ui"].get(verdict, v_label)
     return {
-        "area": area, "title": A["hi"] if hi else A["en"], "house": h, "sign": SIGNS[sign], "lord": lord,
+        "area": area, "title": title, "house": h, "sign": SIGNS[sign], "lord": lord,
         "varga": f"D{D}", "karaka": k, "chara_karaka": ck, "score": round(score, 1),
-        "verdict": verdict_hi if hi else verdict, "verdict_key": verdict,
+        "verdict": v_label, "verdict_key": verdict,
         "points": points, "periods": windows,
         "source": "PVR Narasimha Rao, Lessons on Vedic Astrology (houses, vargas, arudhas, karakas); BPHS",
     }

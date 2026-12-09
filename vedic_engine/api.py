@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
-from datetime import date, datetime
+from datetime import date, datetime, time
 import html as _html
 import math
 import os
@@ -26,6 +26,9 @@ from .dasha import vimshottari
 from .ephemeris import Settings
 from .panchang import panchang
 from .rules import facts_from_chart, interpret
+
+LangCode = Literal["en", "hi"]
+DailyLangCode = Literal["en", "hi", "hinglish", "henglish"]
 
 
 async def _subscription_scheduler_loop() -> None:
@@ -80,6 +83,7 @@ class BirthIn(BaseModel):
 
 @app.post("/chart")
 def chart(b: BirthIn):
+    from . import chart_details as _cd
     s = b.settings.to()
     c = build_chart(b.datetime_local.replace(tzinfo=None), b.tz, b.lat, b.lon, s)
     c["doshas"] = {"manglik": doshas.manglik(c), "kaal_sarp": doshas.kaal_sarp(c)}
@@ -111,6 +115,12 @@ def chart(b: BirthIn):
             "planets": [p for p, h in chalit_houses.items() if h == i + 1],
         })
     c["chalit"] = {"system": "Sripati Bhava", "houses": chalit_houses, "shifted": shifted, "cusps": cusp_rows}
+    c["ashtakavarga"] = _av.from_chart(c)
+    c["bhav_madhya_aspects"] = _cd.aspect_on_bhav_madhya(c, madhya)
+    c["friendship"] = _cd.friendship_table(c)
+    from . import jaimini as _jai, shadbala as _sb
+    c["jaimini"] = _jai.summary(c)
+    c["bala"] = _sb.compute_shadbala(c, b.datetime_local.replace(tzinfo=None), b.tz, b.lat, b.lon, madhya, s)
     return c
 
 
@@ -126,8 +136,32 @@ def dasha(b: DashaIn):
 
 
 class DashaSystemsIn(BirthIn):
-    lang: Literal["en", "hi"] = "en"
+    lang: LangCode = "en"
     at: datetime | None = None
+
+
+@app.post("/chart/details")
+def chart_details(b: DashaSystemsIn):
+    """Extended Chart Tab sections: Western System, Transit Today, Char & Yogini Dasha, Lal Kitab Chart & Houses, KP Cusp & Bala."""
+    from . import annual as _annual, chart_details as _cd, dasha_systems as _ds, kp as _kp, lalkitab as _lk, shadbala as _sb
+    s = b.settings.to()
+    birth = b.datetime_local.replace(tzinfo=None)
+    now = (b.at or datetime.now()).replace(tzinfo=None)
+    c = build_chart(birth, b.tz, b.lat, b.lon, s)
+    madhya, _ = _eph.sripati_cusps(c["julian_day_ut"], b.lat, b.lon, s)
+    av = _av.from_chart(c)
+    lk_age = max(1, min(120, _annual.age_running(birth, now)))
+    lk_rep = _lk.report(c, lk_age, b.lang)
+    return {
+        "western": _cd.western_system(birth, b.tz, b.lat, b.lon, s),
+        "upagraha": _cd.upagraha_chart(c, birth, b.tz, b.lat, b.lon, s),
+        "transit_today": _cd.transit_today(c, b.tz, s, at=now, bav=av["bav"]),
+        "chara": _ds.chara_dasha(c, birth, b.tz, s, at=now),
+        "yogini": _ds.yogini_dasha(birth, b.tz, s, levels=3, at=now),
+        "lalkitab": {**lk_rep, "age": lk_age, "pakka_ghar_map": _lk.PAKKA_GHAR},
+        "kp_cusp_aspects": _kp._build_base_chart_kp(birth, b.tz, b.lat, b.lon, s)["cusp_aspects"],
+        "bala": _sb.compute_shadbala(c, birth, b.tz, b.lat, b.lon, madhya, s),
+    }
 
 
 @app.post("/dasha/systems")
@@ -180,13 +214,13 @@ def match(m: MatchIn):
     g = build_chart(m.groom.datetime_local.replace(tzinfo=None), m.groom.tz, m.groom.lat, m.groom.lon, m.groom.settings.to())
     b = build_chart(m.bride.datetime_local.replace(tzinfo=None), m.bride.tz, m.bride.lat, m.bride.lon, m.bride.settings.to())
     res = matching.ashtakoota(g["planets"]["Moon"]["longitude"], b["planets"]["Moon"]["longitude"])
-    res["manglik"] = {"groom": doshas.manglik(g)["present"], "bride": doshas.manglik(b)["present"]}
+    res["manglik"] = doshas.manglik_compatibility(g, b)
     return res
 
 
 class InterpretIn(BirthIn):
     include_draft: bool = True  # set False in production: only Jyotishi-reviewed rules
-    lang: Literal["en", "hi"] = "en"
+    lang: LangCode = "en"
 
 
 @app.post("/interpret")
@@ -202,10 +236,10 @@ def interpret_ep(b: InterpretIn):
 
 
 @app.get("/i18n/{lang}")
-def i18n_bundle(lang: Literal["en", "hi"]):
+def i18n_bundle(lang: LangCode):
     """UI strings, term map and chart abbreviations for the web app."""
     d = i18n.load(lang)
-    return {"lang": lang, "ui": d["ui"], "terms": d["terms"], "abbr": d["abbr"]}
+    return {"lang": lang, "languages": i18n.LANG_NAMES, "ui": d["ui"], "terms": d["terms"], "abbr": d["abbr"]}
 
 
 @app.get("/health")
@@ -330,6 +364,126 @@ def report_lal_kitab(b: ReportIn):
     return {"age": age, **lk, "bhav_names": {h: _pl.house_info(h, b.lang) for h in range(1, 13)}}
 
 
+@app.post("/report/sarvatobhadra")
+def report_sarvatobhadra(b: ReportIn):
+    """Sarvatobhadra Chakra (9x9 grid, 28 Nakshatras incl. Abhijit, 5 native pillars, Natal & Transit Vedhas)."""
+    from . import sarvatobhadra as _sbc
+    s = b.settings.to()
+    if b.at is not None:
+        at_dt = b.at.replace(tzinfo=None)
+    elif b.day is not None:
+        at_dt = datetime.combine(b.day, time(12, 0))
+    else:
+        at_dt = datetime.now()
+    return _sbc.compute_sarvatobhadra(_birth(b), b.tz, b.lat, b.lon, s, at=at_dt)
+
+
+@app.post("/report/baby-names")
+def report_baby_names(b: ReportIn):
+    """Nakshatra & Pada syllable based Vedic Baby Names Suggestion."""
+    from . import babynames as _bn
+    c = build_chart(_birth(b), b.tz, b.lat, b.lon, b.settings.to())
+    return _bn.suggest_baby_names(c)
+
+
+@app.post("/report/isht-devata")
+def report_isht_devata(b: ReportIn):
+    """Classical Jaimini Isht Devata calculator (12th from Karakamsa in D9), Dharma & Palana Devatas."""
+    from . import jaimini as _jai
+    c = build_chart(_birth(b), b.tz, b.lat, b.lon, b.settings.to())
+    return _jai.isht_devata_report(c, b.lang)
+
+
+@app.post("/report/health-index")
+def report_health_index(b: ReportIn):
+    """Health Index (immunity, vitality, 6-pillar breakdown & Ayurvedic Tridosha balance)."""
+    from . import health_index as _hi
+    s = b.settings.to()
+    birth = _birth(b)
+    now = (b.at or datetime.now()).replace(tzinfo=None)
+    c = build_chart(birth, b.tz, b.lat, b.lon, s)
+    return _hi.compute_health_index(c, birth, b.tz, b.lat, b.lon, b.lang, s, at=now)
+
+
+@app.post("/report/ascendant")
+def report_ascendant(b: ReportIn):
+    from . import focused_reports as _fr
+    s = b.settings.to()
+    birth = _birth(b)
+    now = (b.at or datetime.now()).replace(tzinfo=None)
+    c = build_chart(birth, b.tz, b.lat, b.lon, s)
+    return _fr.ascendant_report(c, birth, b.tz, b.lat, b.lon, b.lang, s, now)
+
+
+@app.post("/report/moon-sign")
+def report_moon_sign(b: ReportIn):
+    from . import focused_reports as _fr
+    s = b.settings.to()
+    birth = _birth(b)
+    now = (b.at or datetime.now()).replace(tzinfo=None)
+    c = build_chart(birth, b.tz, b.lat, b.lon, s)
+    return _fr.moon_sign_report(c, birth, b.tz, b.lat, b.lon, b.lang, s, now)
+
+
+@app.post("/report/love")
+def report_love(b: ReportIn):
+    from . import focused_reports as _fr
+    s = b.settings.to()
+    birth = _birth(b)
+    now = (b.at or datetime.now()).replace(tzinfo=None)
+    c = build_chart(birth, b.tz, b.lat, b.lon, s)
+    d = vimshottari(birth, b.tz, s, levels=2, at=now)
+    return _fr.love_report(c, d, birth, b.tz, b.lat, b.lon, b.lang, s, now)
+
+
+@app.post("/report/career")
+def report_career(b: ReportIn):
+    from . import focused_reports as _fr
+    s = b.settings.to()
+    birth = _birth(b)
+    now = (b.at or datetime.now()).replace(tzinfo=None)
+    c = build_chart(birth, b.tz, b.lat, b.lon, s)
+    d = vimshottari(birth, b.tz, s, levels=2, at=now)
+    return _fr.career_report(c, d, birth, b.tz, b.lat, b.lon, b.lang, s, now)
+
+
+@app.post("/report/nature")
+def report_nature(b: ReportIn):
+    from . import focused_reports as _fr
+    c = build_chart(_birth(b), b.tz, b.lat, b.lon, b.settings.to())
+    return _fr.nature_report(c, b.lang)
+
+
+@app.post("/report/key-points")
+def report_key_points(b: ReportIn):
+    from . import focused_reports as _fr
+    s = b.settings.to()
+    birth = _birth(b)
+    now = (b.at or datetime.now()).replace(tzinfo=None)
+    c = chart(b)
+    d = vimshottari(birth, b.tz, s, levels=2, at=now)
+    return _fr.key_points_report(c, d, birth, b.tz, b.lat, b.lon, b.lang, s, now)
+
+
+@app.post("/report/planets-consideration")
+def report_planets_consideration(b: ReportIn):
+    from . import focused_reports as _fr
+    s = b.settings.to()
+    birth = _birth(b)
+    now = (b.at or datetime.now()).replace(tzinfo=None)
+    c = chart(b)
+    return _fr.planets_consideration_report(c, birth, b.tz, b.lat, b.lon, b.lang, s, now)
+
+
+@app.post("/report/brihat-kundli")
+def report_brihat_kundli(b: ReportIn):
+    from . import focused_reports as _fr
+    s = b.settings.to()
+    birth = _birth(b)
+    now = (b.at or datetime.now()).replace(tzinfo=None)
+    c = chart(b)
+    d = vimshottari(birth, b.tz, s, levels=2, at=now)
+    return _fr.brihat_kundli_report(c, d, birth, b.tz, b.lat, b.lon, b.lang, s, now)
 class LkWorksheetIn(BaseModel):
     houses: dict[str, int]
     lang: Literal["en", "hi"] = "en"
@@ -466,7 +620,7 @@ class DailyHoroscopeIn(BaseModel):
     tz: str = "Asia/Kolkata"
     lat: float = 28.6139
     lon: float = 77.2090
-    lang: Literal["en", "hi"] = "en"
+    lang: LangCode = "en"
     settings: SettingsIn = SettingsIn()
 
 
@@ -480,7 +634,7 @@ def horoscope_daily_post(req: DailyHoroscopeIn):
 
 @app.get("/horoscope/daily")
 def horoscope_daily_get(day: date | None = None, tz: str = "Asia/Kolkata", lat: float = 28.6139,
-                        lon: float = 77.2090, lang: Literal["en", "hi"] = "en"):
+                        lon: float = 77.2090, lang: LangCode = "en"):
     """12-Rashi (Moon sign) daily horoscope (GET convenience endpoint)."""
     from . import daily as _daily
     return _daily.by_signs(day or date.today(), tz, lat, lon, Settings(), lang)
@@ -498,7 +652,7 @@ class EmailHoroscopeIn(BaseModel):
     lat: float = 28.6139
     lon: float = 77.2090
     settings: SettingsIn = SettingsIn()
-    lang: Literal["en", "hi", "hinglish", "henglish"] = "en"
+    lang: DailyLangCode = "en"
     day: date | None = None
     preview_only: bool = False
 
@@ -555,7 +709,7 @@ class SubscriptionIn(BaseModel):
     lat: float = 28.6139
     lon: float = 77.2090
     settings: SettingsIn = SettingsIn()
-    lang: Literal["en", "hi", "hinglish", "henglish"] = "en"
+    lang: DailyLangCode = "en"
     send_time: str = "07:00"
     send_hour: int | None = Field(default=None, ge=0, le=23)
     send_minute: int | None = Field(default=None, ge=0, le=59)
@@ -774,7 +928,7 @@ from . import store  # noqa: E402
 
 class ProfileUpdateIn(BaseModel):
     full_name: str | None = Field(default=None, max_length=120)
-    preferred_lang: Literal["en", "hi"] | None = None
+    preferred_lang: LangCode | None = None
 
 
 @app.get("/me")

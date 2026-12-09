@@ -14,7 +14,10 @@ DAY = {"Sun": ("Sunday", "रविवार"), "Moon": ("Monday", "सोमव
        "Mercury": ("Wednesday", "बुधवार"), "Jupiter": ("Thursday", "गुरुवार"), "Venus": ("Friday", "शुक्रवार"),
        "Saturn": ("Saturday", "शनिवार"), "Rahu": ("Saturday", "शनिवार"), "Ketu": ("Tuesday", "मंगलवार")}
 
-PLAIN = {  # what a planet stands for, in everyday words
+EN_MONTHS = ["January", "February", "March", "April", "May", "June",
+             "July", "August", "September", "October", "November", "December"]
+
+PLAIN = {  # kept for backwards compatibility; primary source is i18n.<lang>.simple.plain
     "Sun": ("confidence, father, government and reputation", "आत्मविश्वास, पिता, सरकार और मान-सम्मान"),
     "Moon": ("mind, mother, emotions and peace", "मन, माता, भावनाएँ और शांति"),
     "Mars": ("energy, courage, land, siblings and anger", "ऊर्जा, साहस, भूमि, भाई-बहन और क्रोध"),
@@ -26,7 +29,7 @@ PLAIN = {  # what a planet stands for, in everyday words
     "Ketu": ("detachment, spirituality, hidden troubles and loss", "वैराग्य, आध्यात्म, छिपी परेशानियाँ और हानि"),
 }
 
-TONE = {  # rating key -> (en, hi) plain sentence about the period
+TONE = {
     "excellent": ("This is a strong, supportive time. Use it to start important things.",
                   "यह मज़बूत और सहयोगी समय है। महत्वपूर्ण काम इसी समय शुरू करें।"),
     "good": ("This is a good time overall. Steady effort brings results.",
@@ -41,17 +44,22 @@ PRIORITY = {"high": ("needs attention now", "अभी ध्यान दें
             "low": ("minor", "मामूली")}
 
 
-def _T(lang, x):
+def _T(lang: str, x: str) -> str:
     return i18n.term(lang, x)
 
 
-def _d(s: str | None, hi: bool) -> str:
+def _S(lang: str) -> dict:
+    return i18n.load(lang)["simple"]
+
+
+def _d(s: str | None, lang_or_hi: str | bool = "en") -> str:
     if not s:
         return ""
+    lang = ("hi" if lang_or_hi else "en") if isinstance(lang_or_hi, bool) else lang_or_hi
     d = date.fromisoformat(s[:10])
-    if hi:
-        m = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"][d.month - 1]
-        return f"{d.day} {m} {d.year}"
+    months = _S(lang).get("months")
+    if months and len(months) == 12:
+        return f"{d.day} {months[d.month - 1]} {d.year}"
     return f"{d.day} {d.strftime('%B %Y')}"   # no %-d: it fails on Windows
 
 
@@ -63,6 +71,21 @@ def _items(full: dict, sid: str) -> list[str]:
         if s["id"] == sid:
             return s.get("items", [])
     return []
+
+
+EN_MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def _month_label(label: str, S: dict) -> str:
+    months = S.get("months") or []
+    if len(months) != 12:
+        return label
+    for idx, (full_m, short_m) in enumerate(zip(EN_MONTHS, EN_MONTHS_SHORT)):
+        if label.startswith(full_m + " "):
+            return months[idx] + label[len(full_m):]
+        if label.startswith(short_m + " "):
+            return months[idx] + label[len(short_m):]
+    return label
 
 
 def _current(dasha: dict, now: datetime) -> tuple[dict | None, dict | None, dict | None]:
@@ -83,8 +106,9 @@ def _current(dasha: dict, now: datetime) -> tuple[dict | None, dict | None, dict
 
 def remedy_steps(full: dict, p: str, lang: str, lk_quick: dict | None = None) -> list[str]:
     """Short, plain remedy steps for one planet, from remedies.full_set()."""
-    hi = lang == "hi"
-    L = (lambda en, h: h if hi else en)
+    S = _S(lang)
+    tpl = S["tpl"]
+    day_name = _T(lang, DAY[p][0])
     mantra = _items(full, "mantra")
     steps = []
     beeja = next((m for m in mantra if m.startswith(("Beeja mantra", "बीज मंत्र"))), None)
@@ -92,42 +116,60 @@ def remedy_steps(full: dict, p: str, lang: str, lk_quick: dict | None = None) ->
         name = beeja.split(":", 1)[-1].strip()
         dev = next((m.split(":", 1)[-1].strip() for m in mantra if m.startswith("Devanagari")), "")
         dev = "" if dev == name else dev
-        steps.append(L(f"Mantra: every day, or at least every {DAY[p][0]}, say “{name}” 108 times"
-                       + (f" ({dev})" if dev else "") + ".",
-                       f"मंत्र: रोज़, या कम से कम हर {DAY[p][1]}, “{dev or name}” का 108 बार जाप करें।"))
+        if lang == "hi":
+            steps.append(tpl["step_mantra"].format(day=day_name, mantra=dev or name, dev=""))
+        else:
+            dev_part = f" ({dev})" if dev else ""
+            steps.append(tpl["step_mantra"].format(day=day_name, mantra=name, dev=dev_part))
     path = _items(full, "path")
     if path:
-        steps.append(L("Prayer: ", "पाठ: ") + path[0])
+        steps.append(tpl["step_prayer"] + path[0])
     daana = _items(full, "daana")
     if daana:
-        steps.append(L("Give (daana): ", "दान: ") + " · ".join(x.split(":", 1)[-1].strip() for x in daana[:2]))
+        steps.append(tpl["step_daana"] + " · ".join(x.split(":", 1)[-1].strip() for x in daana[:2]))
     lk = lk_quick
     if lk and lk.get("text"):
-        steps.append(L("Lal Kitab quick remedy: ", "लाल किताब का त्वरित उपाय: ") + lk["text"])
+        steps.append(tpl["step_lk"] + lk["text"])
     karma = _items(full, "karma")
     if karma:
-        steps.append(L("Daily habit: ", "रोज़ की आदत: ") + karma[0])
+        steps.append(tpl["step_karma"] + karma[0])
     temples = full.get("temples") or []
     if temples:
         t = temples[0]
-        steps.append(L(f"Temple visit (when possible): {t['name']}, {t['state']} – best on {t.get('when', '')}.",
-                       f"मंदिर दर्शन (जब संभव हो): {t.get('name_hi') or t['name']}, {t['state']} – {t.get('when_hi') or t.get('when', '')}।"))
+        tname = (t.get("name_hi") or t["name"]) if lang == "hi" else t["name"]
+        twhen = (t.get("when_hi") or t.get("when", "")) if lang == "hi" else t.get("when", "")
+        steps.append(tpl["step_temple"].format(name=tname, state=t["state"], when=twhen))
     gem = full.get("gem_verdict")
     gem_items = _items(full, "gem")
     gem_name = gem_items[0].split(";")[0] if gem_items else ""
     if gem == "avoid" and gem_name:
-        steps.append(L(f"Do NOT wear this planet's gem ({gem_name}) – it would make the problem stronger.",
-                       f"इस ग्रह का रत्न ({gem_name}) न पहनें – इससे समस्या बढ़ सकती है।"))
+        steps.append(tpl["step_gem_avoid"].format(gem=gem_name))
     elif gem == "suitable" and gem_name:
-        steps.append(L(f"Gem: {gem_name} can help – but show your chart to an astrologer before wearing it.",
-                       f"रत्न: {gem_name} मदद कर सकता है – पर पहनने से पहले किसी ज्योतिषी को कुंडली दिखा लें।"))
+        steps.append(tpl["step_gem_ok"].format(gem=gem_name))
     return steps
 
 
 def summary(chart: dict, dasha: dict, issues: dict, year: dict, next_months: list[dict],
             reading_now, reading_next, lang: str, now: datetime) -> dict:
-    hi = lang == "hi"
-    L = (lambda en, h: h if hi else en)
+    S = _S(lang)
+    tpl = S["tpl"]
+    end = S.get("period", ".")
+    ratings = S.get("rating") if isinstance(S.get("rating"), dict) else {}
+    plain = S["plain"]
+    tone = S["tone"]
+    prio_map = S["priority"]
+    titles = S["titles"]
+    areas_map = S.get("areas") or {}
+
+    loc_months = [
+        {
+            **m,
+            "label": _month_label(m["label"], S) if lang != "hi" else m["label"],
+            "rating_label": ratings.get(m["rating"], m["rating_label"]),
+        }
+        for m in next_months
+    ]
+
     sections = []
 
     # 1. where you are now
@@ -135,89 +177,80 @@ def summary(chart: dict, dasha: dict, issues: dict, year: dict, next_months: lis
     now_par = []
     if md and ad:
         r = reading_now
-        now_par.append(L(
-            f"You are now in the period of {md['lord']} (main period, {_date(md['start'], False)} – {_date(md['end'], False)}) "
-            f"and inside it the sub-period of {ad['lord']}, which lasts until {_date(ad['end'], False)}.",
-            f"अभी आप पर {_T(lang, md['lord'])} की महादशा ({_date(md['start'], True)} – {_date(md['end'], True)}) चल रही है, "
-            f"और उसके भीतर {_T(lang, ad['lord'])} की अंतर्दशा, जो {_date(ad['end'], True)} तक रहेगी।"))
-        now_par.append(L(
-            f"{md['lord']} stands for {PLAIN[md['lord']][0]}; {ad['lord']} stands for {PLAIN[ad['lord']][0]}. "
-            f"So these are the matters that come up most in your life right now.",
-            f"{_T(lang, md['lord'])} का संबंध {PLAIN[md['lord']][1]} से है; {_T(lang, ad['lord'])} का संबंध {PLAIN[ad['lord']][1]} से है। "
-            f"इसलिए अभी जीवन में यही विषय सबसे ज़्यादा सामने आते हैं।"))
+        md_name = _T(lang, md["lord"])
+        ad_name = _T(lang, ad["lord"])
+        now_par.append(tpl["dasha_now"].format(
+            md=md_name, md_start=_date(md["start"], lang), md_end=_date(md["end"], lang),
+            ad=ad_name, ad_end=_date(ad["end"], lang),
+        ))
+        now_par.append(tpl["stands_for"].format(
+            md=md_name, md_plain=plain[md["lord"]],
+            ad=ad_name, ad_plain=plain[ad["lord"]],
+        ))
         if r["themes"]:
-            now_par.append(L("In your chart these planets touch: ", "आपकी कुंडली में ये ग्रह इन बातों से जुड़े हैं: ")
-                           + "; ".join(dict.fromkeys(t.split("–", 1)[-1].strip() for t in r["themes"][:3])) + ("।" if hi else "."))
-        now_par.append(TONE[r["rating"]][1 if hi else 0])
+            now_par.append(tpl["chart_touch"]
+                           + "; ".join(dict.fromkeys(t.split("–", 1)[-1].strip() for t in r["themes"][:3])) + end)
+        now_par.append(tone[r["rating"]])
         if nxt:
             n_md, n_ad = nxt
             rn = reading_next
             better = rn["score"] > r["score"] + 0.3
             worse = rn["score"] < r["score"] - 0.3
-            now_par.append(L(
-                f"On {_date(n_ad['start'], False)} the sub-period changes to {n_ad['lord']}"
-                + (" – things should get easier then." if better else " – be a little more careful then." if worse else " – the overall feel stays much the same.")
-                + (f" (The main period also changes, to {n_md['lord']}.)" if n_md is not md else ""),
-                f"{_date(n_ad['start'], True)} से अंतर्दशा {_T(lang, n_ad['lord'])} की होगी"
-                + (" – तब हालात आसान होने चाहिए।" if better else " – तब थोड़ी अधिक सावधानी रखें।" if worse else " – तब भी माहौल लगभग ऐसा ही रहेगा।")
-                + (f" (महादशा भी बदलकर {_T(lang, n_md['lord'])} की होगी।)" if n_md is not md else "")))
-    sections.append({"id": "now", "title": L("Where you are now", "अभी आप कहाँ हैं"), "paras": now_par})
+            n_ad_name = _T(lang, n_ad["lord"])
+            n_md_name = _T(lang, n_md["lord"])
+            msg = tpl["next_ad"].format(start=_date(n_ad["start"], lang), ad=n_ad_name)
+            msg += tpl["next_better"] if better else tpl["next_worse"] if worse else tpl["next_same"]
+            if n_md is not md:
+                msg += tpl["next_md"].format(md=n_md_name)
+            now_par.append(msg)
+    sections.append({"id": "now", "title": titles["now"], "paras": now_par})
 
     # 2. this year
     yr = []
-    yr.append(L(f"{year['year']} is, overall, a {year['rating_label']} year for you.",
-                f"{year['year']} आपके लिए कुल मिलाकर {year['rating_label']} वर्ष है।"))
-    good = [a["title"] for a in year.get("areas", []) if a["rating"] in ("excellent", "good")]
-    care = [a["title"] for a in year.get("areas", []) if a["rating"] == "challenging"]
+    yr_rating_label = ratings.get(year.get("rating"), year["rating_label"])
+    yr.append(tpl["year_overall"].format(year=year["year"], rating=yr_rating_label))
+    area_title = lambda a: areas_map.get(a.get("area"), a["title"]) if lang not in ("en", "hi") else a["title"]
+    good = [area_title(a) for a in year.get("areas", []) if a["rating"] in ("excellent", "good")]
+    care = [area_title(a) for a in year.get("areas", []) if a["rating"] == "challenging"]
     if good:
-        yr.append(L("Going well: ", "अच्छा चल रहा है: ") + "; ".join(good) + ("।" if hi else "."))
+        yr.append(tpl["going_well"] + "; ".join(good) + end)
     if care:
-        yr.append(L("Needs care: ", "सावधानी चाहिए: ") + "; ".join(care) + ("।" if hi else "."))
+        yr.append(tpl["needs_care"] + "; ".join(care) + end)
     ss = issues.get("sade_sati") or {}
     if ss.get("sade_sati"):
-        yr.append(L("Saturn's Sade Sati is running. It is a slow, heavy period that asks for patience, honesty and hard work; "
-                    "it ends well for those who stay disciplined. Saturn remedies are especially useful now.",
-                    "शनि की साढ़ेसाती चल रही है। यह धीमा और भारी समय है जो धैर्य, ईमानदारी और मेहनत माँगता है; "
-                    "अनुशासन रखने वालों के लिए इसका अंत अच्छा होता है। अभी शनि के उपाय विशेष रूप से उपयोगी हैं।"))
+        yr.append(tpl["sade_sati"])
     elif ss.get("dhaiya"):
-        dh_hi = {"Ashtama (8th)": "अष्टम", "Kantaka/Ardhashtama (4th)": "कंटक/अर्धाष्टम"}.get(ss["dhaiya"], ss["dhaiya"])
-        dh_en = {"Ashtama (8th)": "Ashtama – 8th from the Moon", "Kantaka/Ardhashtama (4th)": "Kantaka – 4th from the Moon"}.get(ss["dhaiya"], ss["dhaiya"])
-        yr.append(L(f"Saturn's Dhaiya ({dh_en}) is running: about two and a half years of extra pressure – "
-                    "slower progress, more responsibility, and the need to look after health. Saturn remedies help.",
-                    f"शनि की ढैया ({dh_hi}) चल रही है: लगभग ढाई साल का अतिरिक्त दबाव – "
-                    "धीमी प्रगति, ज़्यादा ज़िम्मेदारी और स्वास्थ्य का ध्यान। शनि के उपाय मदद करेंगे।"))
-    sections.append({"id": "year", "title": L(f"This year ({year['year']})", f"यह वर्ष ({year['year']})"), "paras": yr})
+        dh_key = "ashtama" if "Ashtama" in ss["dhaiya"] else "kantaka"
+        kind = S["dhaiya"].get(dh_key, ss["dhaiya"])
+        yr.append(tpl["dhaiya_running"].format(kind=kind))
+    sections.append({"id": "year", "title": titles["year"].format(year=year["year"]), "paras": yr})
 
     # 3. coming months
-    if next_months:
-        good_m = [m["label"] for m in next_months if m["rating"] in ("excellent", "good")]
-        hard_m = [m["label"] for m in next_months if m["rating"] == "challenging"]
+    if loc_months:
+        good_m = [m["label"] for m in loc_months if m["rating"] in ("excellent", "good")]
+        hard_m = [m["label"] for m in loc_months if m["rating"] == "challenging"]
         mp = []
         if good_m:
-            mp.append(L("Better months for new starts and important work: ", "नए काम और ज़रूरी फ़ैसलों के लिए बेहतर महीने: ")
-                      + ", ".join(good_m) + ("।" if hi else "."))
+            mp.append(tpl["better_months"] + ", ".join(good_m) + end)
         if hard_m:
-            mp.append(L("Go slow and avoid big risks in: ", "इन महीनों में धीरे चलें और बड़ा जोखिम न लें: ")
-                      + ", ".join(hard_m) + ("।" if hi else "."))
+            mp.append(tpl["hard_months"] + ", ".join(hard_m) + end)
         if not good_m and not hard_m:
-            mp.append(L("The coming months are fairly even – no sharp highs or lows.",
-                        "आने वाले महीने लगभग एक-से हैं – न बहुत ऊँचाई, न बहुत गिरावट।"))
-        sections.append({"id": "months", "title": L("The next six months", "अगले छह महीने"), "paras": mp,
-                         "months": next_months})
+            mp.append(tpl["even_months"])
+        sections.append({"id": "months", "title": titles["months"], "paras": mp, "months": loc_months})
 
     # 4. what needs attention
     att = []
     for i in issues.get("issues", [])[:3]:
         hinfo = i.get("house_info") or {}
+        area_lbl = areas_map.get(i.get("area"), i["area_name"]) if lang not in ("en", "hi") else i["area_name"]
+        p_name = _T(lang, i["key_planet"])
+        house_part = tpl["att_house"].format(house=f"{hinfo.get('name', '')} ({hinfo.get('meaning', '')})") if hinfo.get("name") else ""
         att.append({
-            "area": i["area_name"], "priority": i["priority"], "priority_label": PRIORITY[i["priority"]][1 if hi else 0],
-            "planet": _T(lang, i["key_planet"]),
-            "text": L(f"{i['area_name']} – {PRIORITY[i['priority']][0]}. The main planet behind it is {i['key_planet']}"
-                      + (f", which sits in your {hinfo.get('name', '')} ({hinfo.get('meaning', '')})" if hinfo.get("name") else "") + ".",
-                      f"{i['area_name']} – {PRIORITY[i['priority']][1]}। इसके पीछे मुख्य ग्रह {_T(lang, i['key_planet'])} है"
-                      + (f", जो आपके {hinfo.get('name', '')} ({hinfo.get('meaning', '')}) में बैठा है" if hinfo.get("name") else "") + "।"),
+            "area": area_lbl, "priority": i["priority"], "priority_label": prio_map[i["priority"]],
+            "planet": p_name,
+            "text": tpl["att_item"].format(area=area_lbl, prio=prio_map[i["priority"]], planet=p_name, house_part=house_part),
         })
-    sections.append({"id": "attention", "title": L("What needs attention", "किन बातों पर ध्यान दें"), "items": att})
+    sections.append({"id": "attention", "title": titles["attention"], "items": att})
 
     # 5. simple remedies, one block per key planet (max 2)
     plans = []
@@ -229,35 +262,34 @@ def summary(chart: dict, dasha: dict, issues: dict, year: dict, next_months: lis
         seen.append(p)
         full = i["remedies"].get("full") or {}
         steps = remedy_steps(full, p, lang, i["remedies"].get("lal_kitab_quick"))
-        why = L(f"Why {p}: it is linked to “{i['area_name']}” right now. "
-                + ("Its remedies aim to calm it down." if full.get("approach") == "pacify" else "Its remedies aim to make it stronger."),
-                f"{_T(lang, p)} क्यों: अभी यह “{i['area_name']}” से जुड़ा है। "
-                + ("इसके उपाय इसे शांत करने के लिए हैं।" if full.get("approach") == "pacify" else "इसके उपाय इसे मज़बूत करने के लिए हैं।"))
-        plans.append({"planet": _T(lang, p), "day": DAY[p][1 if hi else 0], "why": why, "steps": steps})
-    sections.append({"id": "remedies", "title": L("What to do – simple remedies", "क्या करें – सरल उपाय"), "plans": plans,
-                     "paras": [L("Pick one or two of these and do them regularly for 40 days. Doing a little every day works better than doing a lot once.",
-                                 "इनमें से एक-दो उपाय चुनें और 40 दिन तक नियमित करें। एक बार बहुत करने से अच्छा है रोज़ थोड़ा करना।")]})
+        area_lbl = areas_map.get(i.get("area"), i["area_name"]) if lang not in ("en", "hi") else i["area_name"]
+        p_name = _T(lang, p)
+        why = tpl["why_planet"].format(planet=p_name, area=area_lbl)
+        why += tpl["why_pacify"] if full.get("approach") == "pacify" else tpl["why_strength"]
+        plans.append({"planet": p_name, "day": _T(lang, DAY[p][0]), "why": why, "steps": steps})
+    sections.append({"id": "remedies", "title": titles["remedies"], "plans": plans, "paras": [tpl["remedies_40d"]]})
 
     # 6. good days to begin
     days = issues.get("remedy_days", [])[:3]
     if days:
-        sections.append({"id": "days", "title": L("Good days to begin", "शुरू करने के शुभ दिन"),
-                         "paras": [L("Start your remedies on one of these days: ", "उपाय इनमें से किसी दिन शुरू करें: ")
-                                   + ", ".join(f"{_date(d['date'], hi)} ({d['weekday']})" for d in days) + ("।" if hi else ".")]})
+        day_strs = []
+        for d in days:
+            wd = _T(lang, date.fromisoformat(d["date"][:10]).strftime("%A")) if d.get("date") else d["weekday"]
+            day_strs.append(f"{_date(d['date'], lang)} ({wd})")
+        sections.append({"id": "days", "title": titles["days"], "paras": [tpl["start_days"] + ", ".join(day_strs) + end]})
 
     # 7. health
     hw = issues.get("health_watch") or []
     if hw:
         parts = ", ".join(dict.fromkeys(h["parts"] for h in hw[:2]))
-        sections.append({"id": "health", "title": L("Health tip", "स्वास्थ्य सुझाव"),
-                         "paras": [L(f"By tradition, your chart asks you to take extra care of: {parts}. "
-                                     "Regular check-ups are a good idea – this is not a medical diagnosis.",
-                                     f"परंपरा के अनुसार आपकी कुंडली इन अंगों का विशेष ध्यान रखने को कहती है: {parts}। "
-                                     "नियमित जाँच करवाते रहें – यह चिकित्सा निदान नहीं है।")]})
+        sections.append({"id": "health", "title": titles["health"], "paras": [tpl["health_tip"].format(parts=parts)]})
 
-    closing = L("Astrology shows tendencies, not fixed fate. Your own effort, good conduct and sensible decisions matter most. "
-                "For the full detail behind this summary, open the other reports.",
-                "ज्योतिष प्रवृत्तियाँ बताता है, अटल भाग्य नहीं। आपकी मेहनत, अच्छा आचरण और समझदारी भरे फ़ैसले सबसे ज़्यादा मायने रखते हैं। "
-                "इस सार का पूरा विवरण अन्य रिपोर्टों में देखें।")
-    return {"as_of": now.date().isoformat(), "rating": reading_now["rating"] if md else None,
-            "rating_label": reading_now["rating_label"] if md else None, "sections": sections, "closing": closing}
+    now_rating = reading_now["rating"] if md else None
+    now_rating_label = ratings.get(now_rating, reading_now["rating_label"]) if md else None
+    return {
+        "as_of": now.date().isoformat(),
+        "rating": now_rating,
+        "rating_label": now_rating_label,
+        "sections": sections,
+        "closing": tpl["closing"],
+    }
