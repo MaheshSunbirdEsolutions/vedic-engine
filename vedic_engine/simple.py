@@ -154,7 +154,7 @@ def summary(chart: dict, dasha: dict, issues: dict, year: dict, next_months: lis
     S = _S(lang)
     tpl = S["tpl"]
     end = S.get("period", ".")
-    ratings = S["rating"]
+    ratings = S.get("rating") if isinstance(S.get("rating"), dict) else {}
     plain = S["plain"]
     tone = S["tone"]
     prio_map = S["priority"]
