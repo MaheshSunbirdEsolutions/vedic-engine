@@ -15,7 +15,7 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import datetime
 
-from . import annual, ashtakavarga, doshas, ephemeris as eph, remedies
+from . import annual, ashtakavarga, doshas, ephemeris as eph, i18n, remedies
 from .afflictions import analyse as analyse_afflictions, describe
 from .chart import build_chart, sign_index
 from .constants import SIGN_LORDS
@@ -208,8 +208,11 @@ def report(dt_birth: datetime, tz: str, lat: float, lon: float, now: datetime | 
                                       lk_annual_house=vp["annual_houses"][kp], house_for_arudha=AREAS[area][0]),
         }
         level = "high" if sc >= 5 else ("medium" if sc >= 2.5 else "low")
+        area_name = AREA_NAMES[area][1 if hi else 0]
+        if lang not in ("en", "hi"):
+            area_name = i18n.load(lang)["simple"]["areas"].get(area, area_name)
         issues.append({
-            "rank": rank, "area": area, "area_name": AREA_NAMES[area][1 if hi else 0],
+            "rank": rank, "area": area, "area_name": area_name,
             "house_info": __import__("vedic_engine.placements", fromlist=["house_info"]).house_info(AREAS[area][0], lang),
             "other_planets": [__import__("vedic_engine.placements", fromlist=["explain"]).explain(natal, p_, lang)
                               for p_, _w in key_planets[1:3]],

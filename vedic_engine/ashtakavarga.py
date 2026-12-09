@@ -34,18 +34,34 @@ BAV_TABLE = {
 }
 
 
-def compute(signs: dict[str, int]) -> dict:
-    """signs: sign index (0-11) for the 7 planets and 'Lagna'. Returns BAV per planet and SAV (by sign)."""
-    bav = {}
+def prasthara(signs: dict[str, int]) -> dict:
+    """Return full 8-contributor × 12-sign Prastharashtakavarga bindu grid for all 7 planets."""
+    out = {}
     for planet, table in BAV_TABLE.items():
-        pts = [0] * 12
-        for contrib, houses in table.items():
+        rows = {}
+        totals = [0] * 12
+        for contrib in CONTRIBUTORS:
             base = signs[contrib]
-            for h in houses:
-                pts[(base + h - 1) % 12] += 1
-        bav[planet] = pts
+            row = [0] * 12
+            for h in table[contrib]:
+                idx = (base + h - 1) % 12
+                row[idx] = 1
+                totals[idx] += 1
+            rows[contrib] = row
+        out[planet] = {
+            "contributors": rows,
+            "totals": totals,
+            "grand_total": sum(totals),
+        }
+    return out
+
+
+def compute(signs: dict[str, int]) -> dict:
+    """signs: sign index (0-11) for the 7 planets and 'Lagna'. Returns BAV, SAV and Prasthara matrices."""
+    pr = prasthara(signs)
+    bav = {planet: pr[planet]["totals"] for planet in BAV_TABLE}
     sav = [sum(bav[p][i] for p in bav) for i in range(12)]
-    return {"bav": bav, "sav": sav}
+    return {"bav": bav, "sav": sav, "prasthara": pr}
 
 
 def from_chart(chart: dict) -> dict:

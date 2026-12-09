@@ -165,6 +165,6 @@ TEXT = {
 def describe(item: dict, lang: str = "en") -> str:
     from . import i18n
     en, hi = TEXT[item["id"]]
-    tpl = hi if lang == "hi" else en
+    tpl = hi if lang == "hi" else (i18n.load(lang)["ui"].get(f"affl_{item['id']}", en) if lang != "en" else en)
     names = [i18n.term(lang, p) for p in item["planets"]]
     return tpl.format(p=(" + " if len(names) > 1 else "").join(names) if names else "")

@@ -25,6 +25,7 @@ ui:
   tab_sade: साढ़ेसाती
   tab_panchang: पंचांग
   tab_match: गुण मिलान
+  tab_print: प्रिंट
   tab_raw: Raw JSON
   empty_start: जन्म विवरण भरें और <b>कुंडली बनाएँ</b> पर क्लिक करें।
   no_chart: अभी कोई कुंडली नहीं।
@@ -37,6 +38,7 @@ ui:
   chart_style: 'कुंडली शैली:'
   north: उत्तर भारतीय
   south: दक्षिण भारतीय
+  east: पूर्व भारतीय
   d1: D1 · लग्न कुंडली
   d9: D9 · नवांश कुंडली
   rashi: राशि
@@ -50,7 +52,7 @@ ui:
   dignity: अवस्था
   houses_title: भाव (संपूर्ण राशि पद्धति)
   lord: स्वामी
-  occupants: स्थित ग्रह
+  occupants: भाव में ग्रह
   birth_dasha: जन्म दशा
   yrs_left: वर्ष शेष
   running_now: वर्तमान (महादशा / अंतर्दशा / प्रत्यंतर / सूक्ष्म)
@@ -80,7 +82,7 @@ ui:
   dhaiya: ढैया (लघु पनौती)
   lifetime_sade: जीवनकाल की साढ़ेसाती
   from: से
-  to: तक
+  to: से
   phases: चरण (शनि का राशि प्रवेश)
   sade_note: शनि की वक्री गति से होने वाले छोटे अंतराल एक ही अवधि में जोड़ दिए गए हैं।
   date: दिनांक
@@ -110,7 +112,7 @@ ui:
   koota: कूट
   score: अंक
   simplified: सरलीकृत
-  match_note: दोष परिहार लागू नहीं किए गए हैं। वश्य और योनि के अंक सरलीकृत तालिका से हैं।
+  match_note: पूर्ण शास्त्रीय अष्टकूट तालिकाएँ (वश्य व 14×14 योनि सहित) तथा दोष परिहार नियम लागू हैं।
   nadi_dosha: नाड़ी
   bhakoot_dosha: भकूट
   manglik: मांगलिक
@@ -273,7 +275,6 @@ ui:
   bhav: भाव
   meaning: विषय
   lord_in: स्वामी किस भाव में
-  occupants: भाव में ग्रह
   bhav_table: आपकी कुंडली के बारह भाव
   planets_explained: प्रत्येक ग्रह – भाव, राशि, स्वामित्व, युति, दृष्टि
   remedy_plan: पीड़ित ग्रहों के उपाय – सभी पद्धतियाँ
@@ -288,232 +289,381 @@ ui:
   also_involved: अन्य संबंधित ग्रह
   vedic_view: इस स्थिति का वैदिक दृष्टिकोण
   rem_order_note: उपाय निःशुल्क व सबसे सुरक्षित (आचरण, मंत्र, दान) से लेकर महँगे (रत्न) तक क्रम में हैं। एक-दो उपाय चुनें जिन्हें 40 दिन निभा सकें; "न पहनें" चिह्नित रत्न धारण न करें।
-  rep_nakshatra: "नक्षत्र व उपाय मुहूर्त"
-  remedy_days: "इन उपायों को आरंभ करने के शुभ दिन"
-  health_watch: "नक्षत्र अनुसार स्वास्थ्य संकेत (अंग व प्रवृत्ति)"
-  nak_doshas: "जन्म के नक्षत्र दोष"
-  janma_nak: "जन्म नक्षत्र"
-  anujanma: "अनुजन्म (10वाँ)"
-  trijanma: "त्रिजन्म (19वाँ)"
-  ghat_nak: "घात नक्षत्र (नए कार्य हेतु वर्जित)"
-  taras: "तारा बल – जन्म नक्षत्र से नौ तारे"
-  tara: "तारा"
-  body_parts: "अंग"
-  watch_for: "सावधानी"
-  yogas: "योग"
-  for_planet: "इन ग्रहों के उपाय हेतु उपयुक्त"
-  no_nak_doshas: "जन्म के समय गण्डमूल, ज्वालामुखी या विषकन्या योग नहीं।"
-  point: "बिंदु"
-  good: "शुभ"
-  avoid: "वर्जित"
-  considered: "विचारित ग्रह"
-  date: "दिनांक"
-  weekday: "वार"
-  health_disclaimer: "केवल पारंपरिक संबंध – रोग निदान नहीं। स्वास्थ्य संबंधी किसी चिंता के लिए चिकित्सक से मिलें।"
-  rep_tirtha: "मंदिर व तंत्र"
-  temples_for_you: "आपकी कुंडली हेतु सुझाए मंदिर"
-  temple_directory: "मंदिर सूची – ग्रह या दोष से छाँटें"
-  why_here: "आपके लिए क्यों"
-  when_to_go: "कब"
-  tantra_layer: "तंत्र (महाविद्याएँ)"
-  tantra_principles: "साधना के सिद्धांत (तंत्र ग्रंथ से)"
-  ten_flowers: "मानसी पूजा के दस पुष्प"
-  mahavidya_table: "ग्रह → महाविद्या"
-  for_you: "अभी ध्यान माँगने वाले ग्रहों के लिए"
-  sys_tantra: "तंत्र – महाविद्या"
-  sys_temple: "मंदिर / तीर्थ"
-  next_ashlesha: "अगले आश्लेषा दिन (कुक्के में आश्लेषा बलि हेतु)"
-  all: "सभी"
-  sources: "स्रोत"
-  planet: "ग्रह"
-  dosha: "दोष"
-  place: "स्थान"
-  mahavidya: "महाविद्या"
-  open_practice: "सबके लिए अभ्यास"
-  inner_flowers: "आंतरिक पुष्प"
-  from_time: "से"
-  book_page: "पृ."
-  tantra_mapping_note: "ग्रह–महाविद्या संबंध तंत्र-ज्योतिष परंपरा से है और परंपरा अनुसार बदलता है; सिद्धांत ग्रंथ से हैं।"
-  deity_label: "देवता"
-  rep_life_pred: "जीवन भर का फलादेश"
-  rep_year_pred: "वर्षवार फलादेश"
-  overview: "सारांश"
-  strongest: "सबसे सहायक ग्रह"
-  weakest: "ध्यान माँगने वाले ग्रह"
-  yogas_present: "उपस्थित योग"
-  life_areas_summary: "जीवन क्षेत्र – संभावना व समय"
-  dasha_journey: "दशाओं की जीवन-यात्रा"
-  age: "आयु"
-  antardashas: "अंतर्दशाएँ"
-  best_period: "सबसे अच्छी अंतर्दशा"
-  hardest_period: "सबसे कठिन अंतर्दशा"
-  milestones: "महत्वपूर्ण पड़ाव"
-  current_period: "वर्तमान"
-  years_ahead: "वर्षवार झलक (वर्ष पर क्लिक करें)"
-  dasha_periods_year: "इस वर्ष की दशाएँ"
-  transits_year: "इस वर्ष धीमे ग्रहों का गोचर"
-  area_outlook: "क्षेत्रवार फल"
-  month_by_month: "माहवार"
-  rating: "मूल्यांकन"
-  tp_year: "वर्ष कुंडली (तिथि प्रवेश)"
-  lk_year: "लाल किताब वर्ष कुंडली"
-  method: "पद्धति"
-  jupiter_sign: "गुरु"
-  saturn_sign: "शनि"
-  to: "से"
-  windows: "संभावित समय"
-  remedy_hint: "उपायों के लिए \"वर्तमान समस्याएँ\" व \"मंदिर व तंत्र\" रिपोर्ट देखें।"
-  life_story: "आपकी जीवन-कथा"
-  chapter: "अध्याय"
-  detailed_analysis: "विस्तृत विश्लेषण – दशा तालिकाएँ, पड़ाव, जीवन क्षेत्र"
-  rep_simple: "सरल सार"
-  simple_now: "वर्तमान समय"
-  tab_ask: "प्रश्न पूछें"
-  ask_title: "प्रश्न पूछें"
-  ask_intro: "जीवन के किसी भी क्षेत्र, ग्रह, भाव, दोष या उपाय के बारे में पूछें। उत्तर इसी कुंडली से निकाला जाता है और उन पुस्तकों (लाल किताब, भृगु संहिता, पी.वी.आर. नरसिंह राव, नक्षत्र ज्योतिष, तंत्र शास्त्र) के पृष्ठ बताता है जहाँ इस विषय की चर्चा है।"
-  ask_placeholder: "जैसे: मेरी नौकरी में तरक्की कब होगी? / दूसरे भाव में शनि का क्या फल है?"
-  ask_button: "पूछें"
-  ask_thinking: "उत्तर तैयार हो रहा है…"
-  ask_use_ai: "उत्तर AI से लिखवाएँ"
-  ask_ai_on: "AI उत्तर चालू"
-  ask_ai_off: "ऑफ़लाइन उत्तर (AI कुंजी नहीं)"
-  ask_settings: "AI सेटिंग"
-  ask_key_help: "वैकल्पिक: Anthropic API कुंजी (console.anthropic.com) डालने पर Claude आपकी कुंडली और मिलते पुस्तक-पृष्ठों से उत्तर लिखेगा। कुंजी केवल इसी कंप्यूटर पर (data/ai.json) रहती है; हर प्रश्न पर थोड़ा API शुल्क लगता है। कुंजी के बिना उत्तर इंजन ऑफ़लाइन बनाता है।"
-  ask_key: "Anthropic API कुंजी"
-  ask_model: "मॉडल"
-  ask_remove_key: "कुंजी हटाएँ"
-  ask_save_key: "कुंजी सहेजें"
-  ask_empty: "अभी कोई प्रश्न नहीं – ऊपर लिखें या कोई उदाहरण चुनें।"
-  ask_clear: "प्रश्नों का इतिहास मिटाएँ"
-  ask_ai_written: "AI द्वारा आपकी कुंडली और नीचे दिए पुस्तक-पृष्ठों से लिखा गया"
-  ask_ai_failed: "AI उत्तर नहीं मिला, ऑफ़लाइन उत्तर दिखाया जा रहा है"
-  ask_show_details: "इस उत्तर के पीछे का कुंडली विवरण देखें"
-  ask_hide_details: "कुंडली विवरण छिपाएँ"
-  ask_remedies: "आप क्या कर सकते हैं"
-  ask_books: "पुस्तकों में यह विषय कहाँ है"
-  nav_horoscope: "दैनिक राशिफल"
-  rep_daily: "दैनिक राशिफल"
-  daily_title: "दैनिक राशिफल"
-  daily_sub: "अपनी चंद्र राशि चुनें या सहेजी गई कुंडली से व्यक्तिगत दैनिक फल देखें।"
-  by_rashi: "चंद्र राशि अनुसार (12 राशियाँ)"
-  by_kundli: "सहेजी गई कुंडली से"
-  chandrabala: "चंद्रबल (आज का चंद्र)"
-  tarabala: "तारा बल"
-  bindus: "अष्टकवर्ग बिंदु"
-  daily_favour: "आज के अनुकूल कार्य"
-  daily_avoid: "सावधानी रखें"
-  daily_tip: "दैनिक सुझाव व रंग"
-  lucky_colour: "शुभ रंग"
-  next_7_days: "आगामी 7 दिन (किसी दिन पर क्लिक करें)"
-  transits_today: "आज सभी 9 ग्रहों का गोचर"
-  daily_highlights: "मुख्य संकेत"
-  transit_moon: "आज का चंद्र"
-  open_kundli_full: "पूरी कुंडली खोलें"
-  view_details: "पूरा विवरण देखें"
-  all_signs: "सभी 12 राशियाँ"
-  lucky_numbers: "शुभ अंक"
-  deity_worship: "उपास्य देव / अवतार"
-  transits_from_rashi: "इस राशि से आज सभी 9 ग्रहों का गोचर"
-  next_7_days_rashi: "आगामी 7 दिनों का फल"
-  sade_dhaiya: "शनि की स्थिति"
-  normal_saturn: "सामान्य"
-  health_watch_today: "स्वास्थ्य ध्यान (आज के नक्षत्र अनुसार)"
-  email_share_btn: "ईमेल से साझा करें"
-  email_title: "SMTP ईमेल से दैनिक राशिफल भेजें"
-  email_to: "प्राप्तकर्ता का ईमेल"
-  email_to_ph: "जैसे name@example.com (अधिक के लिए अल्पविराम से अलग करें)"
-  email_send: "ईमेल भेजें"
-  email_sending: "भेजा जा रहा है…"
-  email_sent_ok: "SMTP से ईमेल भेजा गया:"
-  email_need_to: "कृपया कम से कम एक प्राप्तकर्ता ईमेल पता लिखें।"
-  email_smtp_ready: "SMTP तैयार"
-  email_smtp_missing: ".env में SMTP सेट नहीं"
-  email_env_hint: "रूट .env फ़ाइल में SMTP_HOST, SMTP_PORT, SMTP_SECURITY, SMTP_USER, SMTP_PASSWORD और SMTP_FROM सेट करके इंजन रीस्टार्ट करें।"
-  email_preview: "ईमेल पूर्वावलोकन"
-  abhijit_muhurta: "अभिजित मुहूर्त"
-  dasha_backdrop: "वर्तमान दशा व सक्रिय विषय"
-  dasha_themes: "सक्रिय विषय"
-  natal_profile: "जन्म कुंडली"
-  sade_sati_status: "शनि गोचर स्थिति"
-  send_to_my_email: "मेरे ईमेल पर भेजें"
-  signed_in_as: "साइन इन:"
-  sign_in_horoscope: "अपना विस्तृत व्यक्तिगत दैनिक राशिफल देखने और अपने ईमेल पर भेजने के लिए साइन इन करें।"
-  need_kundli_horoscope: "अपना व्यक्तिगत दैनिक राशिफल देखने के लिए एक बार अपना जन्म विवरण सहेजें।"
-  create_my_kundli: "मेरा जन्म विवरण सहेजें"
-  add_kundli: "नई कुंडली जोड़ें"
-  birth_nak_watch: "जन्म नक्षत्र"
-  today_nak_watch: "आज का नक्षत्र"
-  karaka_focus: "ग्रह कारकत्व"
-  janma_rashi: "जन्म राशि (चंद्र)"
-  rashi_lord: "राशि स्वामी"
-  sub_btn: "दैनिक सब्सक्रिप्शन"
-  sub_on: "चालू"
-  sub_off: "बंद"
-  sub_title: "दैनिक राशिफल ईमेल सब्सक्रिप्शन (कस्टम समय)"
-  sub_time: "भेजने का समय"
-  sub_tz: "समय क्षेत्र"
-  sub_lang: "ईमेल की भाषा"
-  sub_save: "सब्सक्राइब / समय सहेजें"
-  sub_saving: "सहेजा जा रहा है…"
-  sub_saved_on: "दैनिक राशिफल सब्सक्रिप्शन इस समय के लिए सहेजा गया:"
-  sub_saved_off: "सब्सक्रिप्शन बंद कर दिया गया।"
-  sub_list_title: "सक्रिय दैनिक सब्सक्राइबर"
-  sub_unsub: "बंद करें"
-  sub_next: "अगला ईमेल"
-  sub_last_sent: "अंतिम भेजा गया"
-  sub_auto_chk: "इस कस्टम समय पर रोज़ाना अपने-आप ईमेल भी चालू करें:"
-  lang_hinglish: "हिंग्लिश (English + हिन्दी)"
-  tab_kp: "कृष्णमूर्ति पद्धति"
-  kp_significators_rps: "संकेतक व रूलिंग ग्रह"
-  kp_four_step: "4-चरण संकेतक"
-  kp_cuspal_interlinks: "कस्पल इंटरलिंक"
-  kp_nadi: "नक्षत्र नाड़ी"
-  kp_cusp_aspects: "कृष्णमूर्ति पद्धति भाव दृष्टि"
-  kp_today: "मेरा कृष्णमूर्ति पद्धति आज"
-  kp_print_pdf: "कृष्णमूर्ति पद्धति रिपोर्ट प्रिंट (PDF)"
-  kp_sign_lord: "राशि स्वामी"
-  kp_star_lord: "नक्षत्र स्वामी"
-  kp_sub_lord: "उप स्वामी (Sub)"
-  kp_sub_sub_lord: "उप-उप स्वामी (Sub-Sub)"
-  kp_ruling_planets: "कृष्णमूर्ति पद्धति रूलिंग ग्रह (RPs)"
-  kp_interlink_sub: "कस्पल इंटरलिंक (SUB)"
-  kp_interlink_sub_sub: "कस्पल इंटरलिंक (SUB - SUB)"
-  kp_nadi_view1: "नक्षत्र नाड़ी (View 1)"
-  kp_nadi_view2: "भाववार संकेतक (View 2)"
-  kp_untenanted: "अभुक्त नक्षत्र"
-  shodashvarga: "षोडशवर्ग कुंडलियाँ (16 वर्ग चक्र)"
-  shodashvarga_note: "पराशरीय ज्योतिष की सभी 16 विभागीय वर्ग कुंडलियाँ (D1 से D60) नाम व विषय सहित।"
-  varga_D1: "D1 · राशि (लग्न व शारीरिक स्थिति)"
-  varga_D2: "D2 · होरा (धन व संपत्ति)"
-  varga_D3: "D3 · द्रेष्काण (भाई-बहन व पराक्रम)"
-  varga_D4: "D4 · चतुर्थांश (भूमि, भवन व भाग्य)"
-  varga_D6: "D6 · षष्टांश (स्वास्थ्य व शत्रु)"
-  varga_D7: "D7 · सप्तांश (संतान सुख)"
-  varga_D9: "D9 · नवांश (दांपत्य, धर्म व आंतरिक बल)"
-  varga_D10: "D10 · दशमांश (कर्म, आजीविका व पद)"
-  varga_D12: "D12 · द्वादशांश (माता-पिता व कुल)"
-  varga_D16: "D16 · षोडशांश (वाहन व सुख-साधन)"
-  varga_D20: "D20 · विंशांश (आध्यात्मिक साधना)"
-  varga_D24: "D24 · चतुर्विंशांश (शिक्षा व विद्या)"
-  varga_D27: "D27 · भांश / सप्तविंशांश (बल व क्षमता)"
-  varga_D30: "D30 · त्रिंशांश (अरिष्ट व दोष विचार)"
-  varga_D40: "D40 · खवेदांश (मातृ पक्ष व शुभत्व)"
-  varga_D45: "D45 · अक्षवेदांश (पितृ पक्ष व आचरण)"
-  varga_D60: "D60 · षष्ट्यंश (पूर्व कर्म व सूक्ष्म फल)"
-  chalit_chart: "भाव चलित कुंडली (श्रीपति)"
-  chandra_chart: "चन्द्र कुंडली (राशि चक्र)"
-  chalit_house: "चलित भाव"
-  chandra_house: "चन्द्र भाव"
-  chalit_shifts: "भाव चलित परिवर्तन"
-  no_chalit_shifts: "सभी ग्रह लग्न कुंडली के समान भाव में ही स्थित हैं।"
-  bhava_cusps: "भाव चलित स्पष्ट (श्रीपति कस्प)"
-  bhava_sandhi: "भाव आरंभ (संधि)"
-  bhava_madhya: "भाव मध्य"
-  dasha_vimshottari: "विंशोत्तरी दशा"
-  dasha_chara: "चर दशा (जैमिनी)"
-  dasha_yogini: "योगिनी दशा"
-  dasha_lalkitab: "लाल किताब दशा"
-
+  rep_nakshatra: नक्षत्र व उपाय मुहूर्त
+  remedy_days: इन उपायों को आरंभ करने के शुभ दिन
+  health_watch: नक्षत्र अनुसार स्वास्थ्य संकेत (अंग व प्रवृत्ति)
+  nak_doshas: जन्म के नक्षत्र दोष
+  janma_nak: जन्म नक्षत्र
+  anujanma: अनुजन्म (10वाँ)
+  trijanma: त्रिजन्म (19वाँ)
+  ghat_nak: घात नक्षत्र (नए कार्य हेतु वर्जित)
+  taras: तारा बल – जन्म नक्षत्र से नौ तारे
+  tara: तारा
+  body_parts: अंग
+  watch_for: सावधानी
+  yogas: योग
+  for_planet: इन ग्रहों के उपाय हेतु उपयुक्त
+  no_nak_doshas: जन्म के समय गण्डमूल, ज्वालामुखी या विषकन्या योग नहीं।
+  point: बिंदु
+  good: शुभ
+  avoid: वर्जित
+  considered: विचारित ग्रह
+  weekday: वार
+  health_disclaimer: केवल पारंपरिक संबंध – रोग निदान नहीं। स्वास्थ्य संबंधी किसी चिंता के लिए चिकित्सक से मिलें।
+  rep_tirtha: मंदिर व तंत्र
+  temples_for_you: आपकी कुंडली हेतु सुझाए मंदिर
+  temple_directory: मंदिर सूची – ग्रह या दोष से छाँटें
+  why_here: आपके लिए क्यों
+  when_to_go: कब
+  tantra_layer: तंत्र (महाविद्याएँ)
+  tantra_principles: साधना के सिद्धांत (तंत्र ग्रंथ से)
+  ten_flowers: मानसी पूजा के दस पुष्प
+  mahavidya_table: ग्रह → महाविद्या
+  for_you: अभी ध्यान माँगने वाले ग्रहों के लिए
+  sys_tantra: तंत्र – महाविद्या
+  sys_temple: मंदिर / तीर्थ
+  next_ashlesha: अगले आश्लेषा दिन (कुक्के में आश्लेषा बलि हेतु)
+  all: सभी
+  sources: स्रोत
+  planet: ग्रह
+  dosha: दोष
+  mahavidya: महाविद्या
+  open_practice: सबके लिए अभ्यास
+  inner_flowers: आंतरिक पुष्प
+  from_time: से
+  book_page: पृ.
+  tantra_mapping_note: ग्रह–महाविद्या संबंध तंत्र-ज्योतिष परंपरा से है और परंपरा अनुसार बदलता है; सिद्धांत ग्रंथ से हैं।
+  deity_label: देवता
+  rep_life_pred: जीवन भर का फलादेश
+  rep_year_pred: वर्षवार फलादेश
+  overview: सारांश
+  strongest: सबसे सहायक ग्रह
+  weakest: ध्यान माँगने वाले ग्रह
+  yogas_present: उपस्थित योग
+  life_areas_summary: जीवन क्षेत्र – संभावना व समय
+  dasha_journey: दशाओं की जीवन-यात्रा
+  age: आयु
+  antardashas: अंतर्दशाएँ
+  best_period: सबसे अच्छी अंतर्दशा
+  hardest_period: सबसे कठिन अंतर्दशा
+  milestones: महत्वपूर्ण पड़ाव
+  current_period: वर्तमान
+  years_ahead: वर्षवार झलक (वर्ष पर क्लिक करें)
+  dasha_periods_year: इस वर्ष की दशाएँ
+  transits_year: इस वर्ष धीमे ग्रहों का गोचर
+  area_outlook: क्षेत्रवार फल
+  month_by_month: माहवार
+  rating: मूल्यांकन
+  tp_year: वर्ष कुंडली (तिथि प्रवेश)
+  lk_year: लाल किताब वर्ष कुंडली
+  method: पद्धति
+  jupiter_sign: गुरु
+  saturn_sign: शनि
+  windows: संभावित समय
+  remedy_hint: उपायों के लिए "वर्तमान समस्याएँ" व "मंदिर व तंत्र" रिपोर्ट देखें।
+  life_story: आपकी जीवन-कथा
+  chapter: अध्याय
+  detailed_analysis: विस्तृत विश्लेषण – दशा तालिकाएँ, पड़ाव, जीवन क्षेत्र
+  rep_simple: सरल सार
+  simple_now: वर्तमान समय
+  tab_ask: प्रश्न पूछें
+  ask_title: प्रश्न पूछें
+  ask_intro: जीवन के किसी भी क्षेत्र, ग्रह, भाव, दोष या उपाय के बारे में पूछें। उत्तर इसी कुंडली से निकाला जाता है और उन पुस्तकों (लाल किताब, भृगु संहिता, पी.वी.आर. नरसिंह राव, नक्षत्र ज्योतिष, तंत्र शास्त्र) के पृष्ठ बताता है जहाँ इस विषय की चर्चा है।
+  ask_placeholder: 'जैसे: मेरी नौकरी में तरक्की कब होगी? / दूसरे भाव में शनि का क्या फल है?'
+  ask_button: पूछें
+  ask_thinking: उत्तर तैयार हो रहा है…
+  ask_use_ai: उत्तर AI से लिखवाएँ
+  ask_ai_on: AI उत्तर चालू
+  ask_ai_off: ऑफ़लाइन उत्तर (AI कुंजी नहीं)
+  ask_settings: AI सेटिंग
+  ask_key_help: 'वैकल्पिक: Anthropic API कुंजी (console.anthropic.com) डालने पर Claude आपकी कुंडली और मिलते पुस्तक-पृष्ठों से उत्तर लिखेगा। कुंजी केवल इसी कंप्यूटर पर (data/ai.json) रहती है; हर प्रश्न पर थोड़ा API शुल्क लगता है। कुंजी के बिना उत्तर इंजन ऑफ़लाइन बनाता है।'
+  ask_key: Anthropic API कुंजी
+  ask_model: मॉडल
+  ask_remove_key: कुंजी हटाएँ
+  ask_save_key: कुंजी सहेजें
+  ask_empty: अभी कोई प्रश्न नहीं – ऊपर लिखें या कोई उदाहरण चुनें।
+  ask_clear: प्रश्नों का इतिहास मिटाएँ
+  ask_ai_written: AI द्वारा आपकी कुंडली और नीचे दिए पुस्तक-पृष्ठों से लिखा गया
+  ask_ai_failed: AI उत्तर नहीं मिला, ऑफ़लाइन उत्तर दिखाया जा रहा है
+  ask_show_details: इस उत्तर के पीछे का कुंडली विवरण देखें
+  ask_hide_details: कुंडली विवरण छिपाएँ
+  ask_remedies: आप क्या कर सकते हैं
+  ask_books: पुस्तकों में यह विषय कहाँ है
+  nav_horoscope: दैनिक राशिफल
+  rep_daily: दैनिक राशिफल
+  daily_title: दैनिक राशिफल
+  daily_sub: अपनी चंद्र राशि चुनें या सहेजी गई कुंडली से व्यक्तिगत दैनिक फल देखें।
+  by_rashi: चंद्र राशि अनुसार (12 राशियाँ)
+  by_kundli: सहेजी गई कुंडली से
+  chandrabala: चंद्रबल (आज का चंद्र)
+  tarabala: तारा बल
+  bindus: अष्टकवर्ग बिंदु
+  daily_favour: आज के अनुकूल कार्य
+  daily_avoid: सावधानी रखें
+  daily_tip: दैनिक सुझाव व रंग
+  lucky_colour: शुभ रंग
+  next_7_days: आगामी 7 दिन (किसी दिन पर क्लिक करें)
+  transits_today: आज सभी 9 ग्रहों का गोचर
+  daily_highlights: मुख्य संकेत
+  transit_moon: आज का चंद्र
+  open_kundli_full: पूरी कुंडली खोलें
+  view_details: पूरा विवरण देखें
+  all_signs: सभी 12 राशियाँ
+  lucky_numbers: शुभ अंक
+  deity_worship: उपास्य देव / अवतार
+  transits_from_rashi: इस राशि से आज सभी 9 ग्रहों का गोचर
+  next_7_days_rashi: आगामी 7 दिनों का फल
+  sade_dhaiya: शनि की स्थिति
+  normal_saturn: सामान्य
+  health_watch_today: स्वास्थ्य ध्यान (आज के नक्षत्र अनुसार)
+  email_share_btn: ईमेल से साझा करें
+  email_title: SMTP ईमेल से दैनिक राशिफल भेजें
+  email_to: प्राप्तकर्ता का ईमेल
+  email_to_ph: जैसे name@example.com (अधिक के लिए अल्पविराम से अलग करें)
+  email_send: ईमेल भेजें
+  email_sending: भेजा जा रहा है…
+  email_sent_ok: 'SMTP से ईमेल भेजा गया:'
+  email_need_to: कृपया कम से कम एक प्राप्तकर्ता ईमेल पता लिखें।
+  email_smtp_ready: SMTP तैयार
+  email_smtp_missing: .env में SMTP सेट नहीं
+  email_env_hint: रूट .env फ़ाइल में SMTP_HOST, SMTP_PORT, SMTP_SECURITY, SMTP_USER, SMTP_PASSWORD और SMTP_FROM सेट करके इंजन रीस्टार्ट करें।
+  email_preview: ईमेल पूर्वावलोकन
+  abhijit_muhurta: अभिजित मुहूर्त
+  dasha_backdrop: वर्तमान दशा व सक्रिय विषय
+  dasha_themes: सक्रिय विषय
+  natal_profile: जन्म कुंडली
+  sade_sati_status: शनि गोचर स्थिति
+  send_to_my_email: मेरे ईमेल पर भेजें
+  signed_in_as: 'साइन इन:'
+  sign_in_horoscope: अपना विस्तृत व्यक्तिगत दैनिक राशिफल देखने और अपने ईमेल पर भेजने के लिए साइन इन करें।
+  need_kundli_horoscope: अपना व्यक्तिगत दैनिक राशिफल देखने के लिए एक बार अपना जन्म विवरण सहेजें।
+  create_my_kundli: मेरा जन्म विवरण सहेजें
+  add_kundli: नई कुंडली जोड़ें
+  birth_nak_watch: जन्म नक्षत्र
+  today_nak_watch: आज का नक्षत्र
+  karaka_focus: ग्रह कारकत्व
+  janma_rashi: जन्म राशि (चंद्र)
+  rashi_lord: राशि स्वामी
+  sub_btn: दैनिक सब्सक्रिप्शन
+  sub_on: चालू
+  sub_off: बंद
+  sub_title: दैनिक राशिफल ईमेल सब्सक्रिप्शन (कस्टम समय)
+  sub_time: भेजने का समय
+  sub_tz: समय क्षेत्र
+  sub_lang: ईमेल की भाषा
+  sub_save: सब्सक्राइब / समय सहेजें
+  sub_saving: सहेजा जा रहा है…
+  sub_saved_on: 'दैनिक राशिफल सब्सक्रिप्शन इस समय के लिए सहेजा गया:'
+  sub_saved_off: सब्सक्रिप्शन बंद कर दिया गया।
+  sub_list_title: सक्रिय दैनिक सब्सक्राइबर
+  sub_unsub: बंद करें
+  sub_next: अगला ईमेल
+  sub_last_sent: अंतिम भेजा गया
+  sub_auto_chk: 'इस कस्टम समय पर रोज़ाना अपने-आप ईमेल भी चालू करें:'
+  lang_hinglish: हिंग्लिश (English + हिन्दी)
+  tab_kp: कृष्णमूर्ति पद्धति
+  kp_significators_rps: संकेतक व रूलिंग ग्रह
+  kp_four_step: 4-चरण संकेतक
+  kp_cuspal_interlinks: कस्पल इंटरलिंक
+  kp_nadi: नक्षत्र नाड़ी
+  kp_cusp_aspects: कृष्णमूर्ति पद्धति भाव दृष्टि
+  kp_today: मेरा कृष्णमूर्ति पद्धति आज
+  kp_print_pdf: कृष्णमूर्ति पद्धति रिपोर्ट प्रिंट (PDF)
+  kp_sign_lord: राशि स्वामी
+  kp_star_lord: नक्षत्र स्वामी
+  kp_sub_lord: उप स्वामी (Sub)
+  kp_sub_sub_lord: उप-उप स्वामी (Sub-Sub)
+  kp_ruling_planets: कृष्णमूर्ति पद्धति रूलिंग ग्रह (RPs)
+  kp_interlink_sub: कस्पल इंटरलिंक (SUB)
+  kp_interlink_sub_sub: कस्पल इंटरलिंक (SUB - SUB)
+  kp_nadi_view1: नक्षत्र नाड़ी (View 1)
+  kp_nadi_view2: भाववार संकेतक (View 2)
+  kp_untenanted: अभुक्त नक्षत्र
+  shodashvarga: षोडशवर्ग कुंडलियाँ
+  shodashvarga_note: सभी 16 प्रमुख विभागीय वर्ग कुंडलियाँ नाम व विषय सहित।
+  varga_D1: D1 · राशि (लग्न व शारीरिक स्थिति)
+  varga_D2: D2 · होरा (धन व संपत्ति)
+  varga_D3: D3 · द्रेष्काण (भाई-बहन व पराक्रम)
+  varga_D4: D4 · चतुर्थांश (भूमि, भवन व भाग्य)
+  varga_D6: D6 · षष्टांश (स्वास्थ्य व शत्रु)
+  varga_D7: D7 · सप्तांश (संतान सुख)
+  varga_D9: D9 · नवांश (दांपत्य, धर्म व आंतरिक बल)
+  varga_D10: D10 · दशमांश (कर्म, आजीविका व पद)
+  varga_D12: D12 · द्वादशांश (माता-पिता व कुल)
+  varga_D16: D16 · षोडशांश (वाहन व सुख-साधन)
+  varga_D20: D20 · विंशांश (आध्यात्मिक साधना)
+  varga_D24: D24 · चतुर्विंशांश (शिक्षा व विद्या)
+  varga_D27: D27 · भांश / सप्तविंशांश (बल व क्षमता)
+  varga_D30: D30 · त्रिंशांश (अरिष्ट व दोष विचार)
+  varga_D40: D40 · खवेदांश (मातृ पक्ष व शुभत्व)
+  varga_D45: D45 · अक्षवेदांश (पितृ पक्ष व आचरण)
+  varga_D60: D60 · षष्ट्यंश (पूर्व कर्म व सूक्ष्म फल)
+  chalit_chart: भाव चलित कुंडली (श्रीपति)
+  chalit_table_chart: चलित कुंडली एवं तालिका
+  chandra_chart: चन्द्र कुंडली
+  chalit_house: चलित भाव
+  chandra_house: चन्द्र भाव
+  chalit_shifts: भाव चलित परिवर्तन
+  no_chalit_shifts: सभी ग्रह लग्न कुंडली के समान भाव में ही स्थित हैं।
+  bhava_cusps: भाव चलित स्पष्ट (श्रीपति कस्प)
+  bhava_sandhi: भाव आरंभ (संधि)
+  bhava_madhya: भाव मध्य
+  dasha_vimshottari: विंशोत्तरी दशा
+  dasha_chara: चर दशा
+  dasha_yogini: योगिनी दशा
+  dasha_lalkitab: लाल किताब दशा
+  chart_lagna_chandra: लग्न एवं चन्द्र कुंडलियाँ
+  prasthara_title: प्रस्ताराष्टकवर्ग तालिका
+  ashtakvarga_table: अष्टकवर्ग तालिका
+  ashtakvarga_note: सभी 7 ग्रहों के भिन्नाष्टकवर्ग (BAV) बिंदु एवं सभी 12 राशियों व भावों में कुल सर्वाष्टकवर्ग (SAV) बल।
+  prasthara_note: प्रत्येक ग्रह के भिन्नाष्टकवर्ग हेतु सूर्य से शनि एवं लग्न (8 योगदानकर्ता) की 0/1 बिंदु तालिका तथा सर्वाष्टकवर्ग योग।
+  contributor: योगदानकर्ता
+  aspect_bhav_madhya: भाव मध्य पर दृष्टि
+  aspect_madhya_note: प्रत्येक श्रीपति भाव मध्य पर जन्मकालीन ग्रहों की अंश दृष्टि एवं पराशरीय दृष्टि।
+  western_system: पाश्चात्य पद्धति (सायन)
+  western_note: सायन (ट्रॉपिकल) राशि चक्र में ग्रह स्थिति, प्लैसिडस भाव कस्प एवं प्रमुख अंश दृष्टियाँ।
+  transit_today: आज का गोचर
+  transit_note: वर्तमान ग्रह गोचर की स्थिति, जन्म लग्न व चन्द्र राशि से भाव तथा अष्टकवर्ग बिंदु।
+  from_lagna: लग्न से भाव
+  from_moon: चन्द्र से भाव
+  status: स्थिति
+  orb: अंतर (ऑर्ब)
+  aspect_type: दृष्टि
+  friendship_table: मैत्री चक्र
+  friendship_note: बृहत्पाराशर होराशास्त्र के अनुसार नैसर्गिक, तात्कालिक एवं पंचधा ग्रह मैत्री तालिका।
+  panchadha_maitri: पंचधा मैत्री
+  naisargika_maitri: नैसर्गिक मैत्री
+  tatkalika_maitri: तात्कालिक मैत्री
+  great_friend: अधिमित्र
+  great_enemy: अधिशत्रु
+  bala_title: षड्बल एवं भाव बल
+  bala_note: पराशरीय षड्बल (6-स्तरीय ग्रह बल) एवं द्वादश भाव बल — षष्ट्यांश व रूप में।
+  shadbala_table: षड्बल तालिका
+  bhavabala_table: भाव बल तालिका
+  sthana_bala: स्थान
+  dig_bala: दिग्
+  kala_bala: काल
+  cheshta_bala: चेष्टा
+  naisargika_bala: नैसर्गिक
+  drik_bala: दृक्
+  total_rupas: रूप
+  min_req: न्यूनतम
+  ratio_lbl: अनुपात
+  bhavadhipati_bala: भावाधिपति
+  bhava_dig_bala: भाव दिग्
+  bhava_drik_bala: भाव दृक्
+  lalkitab_chart_houses: लाल किताब कुंडली एवं ग्रह भाव
+  lk_natal_house: जन्म घर
+  lk_annual_house: वर्षफल घर
+  lk_pakka_ghar: पक्का घर
+  lk_houses_table: द्वादश घर एवं स्थित ग्रह (1–12)
+  lk_planets_table: ग्रह एवं लाल किताब घर
+  sbc_title: सर्वतोभद्र चक्र
+  sbc_note: शास्त्रीय 9×9 सर्वतोभद्र चक्र (28 नक्षत्र अभिजित सहित, 16 स्वर, 20 व्यंजन, 12 राशियाँ, तिथि व वार) तथा सम्मुख, वाम एवं दक्षिण ग्रह वेध विश्लेषण।
+  jaimini_charts: जैमिनी (कारकांश, स्वांश एवं आरूढ़)
+  jaimini_note: आत्मकारक के नवांश से कारकांश (D1) एवं स्वांश (D9) कुंडलियाँ, आरूढ़ पद चक्र (AL–UL) तथा 8 चर कारक।
+  karakamsa_chart: कारकांश कुंडली (AK नवांश से D1)
+  swamsa_chart: स्वांश कुंडली (AK नवांश से D9)
+  arudha_chart: आरूढ़ पद चक्र (AL–UL)
+  arudha_lagna_chart: आरूढ़ लग्न (AL) कुंडली
+  rep_babynames: शिशु नाम सुझाव
+  rep_isht_devata: इष्ट देवता
+  rep_health_index: स्वास्थ्य सूचकांक
+  rep_ascendant: आपका लग्न
+  rep_moonsign: चंद्र राशि फल
+  rep_love: प्रेम एवं विवाह फल
+  rep_career: करियर फल
+  rep_nature: स्वभाव एवं व्यक्तित्व
+  rep_keypoints: मुख्य बिंदु (Key Points)
+  rep_planets_consider: ग्रह विचार (Planets)
+  rep_brihat: बृहत् कुंडली (संपूर्ण PDF)
+  cancelled: भंग (परिहार)
+  parihara_title: दोष परिहार विश्लेषण
+  compatible: संगत
+  raw_score: मूल
+  astro_sketch: एस्ट्रो स्केच (दृश्य कुंडली)
+  astro_sketch_note: लग्न/नवांश/चन्द्र चक्र, 360° निरयण राशि एवं नक्षत्र मंडल, तत्व संतुलन, षड्बल एवं सर्वाष्टकवर्ग ग्राफ़ का समग्र दृश्य रूप।
+  western_wheel: पाश्चात्य चक्र (गोलाकार)
+  upagraha_chart: उपग्रह चक्र (धूम, गुलिक, मांदी आदि)
+  upagraha_note: 'बृहत्पाराशर होराशास्त्र के 11 उपग्रह: 5 अप्रकाश ग्रह (धूम, व्यतिपात, परिवेश, इन्द्रचाप, उपकेतु) व 6 कालवेला (गुलिक, मांदी, काल, मृत्यु, अर्धप्रहर, यमघंटक)।'
+  sign_in: साइन इन
+  nav_account: खाता
+  ask_sign_in: अपनी कुंडली के बारे में प्रश्न पूछने के लिए साइन इन करें।
+  print_sarvatobhadra: सर्वतोभद्र चक्र (प्रिंट)
+  combust: अस्त
+  rules_label: 'स्वामी: '
+  house_short: 'भाव '
+  gem_suitable: उपयुक्त
+  gem_avoid: न पहनें
+  gem_caution: पहले जाँच
+  score_label: अंक
+  baby_intro: जन्म नक्षत्र एवं चरण अक्षर (अवखड़ा चक्र) पर आधारित शुभ नाम
+  birth_syllable: नामाक्षर (जन्म अक्षर)
+  gana_nadi: गण / नाड़ी
+  all_4_padas_label: 'नक्षत्र के चारों चरण अक्षर:'
+  filter_all: सभी
+  boy: लड़का
+  girl: लड़की
+  birth_pada: जन्म चरण
+  all_4_padas_btn: सभी चरण (1–4)
+  filter_name_ph: नाम या अर्थ खोजें…
+  col_name: नाम
+  col_syllable: अक्षर
+  col_gender: वर्ग
+  no_matching_names: कोई नाम नहीं मिला।
+  isht_intro: जैमिनी सूत्र एवं बृहत् पाराशर होरा शास्त्र के अनुसार कारकांश (नवांश में आत्मकारक) से निर्धारित इष्ट, धर्म व पालन देवता
+  atmakaraka_label: आत्मकारक (AK)
+  karakamsa_sign_label: कारकांश लग्न (AK D9)
+  your_isht_devata: प्रमुख इष्ट देवता
+  twelfth_from_ak: कारकांश से 12वाँ भाव
+  by_d9_occupant: स्थित ग्रह द्वारा
+  by_sign_lord: भाव स्वामी द्वारा
+  determining_house: 'संकेतक भाव:'
+  determined_by: 'आधार:'
+  occupied_by: स्थित ग्रह
+  primary_label: मुख्य
+  empty_house_lord: रिक्त भाव → स्वामी
+  mantra_label: 'मंत्र:'
+  path_stotra: 'पाठ / स्तोत्र:'
+  day_label: 'शुभ दिन:'
+  practice_karma: 'साधना एवं आचरण:'
+  swamsa_houses: स्वांश (D9 कारकांश से द्वादश भाव)
+  ishta_house: इष्ट भाव
+  dharma_house: धर्म भाव
+  overall_health_index: समग्र स्वास्थ्य सूचकांक
+  ayurvedic_prakruti: आयुर्वेदिक प्रकृति
+  immunity_pillars: रोग प्रतिरोधकता एवं जीवन शक्ति स्तंभ
+  tridosha_balance: त्रिदोष संतुलन
+  sensitive_health: संवेदनशील स्वास्थ्य संकेत (भाव 1/6/8/12)
+  disclaimer_label: 'सूचना:'
+  lucky_colour_no: शुभ रंग / अंक
+  asc_lord_placement: लग्नेश की स्थिति
+  planets_in_1st: प्रथम भाव में स्थित ग्रह
+  paksha_element: पक्ष / तत्व
+  avakhada: अवखड़ा (गण/नाड़ी)
+  chandra_short: चन्द्र
+  upapada_lagna: उपपद लग्न (UL)
+  darakaraka_label: दारकारक (DK)
+  romance_marriage_venus: प्रेम (पंचमेश), विवाह (सप्तमेश) एवं शुक्र
+  tenth_house_karma: दशम भाव (कर्म)
+  amatyakaraka_label: अमात्यकारक (AmK)
+  rajyapada_a10: राज्यपद (A10)
+  suitable_career: उपयुक्त कार्यक्षेत्र
+  dominant_element_mode: प्रमुख तत्व / स्वभाव
+  gana_ak: गण / आत्मकारक
+  outer_personality: बाह्य व्यक्तित्व (लग्न)
+  emotional_nature: मानसिक स्वभाव (चन्द्र)
+  element_balance: तत्व संतुलन (Elements)
+  modality_balance: गति / गुण (Modalities)
+  top_house: बलवान भाव
+  lucky_day_colour_no: शुभ वार / रंग / अंक
+  avakhada_chakra: अवखड़ा चक्र
+  yoni_varna_vashya: योनि / वर्ण / वश्य
+  fav_stones_gem: रत्न विचार (शुभाशुभ सहित)
+  key_strengths_yogas: मुख्य योग एवं शुभ बिंदु
+  key_cautions_affl: मुख्य सावधानियाँ एवं दोष
+  brihat_title: बृहत् कुंडली — संपूर्ण ज्योतिषीय ग्रंथ
+  brihat_desc: 12 अध्यायों का संपूर्ण संकलन (कुंडली, षोडशवर्ग, षड्बल, जैमिनी, ग्रह विचार, प्रेम, करियर, स्वास्थ्य, इष्ट देवता, दशा, साढ़ेसाती एवं लाल किताब उपाय)। प्रिंट बटन दबाकर PDF सहेजें।
 abbr:
   Sun: सू
   Moon: चं
@@ -534,6 +684,20 @@ terms:
   Saturn: शनि
   Rahu: राहु
   Ketu: केतु
+  Uranus: अरुण (यूरेनस)
+  Neptune: वरुण (नेपच्यून)
+  Pluto: यम (प्लूटो)
+  North Node: राहु (उत्तर पात)
+  South Node: केतु (दक्षिण पात)
+  Conjunction: युति (0°)
+  Sextile: षष्ठांश (60°)
+  Square: केंद्र / चतुर्थ (90°)
+  Trine: त्रिकोण (120°)
+  Opposition: प्रतियुति (180°)
+  Vedic Drishti: वैदिक दृष्टि
+  favorable: शुभ
+  challenging: चुनौतीपूर्ण
+  mixed: मिश्रित
   Lagna: लग्न
   Aries: मेष
   Taurus: वृषभ
@@ -568,6 +732,7 @@ terms:
   Mula: मूल
   Purva Ashadha: पूर्वाषाढ़ा
   Uttara Ashadha: उत्तराषाढ़ा
+  Abhijit: अभिजित
   Shravana: श्रवण
   Dhanishta: धनिष्ठा
   Shatabhisha: शतभिषा
@@ -757,8 +922,7 @@ rules:
     text: ग्रह राशि (D1) और नवांश (D9) दोनों में एक ही राशि में है, जिससे वह बलवान होता है और उसके फल अधिक स्थिर रहते हैं।
   manglik_dosha:
     name: मांगलिक (कुज) दोष
-    text: मंगल लग्न से पहले, दूसरे, चौथे, सातवें, आठवें या बारहवें भाव में है। विवाह मिलान में परंपरागत रूप से इसका विचार होता है; इसके कई शास्त्रीय परिहार हैं, और मांगलिक कुंडली से मिलान एक सामान्य उपाय
-      है।
+    text: मंगल लग्न से पहले, दूसरे, चौथे, सातवें, आठवें या बारहवें भाव में है। विवाह मिलान में परंपरागत रूप से इसका विचार होता है; इसके कई शास्त्रीय परिहार हैं, और मांगलिक कुंडली से मिलान एक सामान्य उपाय है।
   kaal_sarp_dosha:
     name: कालसर्प दोष
     text: सभी सात ग्रह राहु–केतु अक्ष के एक ओर हैं। यह बाद की लोकप्रिय (पाराशरी नहीं) अवधारणा है, जिसे असमान प्रगति और अचानक मोड़ों से जोड़ा जाता है। इसे अकेले नहीं, पूरी कुंडली के साथ देखें।
@@ -798,3 +962,104 @@ rules:
   lagna_lord_h12:
     name: लग्नेश द्वादश भाव में
     text: 'लग्नेश {lagna_lord} द्वादश भाव में है: व्यय और निवेश, विदेश, एकांत और आध्यात्मिक झुकाव प्रमुख।'
+simple:
+  period: ।
+  months:
+  - जनवरी
+  - फ़रवरी
+  - मार्च
+  - अप्रैल
+  - मई
+  - जून
+  - जुलाई
+  - अगस्त
+  - सितंबर
+  - अक्टूबर
+  - नवंबर
+  - दिसंबर
+  rating:
+    excellent: उत्तम
+    good: अच्छा
+    mixed: मिला-जुला
+    challenging: चुनौतीपूर्ण
+  plain:
+    Sun: आत्मविश्वास, पिता, सरकार और मान-सम्मान
+    Moon: मन, माता, भावनाएँ और शांति
+    Mars: ऊर्जा, साहस, भूमि, भाई-बहन और क्रोध
+    Mercury: वाणी, व्यापार, पढ़ाई और नसें
+    Jupiter: ज्ञान, संतान, गुरु, धन और आस्था
+    Venus: विवाह, सुख-सुविधा, कला, वाहन और विलासिता
+    Saturn: परिश्रम, देरी, अनुशासन, सेवक और वृद्धावस्था
+    Rahu: अचानक घटनाएँ, भ्रम, विदेश और महत्वाकांक्षा
+    Ketu: वैराग्य, आध्यात्म, छिपी परेशानियाँ और हानि
+  tone:
+    excellent: यह मज़बूत और सहयोगी समय है। महत्वपूर्ण काम इसी समय शुरू करें।
+    good: कुल मिलाकर यह अच्छा समय है। लगातार मेहनत का फल मिलेगा।
+    mixed: 'यह मिला-जुला समय है: कुछ काम बनेंगे, कुछ अटकेंगे। एक-एक कदम आगे बढ़ें।'
+    challenging: यह परीक्षा का समय है। फल धीरे मिलेंगे; धैर्य और उपाय बहुत मदद करेंगे।
+  priority:
+    high: अभी ध्यान दें
+    medium: नज़र रखें
+    low: मामूली
+  dhaiya:
+    ashtama: अष्टम
+    kantaka: कंटक/अर्धाष्टम
+  areas:
+    career: करियर और कार्य
+    finance: धन और आय
+    marriage: विवाह और साझेदारी
+    health: स्वास्थ्य
+    mind: मन और शांति
+    home: घर और संपत्ति
+    children: संतान और रचनात्मकता
+    education: शिक्षा और ज्ञान
+    fortune: भाग्य और यात्रा
+    enemies_debts: ऋण और विवाद
+    siblings: भाई-बहन और साहस
+    parents: माता-पिता
+    property: संपत्ति और वाहन
+    gains: लाभ और आय
+    foreign: विदेश और यात्रा
+    spiritual: आध्यात्म
+  titles:
+    now: अभी आप कहाँ हैं
+    year: यह वर्ष ({year})
+    months: अगले छह महीने
+    attention: किन बातों पर ध्यान दें
+    remedies: क्या करें – सरल उपाय
+    days: शुरू करने के शुभ दिन
+    health: स्वास्थ्य सुझाव
+  tpl:
+    dasha_now: अभी आप पर {md} की महादशा ({md_start} – {md_end}) चल रही है, और उसके भीतर {ad} की अंतर्दशा, जो {ad_end} तक रहेगी।
+    stands_for: '{md} का संबंध {md_plain} से है; {ad} का संबंध {ad_plain} से है। इसलिए अभी जीवन में यही विषय सबसे ज़्यादा सामने आते हैं।'
+    chart_touch: 'आपकी कुंडली में ये ग्रह इन बातों से जुड़े हैं: '
+    next_ad: '{start} से अंतर्दशा {ad} की होगी'
+    next_better: ' – तब हालात आसान होने चाहिए।'
+    next_worse: ' – तब थोड़ी अधिक सावधानी रखें।'
+    next_same: ' – तब भी माहौल लगभग ऐसा ही रहेगा।'
+    next_md: ' (महादशा भी बदलकर {md} की होगी।)'
+    year_overall: '{year} आपके लिए कुल मिलाकर {rating} वर्ष है।'
+    going_well: 'अच्छा चल रहा है: '
+    needs_care: 'सावधानी चाहिए: '
+    sade_sati: शनि की साढ़ेसाती चल रही है। यह धीमा और भारी समय है जो धैर्य, ईमानदारी और मेहनत माँगता है; अनुशासन रखने वालों के लिए इसका अंत अच्छा होता है। अभी शनि के उपाय विशेष रूप से उपयोगी हैं।
+    dhaiya_running: 'शनि की ढैया ({kind}) चल रही है: लगभग ढाई साल का अतिरिक्त दबाव – धीमी प्रगति, ज़्यादा ज़िम्मेदारी और स्वास्थ्य का ध्यान। शनि के उपाय मदद करेंगे।'
+    better_months: 'नए काम और ज़रूरी फ़ैसलों के लिए बेहतर महीने: '
+    hard_months: 'इन महीनों में धीरे चलें और बड़ा जोखिम न लें: '
+    even_months: आने वाले महीने लगभग एक-से हैं – न बहुत ऊँचाई, न बहुत गिरावट।
+    att_item: '{area} – {prio}। इसके पीछे मुख्य ग्रह {planet}{house_part} है।'
+    att_house: ', जो आपके {house} में बैठा है'
+    why_planet: '{planet} क्यों: अभी यह “{area}” से जुड़ा है। '
+    why_pacify: इसके उपाय इसे शांत करने के लिए हैं।
+    why_strength: इसके उपाय इसे मज़बूत करने के लिए हैं।
+    remedies_40d: इनमें से एक-दो उपाय चुनें और 40 दिन तक नियमित करें। एक बार बहुत करने से अच्छा है रोज़ थोड़ा करना।
+    start_days: 'उपाय इनमें से किसी दिन शुरू करें: '
+    health_tip: 'परंपरा के अनुसार आपकी कुंडली इन अंगों का विशेष ध्यान रखने को कहती है: {parts}। नियमित जाँच करवाते रहें – यह चिकित्सा निदान नहीं है।'
+    closing: ज्योतिष प्रवृत्तियाँ बताता है, अटल भाग्य नहीं। आपकी मेहनत, अच्छा आचरण और समझदारी भरे फ़ैसले सबसे ज़्यादा मायने रखते हैं। इस सार का पूरा विवरण अन्य रिपोर्टों में देखें।
+    step_mantra: 'मंत्र: रोज़, या कम से कम हर {day}, “{mantra}” का 108 बार जाप करें{dev}।'
+    step_prayer: 'पाठ: '
+    step_daana: 'दान: '
+    step_lk: 'लाल किताब का त्वरित उपाय: '
+    step_karma: 'रोज़ की आदत: '
+    step_temple: 'मंदिर दर्शन (जब संभव हो): {name}, {state} – {when}।'
+    step_gem_avoid: इस ग्रह का रत्न ({gem}) न पहनें – इससे समस्या बढ़ सकती है।
+    step_gem_ok: 'रत्न: {gem} मदद कर सकता है – पर पहनने से पहले किसी ज्योतिषी को कुंडली दिखा लें।'

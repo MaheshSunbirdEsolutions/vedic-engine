@@ -20,12 +20,12 @@ export function PlacementCard({ pl, compact = false }: { pl: any; compact?: bool
         {T(pl.planet)} · {houseLabel} · {T(pl.sign)} {pl.degree}
         {" "}<span className={`chip ${strengthChip(pl.strength)}`}>{t("strength_" + pl.strength)}</span>
         {pl.retrograde && <span className="chip gray">{T("retrograde") !== "retrograde" ? T("retrograde") : "R"}</span>}
-        {pl.combust && <span className="chip bad">{lang === "hi" ? "अस्त" : "combust"}</span>}
+        {pl.combust && <span className="chip bad">{t("combust")}</span>}
       </h4>
       {!compact && pl.owns?.length > 0 && (
         <div className="note" style={{ marginBottom: 4 }}>
-          {lang === "hi" ? "स्वामी: " : "Rules: "}
-          {pl.owns_meaning.map((o: any) => <span key={o.house} className="chip gray">{lang === "hi" ? `भाव ${o.house}` : `H${o.house}`} – {o.meaning.split(",").slice(0, 2).join(",")}</span>)}
+          {t("rules_label")}
+          {pl.owns_meaning.map((o: any) => <span key={o.house} className="chip gray">{t("house_short")}{o.house} – {o.meaning.split(",").slice(0, 2).join(",")}</span>)}
         </div>)}
       <p style={{ fontSize: 14 }}>{pl.text}</p>
     </div>);
@@ -45,7 +45,7 @@ export function RemedySet({ fs, title }: { fs: any; title?: ReactNode }) {
         {fs.systems.map((s: any) => (
           <div key={s.id} className="box" style={s.tone === "bad" ? { borderColor: "var(--bad)" } : s.tone === "good" ? { borderColor: "var(--good)" } : undefined}>
             <h5>{t("sys_" + s.id)}{s.id === "gem" && fs.gem_verdict && (
-              <span className={`chip ${s.tone || "gray"}`} style={{ marginLeft: 6 }}>{GEM_LABEL[fs.gem_verdict]?.[lang === "hi" ? 1 : 0]}</span>)}</h5>
+              <span className={`chip ${s.tone || "gray"}`} style={{ marginLeft: 6 }}>{t("gem_" + fs.gem_verdict)}</span>)}</h5>
             {s.items.length ? <ul>{s.items.map((x: string, i: number) => <li key={i}>{x}</li>)}</ul> : null}
             {s.note && <div className="note">{s.note}</div>}
             <div className="note" style={{ marginTop: 4 }}>{s.source}</div>

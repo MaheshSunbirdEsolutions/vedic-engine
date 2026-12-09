@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserButton, useAuth } from "@clerk/nextjs";
 import { api } from "@/lib/api";
-import { useI18n } from "@/lib/i18n";
+import { SUPPORTED_LANGS, useI18n } from "@/lib/i18n";
 
 export default function Header() {
   const { t, lang, setLang } = useI18n();
@@ -33,12 +33,20 @@ export default function Header() {
       </nav>
       <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 10 }}>
         <div className="lang" style={{ marginLeft: 0 }}>
-          <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>English</button>
-          <button className={lang === "hi" ? "on" : ""} onClick={() => setLang("hi")}>हिन्दी</button>
+          {SUPPORTED_LANGS.map((l) => (
+            <button
+              key={l.code}
+              type="button"
+              className={lang === l.code ? "on" : ""}
+              onClick={() => setLang(l.code)}
+            >
+              {l.label}
+            </button>
+          ))}
         </div>
         {isLoaded && !isSignedIn && (
           <Link href="/sign-in" className="btn light" style={{ padding: "6px 12px" }}>
-            {lang === "hi" ? "साइन इन" : "Sign in"}
+            {t("sign_in") === "sign_in" ? (lang === "hi" ? "साइन इन" : "Sign in") : t("sign_in")}
           </Link>
         )}
         {isLoaded && isSignedIn && (
@@ -48,7 +56,7 @@ export default function Header() {
               className={path === "/account" ? "btn" : "btn light"}
               style={{ padding: "6px 12px" }}
             >
-              {lang === "hi" ? "खाता" : "Account"}
+              {t("nav_account") === "nav_account" ? (lang === "hi" ? "खाता" : "Account") : t("nav_account")}
             </Link>
             <UserButton />
           </>

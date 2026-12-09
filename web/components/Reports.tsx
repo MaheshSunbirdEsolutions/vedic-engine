@@ -1,11 +1,11 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useUser } from "@clerk/nextjs";
 import { api, birthOf, nowIn, type Kundli as K } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
-import { Kundli, NorthChart, SIGNS, useLabels } from "./Charts";
-import { isCurrent } from "./Tabs";
+import { ChartStylePicker, Kundli, NorthChart, SIGNS, useLabels, type ChartStyle } from "./Charts";
+import { CharaDashaView, JaiminiChartsView, SadeTab, YoginiDashaView, isCurrent } from "./Tabs";
 import { BhavTable, ExpandCtx, Fold, HealthWatch, NakDoshas, PlacementCard, RemedyDays, RemedyPlan, RemedySet } from "./Explain";
 import { DailyView } from "./DailyReport";
 
@@ -16,7 +16,14 @@ const REPORTS = [
   { key: "issues", ep: "issues", label: "rep_issues" }, { key: "wrong", ep: "full", label: "rep_wrong" },
   { key: "full", ep: "full", label: "rep_full" }, { key: "life", ep: "life-areas", label: "rep_life" },
   { key: "varsh", ep: "varshphal", label: "rep_varsh" }, { key: "lk", ep: "lal-kitab", label: "rep_lk" },
-  { key: "nak", ep: "nakshatra", label: "rep_nakshatra" }, { key: "tirtha", ep: "tirtha", label: "rep_tirtha" }, { key: "bhrigu", ep: "bhrigu", label: "rep_bhrigu" },
+  { key: "nak", ep: "nakshatra", label: "rep_nakshatra" }, { key: "babynames", ep: "baby-names", label: "rep_babynames" },
+  { key: "ishtdevata", ep: "isht-devata", label: "rep_isht_devata" }, { key: "healthindex", ep: "health-index", label: "rep_health_index" },
+  { key: "ascendant", ep: "ascendant", label: "rep_ascendant" }, { key: "moonsign", ep: "moon-sign", label: "rep_moonsign" },
+  { key: "love", ep: "love", label: "rep_love" }, { key: "career", ep: "career", label: "rep_career" },
+  { key: "nature", ep: "nature", label: "rep_nature" }, { key: "keypoints", ep: "key-points", label: "rep_keypoints" },
+  { key: "planetsconsider", ep: "planets-consideration", label: "rep_planets_consider" }, { key: "brihat", ep: "brihat-kundli", label: "rep_brihat" },
+  { key: "tirtha", ep: "tirtha", label: "rep_tirtha" }, { key: "bhrigu", ep: "bhrigu", label: "rep_bhrigu" },
+  { key: "parihara", ep: "full", label: "parihara_title" },
 ];
 const pad3 = (n: number) => String(n).padStart(3, "0");
 
@@ -31,6 +38,8 @@ export default function Reports({ kundli, chart }: { kundli: K; chart: any }) {
   const [err, setErr] = useState("");
   const [books, setBooks] = useState({ lalkitab: 0, bhrigu: 0 });
   const [expand, setExpand] = useState(false);
+  const detailsRef = useRef<HTMLDivElement>(null);
+  const shouldScrollRef = useRef(false);
   const cur = REPORTS.find((r) => r.key === rep)!;
   const key = `${cur.ep}|${lang}|${rep === "daily" ? day : year}`;
 
@@ -43,10 +52,32 @@ export default function Reports({ kundli, chart }: { kundli: K; chart: any }) {
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const d = data[key];
+  const scrollToDetails = () => {
+    detailsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  useEffect(() => {
+    if (!shouldScrollRef.current) return;
+    scrollToDetails();
+    if (d || err) shouldScrollRef.current = false;
+  }, [rep, d, err]);
+
   return (
     <div>
-      <div className="subtabs noprint">
-        {REPORTS.map((r) => <button key={r.key} className={rep === r.key ? "on" : ""} onClick={() => setRep(r.key)}>{t(r.label)}</button>)}
+      <div className="chart-menu noprint">
+        {REPORTS.map((r) => (
+          <button key={r.key} className={rep === r.key ? "on" : ""} onClick={() => {
+            shouldScrollRef.current = true;
+            if (rep === r.key) { scrollToDetails(); shouldScrollRef.current = false; }
+            else setRep(r.key);
+          }}>
+            <span className="chk" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2.2 6.2L4.8 8.8L9.8 3.4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <span>{t(r.label)}</span>
+          </button>
+        ))}
       </div>
       <div className="noprint btnrow" style={{ marginBottom: 10, alignItems: "end" }}>
         {rep === "daily"
@@ -55,6 +86,7 @@ export default function Reports({ kundli, chart }: { kundli: K; chart: any }) {
         <button className="ghost" onClick={() => setExpand((x) => !x)}>{expand ? t("collapse_all") : t("expand_all")}</button>
         <button className="ghost" onClick={() => { setExpand(true); setTimeout(() => window.print(), 300); }}>{t("print")}</button>
       </div>
+      <div ref={detailsRef} style={{ scrollMarginTop: 16 }}>
       {err && <p className="err" style={{ display: "block" }}>{err}</p>}
       {!d && !err && <div className="empty">{t("loading")}</div>}
       {d && (
@@ -70,12 +102,25 @@ export default function Reports({ kundli, chart }: { kundli: K; chart: any }) {
           {rep === "varsh" && <Varsh r={d} books={books} />}
           {rep === "lk" && <LK r={d} books={books} />}
           {rep === "nak" && <Nak r={d} />}
+          {rep === "babynames" && <BabyNames r={d} />}
+          {rep === "ishtdevata" && <IshtDevata r={d} />}
+          {rep === "healthindex" && <HealthIndex r={d} />}
+          {rep === "ascendant" && <AscendantReport r={d} chart={chart} />}
+          {rep === "moonsign" && <MoonSignReport r={d} chart={chart} />}
+          {rep === "love" && <LoveReport r={d} chart={chart} />}
+          {rep === "career" && <CareerReport r={d} chart={chart} />}
+          {rep === "nature" && <NatureReport r={d} />}
+          {rep === "keypoints" && <KeyPointsReport r={d} />}
+          {rep === "planetsconsider" && <PlanetsConsiderReport r={d} />}
+          {rep === "brihat" && <BrihatKundli r={d} books={books} setYear={setYear} />}
           {rep === "tirtha" && <Tirtha r={d} />}
           {rep === "lifepred" && <LifePred r={d} />}
           {rep === "yearpred" && <YearPred r={d} setYear={setYear} />}
           {rep === "bhrigu" && <Bhrigu r={d} books={books} />}
+          {rep === "parihara" && <PariharaReport chart={chart} />}
         </div>
         </ExpandCtx.Provider>)}
+      </div>
     </div>
   );
 }
@@ -140,7 +185,7 @@ function Issues({ r }: { r: any; books: any }) {
       <div key={i.rank} className="issue">
         <div className="head"><div className="rank">{i.rank}</div><h3 style={{ margin: 0 }}>{i.area_name}</h3>
           <span className={`chip ${i.priority === "high" ? "bad" : i.priority === "medium" ? "mixed" : "gray"}`}>{t(i.priority)}</span>
-          <span className="note">{t("key_planet")}: <b>{T(i.key_planet)}</b> · {lang === "hi" ? "अंक" : "score"} {i.score}</span></div>
+          <span className="note">{t("key_planet")}: <b>{T(i.key_planet)}</b> · {t("score_label")} {i.score}</span></div>
         <div className="bar" style={{ margin: "8px 0" }}><i style={{ width: `${Math.min(100, i.score * 7)}%` }} /></div>
         {i.house_info && <p className="note">{t("this_house")} <b>{i.house_info.house} – {i.house_info.name}</b>: {i.house_info.meaning}</p>}
         <b>{t("why")}:</b><ul>{i.evidence.map((e: any, k: number) => <li key={k}>{e.text} <span className="note">({e.source})</span></li>)}</ul>
@@ -191,7 +236,7 @@ const VARGA_NAMES: Record<string, { en: string; hi: string; domain_en: string; d
 function Full({ r }: { r: any }) {
   const { t, T, lang, fmtD } = useI18n();
   const labels = useLabels();
-  const [style, setStyle] = useState<"north" | "south">("north");
+  const [style, setStyle] = useState<ChartStyle>("north");
   const c = r.chart, j = r.jaimini, av = r.ashtakavarga;
   const vargas = Object.keys(c.vargas);
   const vmap = (D: string) => Object.fromEntries(Object.entries<any>(c.vargas[D].planets).map(([p, s]) => [p, SIGNS.indexOf(s)]));
@@ -207,11 +252,9 @@ function Full({ r }: { r: any }) {
     return info ? `${D} · ${lang === "hi" ? `${info.hi} (${info.domain_hi})` : `${info.en} (${info.domain_en})`}` : D;
   };
   return (<>
-    <h3>{t("shodashvarga") === "shodashvarga" ? (lang === "hi" ? "षोडशवर्ग कुंडलियाँ (16 वर्ग चक्र)" : "Shodashvarga Charts (16 Divisional Charts)") : t("shodashvarga")}</h3>
-    <p className="note">{t("shodashvarga_note") === "shodashvarga_note" ? (lang === "hi" ? "सभी 16 प्रमुख विभागीय वर्ग कुंडलियाँ नाम व विषय सहित।" : "All 16 classical Parashari divisional charts (D1–D60) with real chart names.") : t("shodashvarga_note")}</p>
-    <div className="noprint" style={{ marginBottom: 10 }}><span className="note">{t("chart_style")}</span>
-      <button className="ghost" onClick={() => setStyle("north")}>{style === "north" ? <b>{t("north")}</b> : t("north")}</button>
-      <button className="ghost" onClick={() => setStyle("south")}>{style === "south" ? <b>{t("south")}</b> : t("south")}</button></div>
+    <h3>{t("shodashvarga")}</h3>
+    <p className="note">{t("shodashvarga_note")}</p>
+    <ChartStylePicker style={style} setStyle={setStyle} />
     <div className="mini">
       {SHODASHVARGA.filter((D) => c.vargas[D]).map((D) => (
         <div key={D} className="chartbox">
@@ -233,10 +276,7 @@ function Full({ r }: { r: any }) {
       <tr><td><b>{T("Lagna")}</b></td>{vargas.map((D) => <td key={D}>{short(c.vargas[D].lagna)}</td>)}</tr>
       {Object.keys(c.planets).map((p) => <tr key={p}><td><b>{T(p)}</b></td>{vargas.map((D) => <td key={D}>{short(c.vargas[D].planets[p])}</td>)}</tr>)}
     </tbody></table></div>
-    <div className="grid2">
-      <div><h3>{t("karakas")}</h3><table><tbody>{Object.entries<any>(j.karakas).map(([k, v]) => <tr key={k}><td><b>{k}</b></td><td>{T(v.planet)}</td><td className="note">{v.meaning}</td></tr>)}</tbody></table></div>
-      <div><h3>{t("arudhas")}</h3><table><tbody>{Object.entries<any>(j.arudhas).map(([k, v]) => <tr key={k}><td><b>{k}</b></td><td>{T(v)}</td><td>{t("house")} {j.arudha_houses[k]}</td></tr>)}</tbody></table></div>
-    </div>
+    <JaiminiChartsView j={j} c={c} style={style} />
     <h3>{t("sav")}</h3>
     <div style={{ overflow: "auto" }}><table><tbody>
       <tr>{av.signs.map((s: string) => <th key={s}>{short(s)}</th>)}<th>Σ</th></tr>
@@ -255,21 +295,26 @@ function Full({ r }: { r: any }) {
   </>);
 }
 
-function Life({ r }: { r: any }) {
+function LifeAreaCard({ a }: { a: any }) {
   const { t, T } = useI18n();
+  return (
+    <div className="issue">
+      <div className="head"><h3 style={{ margin: 0 }}>{a.title}</h3>
+        <span className={`chip ${a.verdict_key === "strong" ? "good" : a.verdict_key === "moderate" ? "mixed" : "bad"}`}>{a.verdict}</span>
+        <span className="note">{t("house")} {a.house} ({T(a.sign)}, {T(a.lord)}) · {a.varga} · {T(a.karaka)}{a.chara_karaka ? ` · ${T(a.chara_karaka)}` : ""}</span></div>
+      {a.house_info && <p className="note">{t("this_house")} <b>{a.house_info.name}</b>: {a.house_info.meaning}</p>}
+      <ul>{a.points.map((p: any, i: number) => <li key={i}>{p.text}</li>)}</ul>
+      {a.lord_placement && <><b>{t("house_lord_sits")}:</b><PlacementCard pl={a.lord_placement} compact /></>}
+      {a.occupants?.length > 0 && <Fold summary={`${t("planets_in_house")} (${a.occupants.length})`}>{a.occupants.map((pl: any) => <PlacementCard key={pl.planet} pl={pl} compact />)}</Fold>}
+      {a.periods.length > 0 && <><b>{t("periods")}:</b> <span className="note">{a.periods.map((w: any) => `${T(w.md)}–${T(w.ad)} (${w.start.slice(0, 7)} → ${w.end.slice(0, 7)})`).join(" · ")}</span></>}
+      {a.remedy && <Fold summary={`${t("remedies")} – ${T(a.lord)}`}><RemedySet fs={a.remedy} /></Fold>}
+    </div>
+  );
+}
+
+function Life({ r }: { r: any }) {
   return (<>
-    {r.areas.map((a: any) => (
-      <div key={a.area} className="issue">
-        <div className="head"><h3 style={{ margin: 0 }}>{a.title}</h3>
-          <span className={`chip ${a.verdict_key === "strong" ? "good" : a.verdict_key === "moderate" ? "mixed" : "bad"}`}>{a.verdict}</span>
-          <span className="note">{t("house")} {a.house} ({T(a.sign)}, {T(a.lord)}) · {a.varga} · {T(a.karaka)}{a.chara_karaka ? ` · ${T(a.chara_karaka)}` : ""}</span></div>
-        {a.house_info && <p className="note">{t("this_house")} <b>{a.house_info.name}</b>: {a.house_info.meaning}</p>}
-        <ul>{a.points.map((p: any, i: number) => <li key={i}>{p.text}</li>)}</ul>
-        {a.lord_placement && <><b>{t("house_lord_sits")}:</b><PlacementCard pl={a.lord_placement} compact /></>}
-        {a.occupants?.length > 0 && <Fold summary={`${t("planets_in_house")} (${a.occupants.length})`}>{a.occupants.map((pl: any) => <PlacementCard key={pl.planet} pl={pl} compact />)}</Fold>}
-        {a.periods.length > 0 && <><b>{t("periods")}:</b> <span className="note">{a.periods.map((w: any) => `${T(w.md)}–${T(w.ad)} (${w.start.slice(0, 7)} → ${w.end.slice(0, 7)})`).join(" · ")}</span></>}
-        {a.remedy && <Fold summary={`${t("remedies")} – ${T(a.lord)}`}><RemedySet fs={a.remedy} /></Fold>}
-      </div>))}
+    {r.areas.map((a: any) => <LifeAreaCard key={a.area} a={a} />)}
     <p className="note">{r.areas[0]?.source}</p>
   </>);
 }
@@ -369,6 +414,476 @@ function Nak({ r }: { r: any }) {
     <HealthWatch rows={r.health} />
     {r.placements?.length > 0 && <Fold summary={t("planets_explained")}>{r.placements.map((pl: any) => <PlacementCard key={pl.planet} pl={pl} />)}</Fold>}
     <p className="note">{r.source}</p>
+  </>);
+}
+
+function BabyNames({ r }: { r: any }) {
+  const { t, T, lang } = useI18n();
+  const [gender, setGender] = useState<"all" | "boy" | "girl">("all");
+  const [padaFilter, setPadaFilter] = useState<"birth" | "all" | string>("birth");
+  const [q, setQ] = useState("");
+
+  const bs = r.birth_syllable || {};
+  const av = r.avakhada || {};
+  const list = (r.names || []).filter((n: any) => {
+    if (gender !== "all" && n.gender !== gender) return false;
+    if (padaFilter === "birth" && !n.is_birth_pada) return false;
+    if (padaFilter !== "birth" && padaFilter !== "all" && n.syllable_hi !== padaFilter) return false;
+    if (q.trim()) {
+      const s = q.trim().toLowerCase();
+      const hay = `${n.name_en} ${n.name_hi} ${n.meaning_en} ${n.meaning_hi}`.toLowerCase();
+      if (!hay.includes(s)) return false;
+    }
+    return true;
+  });
+
+  return (<>
+    <p className="note">{t("baby_intro")}</p>
+    <div className="summary">
+      <div className="stat"><span>{t("nakshatra")}</span><b>{T(r.nakshatra)} · {t("pada")} {r.pada}</b><span>{t("nak_lord")}: {T(r.nakshatra_lord)}</span></div>
+      <div className="stat"><span>{t("birth_syllable")}</span><b>{lang === "hi" ? `${bs.syllable_hi} (${bs.syllable_en})` : `${bs.syllable_en} (${bs.syllable_hi})`}</b></div>
+      <div className="stat"><span>{t("moon_sign")}</span><b>{T(r.rashi)}</b><span>{t("lord")}: {T(r.rashi_lord)}</span></div>
+      <div className="stat"><span>{t("gana_nadi")}</span><b>{av.gana} · {av.nadi}</b><span>{av.yoni} · {av.varna}</span></div>
+    </div>
+
+    <div style={{ marginBottom: 12 }}>
+      <span className="note" style={{ marginRight: 8 }}>{t("all_4_padas_label")}</span>
+      {(r.padas || []).map((p: any) => (
+        <button
+          key={p.pada}
+          className={`chip ${padaFilter === p.syllable_hi || (padaFilter === "birth" && p.is_birth_pada) ? "" : "gray"}`}
+          style={{ border: 0, cursor: "pointer", outline: p.is_birth_pada ? "2px solid var(--accent)" : undefined }}
+          onClick={() => setPadaFilter(p.syllable_hi)}
+        >
+          {t("pada")} {p.pada}: {p.syllable_hi} ({p.syllable_en}){p.is_birth_pada ? " ★" : ""}
+        </button>
+      ))}
+    </div>
+
+    <div className="noprint" style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 14 }}>
+      <div className="subtabs" style={{ marginBottom: 0 }}>
+        <button className={gender === "all" ? "on" : ""} onClick={() => setGender("all")}>{t("filter_all")} ({r.names?.length || 0})</button>
+        <button className={gender === "boy" ? "on" : ""} onClick={() => setGender("boy")}>{t("boy")}</button>
+        <button className={gender === "girl" ? "on" : ""} onClick={() => setGender("girl")}>{t("girl")}</button>
+      </div>
+      <div className="subtabs" style={{ marginBottom: 0 }}>
+        <button className={padaFilter === "birth" ? "on" : ""} onClick={() => setPadaFilter("birth")}>
+          {t("birth_pada")} ({lang === "hi" ? bs.syllable_hi : bs.syllable_en})
+        </button>
+        <button className={padaFilter === "all" ? "on" : ""} onClick={() => setPadaFilter("all")}>
+          {t("all_4_padas_btn")}
+        </button>
+      </div>
+      <div style={{ minWidth: 180, flex: "0 1 220px" }}>
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={t("filter_name_ph")}
+        />
+      </div>
+    </div>
+
+    <div style={{ overflow: "auto" }}>
+      <table><tbody>
+        <tr>
+          <th>{t("col_name")}</th>
+          <th>{t("col_syllable")}</th>
+          <th>{t("pada")}</th>
+          <th>{t("col_gender")}</th>
+          <th>{t("meaning")}</th>
+        </tr>
+        {list.length === 0 ? (
+          <tr><td colSpan={5} className="note">{t("no_matching_names")}</td></tr>
+        ) : list.map((n: any, idx: number) => (
+          <tr key={`${n.name_en}-${n.pada}-${idx}`}>
+            <td><b>{lang === "hi" ? `${n.name_hi} (${n.name_en})` : `${n.name_en} (${n.name_hi})`}</b></td>
+            <td><span className={`chip ${n.is_birth_pada ? "" : "gray"}`}>{lang === "hi" ? `${n.syllable_hi} (${n.syllable_en})` : `${n.syllable_en} (${n.syllable_hi})`}</span></td>
+            <td>{t("pada")} {n.pada}</td>
+            <td><span className={`chip ${n.gender === "boy" ? "good" : "mixed"}`}>{n.gender === "boy" ? t("boy") : t("girl")}</span></td>
+            <td>{lang === "hi" ? n.meaning_hi : n.meaning_en}</td>
+          </tr>
+        ))}
+      </tbody></table>
+    </div>
+  </>);
+}
+
+function IshtDevata({ r }: { r: any }) {
+  const { t, T, lang } = useI18n();
+  const cards = [r.ishta, r.dharma, r.palana, r.mantra_5th].filter(Boolean);
+  return (<>
+    <p className="note">{t("isht_intro")}</p>
+    <div className="summary">
+      <div className="stat"><span>{t("atmakaraka_label")}</span><b>{T(r.atmakaraka)}</b></div>
+      <div className="stat"><span>{t("karakamsa_sign_label")}</span><b>{T(r.karakamsa_sign)}</b></div>
+      <div className="stat"><span>{t("your_isht_devata")}</span><b>{r.ishta?.deity}</b><span>{r.ishta?.avatar} ({T(r.ishta?.indicator_planet)})</span></div>
+      <div className="stat"><span>{t("twelfth_from_ak")}</span><b>{T(r.ishta?.house_sign)}</b><span>{r.ishta?.basis === "occupant" ? t("by_d9_occupant") : t("by_sign_lord")}</span></div>
+    </div>
+
+    <div className="grid2">
+      {cards.map((dv: any) => (
+        <div key={dv.key} className={`finding ${dv.key === "ishta" ? "benefic" : ""}`}>
+          <h4>
+            {dv.title} — {dv.deity}{" "}
+            <span className="chip">{dv.avatar}</span>
+          </h4>
+          <p className="note" style={{ marginBottom: 6 }}>{dv.subtitle}</p>
+          <p>
+            <b>{t("determining_house")}</b> {dv.chart_source} {T(dv.house_sign)} ({t("lord")}: {T(dv.house_lord)})
+            {" · "}
+            <b>{t("determined_by")}</b>{" "}
+            {dv.occupants?.length
+              ? `${t("occupied_by")} ${dv.occupants.map(T).join(", ")} (${t("primary_label")}: ${T(dv.indicator_planet)})`
+              : `${t("empty_house_lord")} ${T(dv.indicator_planet)}`}
+          </p>
+          <p><b>{t("mantra_label")}</b> {dv.mantra}</p>
+          <p><b>{t("path_stotra")}</b> {dv.path} · <b>{t("day_label")}</b> {dv.day}</p>
+          <p className="note"><b>{t("practice_karma")}</b> {dv.practice}</p>
+          <div className="src">{dv.shloka}</div>
+        </div>
+      ))}
+    </div>
+
+    {r.swamsa_houses?.length > 0 && (
+      <>
+        <h3 style={{ marginTop: 18 }}>{t("swamsa_houses")}</h3>
+        <div style={{ overflow: "auto" }}>
+          <table><tbody>
+            <tr>
+              <th>{t("house")}</th>
+              <th>{t("sign")}</th>
+              <th>{t("lord")}</th>
+              <th>{t("occupants")} (D9)</th>
+            </tr>
+            {r.swamsa_houses.map((h: any) => (
+              <tr key={h.house} className={h.house === 12 || h.house === 9 ? "cur" : undefined}>
+                <td><b>{h.house}</b>{h.house === 12 ? ` (${t("ishta_house")})` : h.house === 9 ? ` (${t("dharma_house")})` : ""}</td>
+                <td>{T(h.sign)}</td>
+                <td>{T(h.lord)}</td>
+                <td>{h.planets.map(T).join(", ") || "—"}</td>
+              </tr>
+            ))}
+          </tbody></table>
+        </div>
+      </>
+    )}
+    <p className="note" style={{ marginTop: 10 }}>{r.source}</p>
+  </>);
+}
+
+function HealthIndex({ r }: { r: any }) {
+  const { t, T, lang } = useI18n();
+  const td = r.tridosha || {};
+  const barColor = (s: number) => (s >= 70 ? "var(--good)" : s >= 50 ? "var(--mixed)" : "var(--bad)");
+
+  return (<>
+    <div className="summary" style={{ alignItems: "stretch" }}>
+      <div className="stat" style={{ minWidth: 210 }}>
+        <span>{t("overall_health_index")}</span>
+        <div className="big">{r.overall_score} <span style={{ fontSize: 16, fontWeight: 500, color: "var(--muted)" }}>/ 100</span></div>
+        <span className={`chip ${r.tier_chip || "gray"}`}>{r.tier_label}</span>
+      </div>
+      <div className="stat"><span>{t("lagna")}</span><b>{T(r.lagna_sign)}</b><span>{t("lord")}: {T(r.lagna_lord)} · SAV {r.sav_lagna}</span></div>
+      <div className="stat"><span>{t("strongest")}</span><b>{T(r.strongest_planet)}</b><span>H6 SAV {r.sav_sixth}</span></div>
+      <div className="stat"><span>{t("ayurvedic_prakruti")}</span><b>{td.dominant_label}</b><span>V:{td.vata_pct}% · P:{td.pitta_pct}% · K:{td.kapha_pct}%</span></div>
+    </div>
+
+    <h3>{t("immunity_pillars")}</h3>
+    <div className="grid2">
+      {(r.pillars || []).map((pl: any) => (
+        <div key={pl.key} className="finding" style={{ marginBottom: 0 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <b>{pl.title}</b>
+            <span className={`chip ${pl.score >= 70 ? "good" : pl.score >= 50 ? "mixed" : "bad"}`}>{pl.score} / 100 ({pl.weight_pct}%)</span>
+          </div>
+          <div className="bar" style={{ margin: "8px 0" }}>
+            <i style={{ width: `${pl.score}%`, background: barColor(pl.score) }} />
+          </div>
+          <div className="note">{pl.detail}</div>
+        </div>
+      ))}
+    </div>
+
+    <div className="grid2" style={{ marginTop: 16 }}>
+      <div className="finding">
+        <h4>{t("tridosha_balance")} — {td.dominant_label}</h4>
+        <div style={{ margin: "8px 0" }}>
+          <span className="chip gray">Vata: {td.vata_pct}%</span>
+          <span className="chip mixed">Pitta: {td.pitta_pct}%</span>
+          <span className="chip good">Kapha: {td.kapha_pct}%</span>
+        </div>
+        <p>{td.advice}</p>
+      </div>
+      <div className="finding">
+        <h4>{t("running_now")} ({(r.dasha_current || []).map(T).join(" / ") || "—"})</h4>
+        <p>{r.dasha_health_note}</p>
+      </div>
+    </div>
+
+    {r.afflictions?.length > 0 && (
+      <div style={{ marginTop: 14 }}>
+        <h3>{t("sensitive_health")}</h3>
+        {r.afflictions.map((a: any, i: number) => (
+          <div key={i} className={`finding ${a.severity >= 3 ? "challenging" : "mixed"}`}>
+            <p style={{ margin: 0 }}>{a.text}</p>
+          </div>
+        ))}
+      </div>
+    )}
+
+    <HealthWatch rows={r.health_watch || []} />
+    <p className="note" style={{ marginTop: 12 }}><b>{t("disclaimer_label")}</b> {r.disclaimer} · {r.source}</p>
+  </>);
+}
+
+function AscendantReport({ r, chart }: { r: any; chart: any }) {
+  const { t, T, lang } = useI18n();
+  const labels = useLabels();
+  const d1 = Object.fromEntries(Object.entries<any>(chart.planets).map(([p, v]) => [p, v.sign_index - 1]));
+  return (<>
+    <div className="summary">
+      <div className="stat"><span>{t("lagna")}</span><b>{T(r.sign)} {r.degree}</b><span>{r.nakshatra?.name ? `${T(r.nakshatra.name)} (${r.nakshatra.pada})` : ""}</span></div>
+      <div className="stat"><span>{t("lord")}</span><b>{T(r.lord)}</b><span>{r.element} · {r.quality}</span></div>
+      <div className="stat"><span>D9 / D10 Lagna</span><b>{T(r.d9_lagna)} / {T(r.d10_lagna)}</b></div>
+      <div className="stat"><span>{t("lucky_colour_no")}</span><b>{r.lucky_colour}</b><span>{(r.lucky_numbers || []).join(", ")}</span></div>
+    </div>
+    <div className="finding benefic"><h4>{T(r.sign)} {t("lagna")}</h4><p>{r.summary}</p></div>
+    <div className="charts" style={{ maxWidth: 400, margin: "12px auto" }}>
+      <div className="chartbox"><div className="cap">{t("d1")}</div><Kundli style="north" lagna={chart.lagna.sign_index - 1} bySign={labels(d1)} centerLabel={T(r.sign)} /></div>
+    </div>
+    <h3>{t("asc_lord_placement")} ({T(r.lord)})</h3>
+    {r.lord_placement && <PlacementCard pl={r.lord_placement} />}
+    {r.first_house_occupants?.length > 0 && <>
+      <h3>{t("planets_in_1st")}</h3>
+      {r.first_house_occupants.map((pl: any) => <PlacementCard key={pl.planet} pl={pl} compact />)}
+    </>}
+    {r.remedy && <Fold summary={`${t("remedies")} – ${T(r.lord)}`} open><RemedySet fs={r.remedy} /></Fold>}
+    <p className="note">{r.source}</p>
+  </>);
+}
+
+function MoonSignReport({ r, chart }: { r: any; chart: any }) {
+  const { t, T, lang } = useI18n();
+  const labels = useLabels();
+  const avk = r.avakhada || {};
+  const d1 = Object.fromEntries(Object.entries<any>(chart.planets).map(([p, v]) => [p, v.sign_index - 1]));
+  return (<>
+    <div className="summary">
+      <div className="stat"><span>{t("moon_sign")}</span><b>{T(r.sign)} {r.degree}</b><span>{t("lord")}: {T(r.lord)}</span></div>
+      <div className="stat"><span>{t("nakshatra")}</span><b>{T(avk.nakshatra)} ({t("pada")} {avk.pada})</b><span>{avk.syllable_hi} ({avk.syllable_en})</span></div>
+      <div className="stat"><span>{t("paksha_element")}</span><b>{r.paksha}</b><span>{r.element} · {r.quality}</span></div>
+      <div className="stat"><span>{t("avakhada")}</span><b>{avk.gana} · {avk.nadi}</b><span>{avk.yoni} · {avk.varna} · {avk.vashya}</span></div>
+    </div>
+    <div className="finding benefic"><h4>{T(r.sign)} {t("moon_sign")}</h4><p>{r.summary}</p></div>
+    <div className="charts" style={{ maxWidth: 400, margin: "12px auto" }}>
+      <div className="chartbox"><div className="cap">{t("chandra_chart")} ({T(r.sign)})</div><Kundli style="north" lagna={chart.planets.Moon.sign_index - 1} bySign={labels(d1)} centerLabel={t("chandra_short")} /></div>
+    </div>
+    {r.sade_sati && <p><b>{t("sade_now")}:</b> {r.sade_sati.sade_sati ? <span className="chip bad">{t("yes")} · {T(r.sade_sati.phase)}</span> : <span className="chip good">{t("no")}</span>}</p>}
+    {r.moon_placement && <PlacementCard pl={r.moon_placement} />}
+    {r.remedy && <Fold summary={`${t("remedies")} – ${T("Moon")}`}><RemedySet fs={r.remedy} /></Fold>}
+    <p className="note">{r.source}</p>
+  </>);
+}
+
+function LoveReport({ r, chart }: { r: any; chart: any }) {
+  const { t, T, lang } = useI18n();
+  const labels = useLabels();
+  const d9Map = Object.fromEntries(Object.entries<string>(chart.vargas.D9.planets).map(([p, s]) => [p, SIGNS.indexOf(s)]));
+  return (<>
+    <p className="note">{r.note}</p>
+    <div className="summary">
+      <div className="stat"><span>{t("upapada_lagna")}</span><b>{T(r.upapada?.sign)} ({t("house")} {r.upapada?.house})</b></div>
+      <div className="stat"><span>{t("darakaraka_label")}</span><b>{T(r.darakaraka?.planet)}</b></div>
+      <div className="stat"><span>D9 7th {t("sign")}</span><b>{T(r.d9_7th_sign)}</b></div>
+      <div className="stat"><span>{t("manglik")}</span><b>{r.manglik?.present ? <span className="chip bad">{t("yes")}</span> : r.manglik?.cancelled ? <span className="chip good">{t("cancelled")}</span> : <span className="chip good">{t("no")}</span>}</b></div>
+    </div>
+    {r.manglik?.cancelled && r.manglik?.cancellations?.length > 0 && (
+      <div className="finding benefic">
+        <h4>{t("manglik")} — {t("parihara_title")}</h4>
+        <ul style={{ margin: "4px 0 0 18px" }}>
+          {r.manglik.cancellations.map((c: any) => {
+            const ck = `cancel_${c.id}`;
+            return <li key={c.id}>{t(ck) !== ck ? t(ck) : (lang === "hi" ? c.hi : c.en)}</li>;
+          })}
+        </ul>
+      </div>
+    )}
+    {r.area && <LifeAreaCard a={r.area} />}
+    <div className="charts" style={{ maxWidth: 400, margin: "12px auto" }}>
+      <div className="chartbox"><div className="cap">{t("d9")}</div><Kundli style="north" lagna={SIGNS.indexOf(chart.vargas.D9.lagna)} bySign={labels(d9Map)} centerLabel="D9" /></div>
+    </div>
+    <h3>{t("romance_marriage_venus")}</h3>
+    {r.lord5 && <PlacementCard pl={r.lord5} compact />}
+    {r.lord7 && <PlacementCard pl={r.lord7} compact />}
+    {r.venus && <PlacementCard pl={r.venus} compact />}
+    {r.darakaraka?.placement && <PlacementCard pl={r.darakaraka.placement} compact />}
+    {r.remedy && <Fold summary={`${t("remedies")} – ${T(r.lord7?.planet)}`}><RemedySet fs={r.remedy} /></Fold>}
+    {r.venus_remedy && <Fold summary={`${t("remedies")} – ${T("Venus")}`}><RemedySet fs={r.venus_remedy} /></Fold>}
+  </>);
+}
+
+function CareerReport({ r, chart }: { r: any; chart: any }) {
+  const { t, T, lang } = useI18n();
+  const labels = useLabels();
+  const d10Map = Object.fromEntries(Object.entries<string>(chart.vargas.D10.planets).map(([p, s]) => [p, SIGNS.indexOf(s)]));
+  return (<>
+    <div className="summary">
+      <div className="stat"><span>{t("tenth_house_karma")}</span><b>{T(r.tenth_sign)} ({T(r.lord10?.planet)})</b></div>
+      <div className="stat"><span>{t("amatyakaraka_label")}</span><b>{T(r.amatyakaraka?.planet)}</b></div>
+      <div className="stat"><span>{t("rajyapada_a10")}</span><b>{T(r.a10?.sign)} ({t("house")} {r.a10?.house})</b></div>
+      <div className="stat"><span>D10 Lagna / 10th</span><b>{T(r.d10?.lagna)} / {T(r.d10?.tenth_sign)}</b></div>
+    </div>
+    <div className="finding benefic">
+      <h4>{t("suitable_career")}</h4>
+      <p>{r.suggested_fields}</p>
+    </div>
+    {r.area && <LifeAreaCard a={r.area} />}
+    <div className="charts" style={{ maxWidth: 400, margin: "12px auto" }}>
+      <div className="chartbox"><div className="cap">D10 · Dashamsa</div><Kundli style="north" lagna={SIGNS.indexOf(chart.vargas.D10.lagna)} bySign={labels(d10Map)} centerLabel="D10" /></div>
+    </div>
+    {r.lord10 && <PlacementCard pl={r.lord10} compact />}
+    {r.amatyakaraka?.placement && <PlacementCard pl={r.amatyakaraka.placement} compact />}
+    {r.saturn && <PlacementCard pl={r.saturn} compact />}
+    {r.remedy && <Fold summary={`${t("remedies")} – ${T(r.lord10?.planet)}`}><RemedySet fs={r.remedy} /></Fold>}
+    <p className="note">{r.source}</p>
+  </>);
+}
+
+function NatureReport({ r }: { r: any }) {
+  const { t, T, lang } = useI18n();
+  return (<>
+    <div className="summary">
+      <div className="stat"><span>{t("lagna")}</span><b>{T(r.lagna_sign)}</b></div>
+      <div className="stat"><span>{t("moon_sign")}</span><b>{T(r.moon_sign)}</b></div>
+      <div className="stat"><span>{t("dominant_element_mode")}</span><b>{r.dominant_element}</b><span>{r.dominant_modality}</span></div>
+      <div className="stat"><span>{t("gana_ak")}</span><b>{r.gana}</b><span>AK: {T(r.atmakaraka)}</span></div>
+    </div>
+    <div className="grid2">
+      <div className="finding benefic"><h4>{t("outer_personality")}</h4><p>{r.lagna_nature}</p></div>
+      <div className="finding"><h4>{t("emotional_nature")}</h4><p>{r.moon_nature}</p></div>
+    </div>
+    <div className="grid2" style={{ marginTop: 12 }}>
+      <div>
+        <h4>{t("element_balance")}</h4>
+        {(r.elements || []).map((e: any) => <span key={e.element} className="chip gray">{e.element}: {e.count}</span>)}
+      </div>
+      <div>
+        <h4>{t("modality_balance")}</h4>
+        {(r.modalities || []).map((m: any) => <span key={m.quality} className="chip gray">{m.quality}: {m.count}</span>)}
+      </div>
+    </div>
+    {r.lagna_lord_placement && <PlacementCard pl={r.lagna_lord_placement} compact />}
+    {r.moon_placement && <PlacementCard pl={r.moon_placement} compact />}
+    {r.ak_placement && <PlacementCard pl={r.ak_placement} compact />}
+  </>);
+}
+
+function KeyPointsReport({ r }: { r: any }) {
+  const { t, T, lang } = useI18n();
+  const avk = r.avakhada || {};
+  return (<>
+    <div className="summary">
+      <div className="stat"><span>{t("lagna")}</span><b>{T(r.lagna?.sign)} {r.lagna?.degree}</b><span>{t("lord")}: {T(r.lagna?.lord)}</span></div>
+      <div className="stat"><span>{t("moon_sign")}</span><b>{T(avk.rashi)}</b><span>{T(avk.nakshatra)} ({avk.pada}) · {avk.syllable_hi}</span></div>
+      <div className="stat"><span>{t("strongest")}</span><b>{T(r.strongest_planet)}</b><span>{t("top_house")}: {r.strongest_house}</span></div>
+      <div className="stat"><span>{t("running_now")}</span><b>{(r.dasha_current || []).map(T).join(" / ")}</b></div>
+      <div className="stat"><span>{t("lucky_day_colour_no")}</span><b>{r.lucky_day} · {r.lucky_colour}</b><span>{(r.lucky_numbers || []).join(", ")}</span></div>
+    </div>
+
+    <div className="grid2">
+      <div>
+        <h3>{t("avakhada_chakra")}</h3>
+        <table><tbody>
+          <tr><td><b>{t("nakshatra")}</b></td><td>{T(avk.nakshatra)} · {t("pada")} {avk.pada} ({avk.syllable_hi} / {avk.syllable_en})</td></tr>
+          <tr><td><b>{t("gana_nadi")}</b></td><td>{avk.gana} · {avk.nadi}</td></tr>
+          <tr><td><b>{t("yoni_varna_vashya")}</b></td><td>{avk.yoni} · {avk.varna} · {avk.vashya}</td></tr>
+          <tr><td><b>{t("sade_now")}</b></td><td>{r.sade_sati?.sade_sati ? `${t("yes")} (${T(r.sade_sati.phase)})` : t("no")}</td></tr>
+        </tbody></table>
+      </div>
+      <div>
+        <h3>{t("fav_stones_gem")}</h3>
+        {(r.gems || []).map((g: any) => (
+          <div key={g.role} className={`finding ${g.verdict === "suitable" ? "benefic" : g.verdict === "avoid" ? "challenging" : "mixed"}`}>
+            <h4>{g.role}: {g.gem} <span className={`chip ${g.verdict === "suitable" ? "good" : g.verdict === "avoid" ? "bad" : "mixed"}`}>{g.verdict}</span></h4>
+            <p className="note">{T(g.planet)} · {g.metal} · {g.finger} — {g.reason}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div className="grid2" style={{ marginTop: 12 }}>
+      <div>
+        <h3>{t("key_strengths_yogas")}</h3>
+        {(r.strengths || []).map((f: any) => <div key={f.id} className="finding benefic"><h4>{f.name}</h4><p>{f.text}</p></div>)}
+      </div>
+      <div>
+        <h3>{t("key_cautions_affl")}</h3>
+        {(r.cautions || []).length === 0 ? <p className="note">{t("no_afflictions")}</p> : r.cautions.map((c: any, i: number) => <div key={i} className="finding mixed"><p style={{ margin: 0 }}>{c.text}</p></div>)}
+      </div>
+    </div>
+  </>);
+}
+
+function PlanetsConsiderReport({ r }: { r: any }) {
+  const { t, T, lang } = useI18n();
+  return (<>
+    <div style={{ overflow: "auto", marginBottom: 16 }}>
+      <table><tbody>
+        <tr>
+          <th>{t("graha")}</th>
+          <th>{t("sign")}</th>
+          <th>{t("house")} / Chalit</th>
+          <th>{t("dignity")}</th>
+          <th>Shad Bala</th>
+          <th>BAV</th>
+          <th>D9 / D10</th>
+          <th>LK {t("house")}</th>
+        </tr>
+        {(r.planets || []).map((p: any) => (
+          <tr key={p.planet}>
+            <td><b>{T(p.planet)}</b>{p.retrograde && <span className="chip gray"> R</span>}{p.combust && <span className="chip bad"> C</span>}</td>
+            <td>{T(p.sign)} {p.degree}</td>
+            <td>{p.house} / <b>{p.chalit_house}</b></td>
+            <td>{p.dignity === "n/a" ? "—" : T(p.dignity)}</td>
+            <td>{p.shadbala ? `${p.shadbala.rupas.toFixed(2)} (#${p.shadbala.rank})` : "—"}</td>
+            <td>{p.bav_bindus ?? "—"}</td>
+            <td className="note">{T(p.d9)} / {T(p.d10)}</td>
+            <td className="note">{p.lk_natal_house} → {p.lk_annual_house}</td>
+          </tr>
+        ))}
+      </tbody></table>
+    </div>
+    {(r.planets || []).map((pl: any) => <PlacementCard key={pl.planet} pl={pl} />)}
+  </>);
+}
+
+function BrihatKundli({ r, books, setYear }: { r: any; books: any; setYear: (y: number) => void }) {
+  const { t, lang } = useI18n();
+  return (<>
+    <div className="kp-print-banner">
+      <h2 style={{ margin: "0 0 6px" }}>{t("brihat_title")}</h2>
+      <p className="note" style={{ margin: 0 }}>{t("brihat_desc")}</p>
+    </div>
+
+    <div className="brihat-chapter"><h2>1. {t("rep_keypoints")}</h2><KeyPointsReport r={r.key_points} /></div>
+    <div className="brihat-chapter"><h2>2. {t("rep_full")}</h2><Full r={r} /></div>
+    <div className="brihat-chapter"><h2>3. {t("rep_ascendant")}</h2><AscendantReport r={r.ascendant} chart={r.chart} /></div>
+    <div className="brihat-chapter"><h2>4. {t("rep_moonsign")}</h2><MoonSignReport r={r.moon_sign} chart={r.chart} /></div>
+    <div className="brihat-chapter"><h2>5. {t("rep_nature")}</h2><NatureReport r={r.nature} /></div>
+    <div className="brihat-chapter"><h2>6. {t("rep_love")} & {t("rep_career")}</h2><h3>{t("rep_love")}</h3><LoveReport r={r.love} chart={r.chart} /><h3 style={{ marginTop: 18 }}>{t("rep_career")}</h3><CareerReport r={r.career} chart={r.chart} /></div>
+    <div className="brihat-chapter"><h2>7. {t("rep_planets_consider")}</h2><PlanetsConsiderReport r={r.planets_consider} /></div>
+    <div className="brihat-chapter"><h2>8. {t("rep_health_index")}</h2><HealthIndex r={r.health_index} /></div>
+    <div className="brihat-chapter"><h2>9. {t("rep_isht_devata")}</h2><IshtDevata r={r.isht_devata} /></div>
+    {r.dasha_systems && (
+      <div className="brihat-chapter">
+        <h2>10. {t("dasha_chara")} & {t("dasha_yogini")}</h2>
+        <h3>{t("dasha_chara")}</h3><CharaDashaView chara={r.dasha_systems.chara} />
+        <h3 style={{ marginTop: 18 }}>{t("dasha_yogini")}</h3><YoginiDashaView yogini={r.dasha_systems.yogini} />
+      </div>
+    )}
+    <div className="brihat-chapter"><h2>11. {t("tab_sade")} & {t("rep_year_pred")}</h2><SadeTab s={r.sade_sati} /><hr style={{ margin: "18px 0" }} /><YearPred r={r.yearly} setYear={setYear} /></div>
+    <div className="brihat-chapter"><h2>12. {t("rep_lk")}</h2><LK r={r.lal_kitab} books={books} /></div>
   </>);
 }
 
@@ -573,7 +1088,7 @@ function YearPred({ r, setYear }: { r: any; setYear: (y: number) => void }) {
     <h3>{t("years_ahead")}</h3>
     <table><tbody>
       <tr><th>{t("year")}</th><th>{t("age")}</th><th>{t("rating")}</th><th>{t("mahadasha")}</th><th>{t("jupiter_sign")}</th><th>{t("saturn_sign")}</th><th>{t("tab_sade")}</th></tr>
-      {r.years.map((y: any) => (
+      {(r.years || []).map((y: any) => (
         <tr key={y.year} className={y.year === r.year ? "cur" : ""} style={{ cursor: "pointer" }} onClick={() => setYear(y.year)}>
           <td><b>{y.year}</b></td><td>{y.age}</td><td><span className={`chip ${rateChip(y.rating)}`}>{y.rating_label}</span></td>
           <td>{y.dasha}</td><td>{T(y.jupiter)}</td><td>{T(y.saturn)}</td><td>{y.sade_sati ? "✓" : y.dhaiya ? T(y.dhaiya) : "—"}</td></tr>))}
@@ -605,4 +1120,105 @@ function Bhrigu({ r, books }: { r: any; books: any }) {
       </div>))}
     <p className="note">{r.source}</p>
   </>);
+}
+
+function PariharaReport({ chart }: { chart: any }) {
+  const { t, T, lang } = useI18n();
+  const hi = lang === "hi";
+  const ds = chart?.doshas || {};
+  const pl = chart?.planets || {};
+  const mars = pl.Mars;
+  const moon = pl.Moon;
+  const venus = pl.Venus;
+  const rahu = pl.Rahu;
+  const ketu = pl.Ketu;
+
+  const fromSign = (a: any, b: any) =>
+    a?.sign_index && b?.sign_index ? ((a.sign_index - b.sign_index + 12) % 12) + 1 : null;
+
+  const m = ds.manglik || {};
+  const ks = ds.kaal_sarp || {};
+
+  const mBadge = m.present
+    ? { cls: "bad", text: hi ? "मांगलिक" : "PRESENT" }
+    : m.cancelled
+      ? { cls: "good", text: hi ? "परिहार" : "CANCELLED" }
+      : { cls: "good", text: hi ? "नहीं" : "NONE" };
+
+  const ksBadge = ks.present
+    ? { cls: "bad", text: hi ? "कालसर्प" : "PRESENT" }
+    : ks.cancelled
+      ? { cls: "good", text: hi ? "परिहार" : "CANCELLED" }
+      : { cls: "good", text: hi ? "नहीं" : "NONE" };
+
+  const mTitle = m.present
+    ? (hi ? "मांगलिक दोष" : "Manglik")
+    : m.cancelled
+      ? (hi ? "मांगलिक दोष (परिहार)" : "Manglik Cancelled")
+      : (hi ? "मांगलिक दोष नहीं" : "Not Manglik");
+
+  const ksTitle = ks.present
+    ? (hi ? "कालसर्प दोष" : "Kaal Sarp Dosha")
+    : ks.cancelled
+      ? (hi ? "कालसर्प दोष (परिहार)" : "Kaal Sarp Cancelled")
+      : (hi ? "कालसर्प दोष नहीं" : "No Kaal Sarp Dosha");
+
+  const mMoonH = fromSign(mars, moon);
+  const mVenusH = fromSign(mars, venus);
+
+  return (
+    <>
+      <h3>{hi ? "मंगल दोष एवं परिहार" : "Mangal Dosha & Cancellations"}</h3>
+      <div className={`finding ${m.present ? "challenging" : "benefic"}`}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+          <h4 style={{ margin: 0 }}>{mTitle}</h4>
+          <span className={`chip ${mBadge.cls}`}>{mBadge.text}</span>
+        </div>
+        {mars && (
+          <p style={{ marginTop: 8 }}>
+            <b>{hi ? "मंगल स्थिति:" : "Mars Position:"}</b> {T(mars.sign)} · H{mars.house} ({t("lagna")})
+            {mMoonH ? ` · H${mMoonH} (${T("Moon")})` : ""}
+            {mVenusH ? ` · H${mVenusH} (${T("Venus")})` : ""}
+          </p>
+        )}
+        <ul style={{ margin: "4px 0 0 18px" }}>
+          {m.cancelled && (m.cancellations || []).map((c: any) => {
+            const ck = `cancel_${c.id}`;
+            return <li key={`m-${c.id}`}>{t(ck) !== ck ? t(ck) : (hi ? c.hi : c.en)}</li>;
+          })}
+          {!m.cancelled && m.present && (
+            <li>{hi ? "मंगल 1/2/4/7/8/12 भाव में स्थित है और कोई परिहार लागू नहीं है।" : "Mars occupies a Manglik house (1/2/4/7/8/12) without cancellation."}</li>
+          )}
+          {!m.cancelled && !m.present && (
+            <li>{hi ? `मंगल लग्न से H${mars?.house || "—"} में है — 1/2/4/7/8/12 से बाहर।` : `Mars is in H${mars?.house || "—"} from Lagna${mMoonH ? ` and H${mMoonH} from Moon` : ""} — outside 1/2/4/7/8/12.`}</li>
+          )}
+        </ul>
+      </div>
+
+      <h3 style={{ marginTop: 18 }}>{hi ? "कालसर्प दोष एवं परिहार" : "Kaal Sarp & Cancellations"}</h3>
+      <div className={`finding ${ks.present ? "challenging" : "benefic"}`}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+          <h4 style={{ margin: 0 }}>{ksTitle}</h4>
+          <span className={`chip ${ksBadge.cls}`}>{ksBadge.text}</span>
+        </div>
+        {rahu && ketu && (
+          <p style={{ marginTop: 8 }}>
+            <b>{hi ? "राहु / केतु अक्ष:" : "Rahu / Ketu Axis:"}</b> H{rahu.house} / H{ketu.house}
+          </p>
+        )}
+        <ul style={{ margin: "4px 0 0 18px" }}>
+          {ks.cancelled && (ks.cancellations || []).map((c: any) => {
+            const ck = `cancel_${c.id}`;
+            return <li key={`k-${c.id}`}>{t(ck) !== ck ? t(ck) : (hi ? c.hi : c.en)}</li>;
+          })}
+          {!ks.cancelled && ks.present && (
+            <li>{hi ? "सभी सातों ग्रह राहु और केतु के मध्य स्थित हैं।" : "All seven planets are enclosed between Rahu and Ketu."}</li>
+          )}
+          {!ks.cancelled && !ks.present && (
+            <li>{hi ? "सभी सातों ग्रह राहु और केतु के बीच नहीं हैं — कालसर्प दोष नहीं है।" : "Not all seven planets are enclosed between Rahu and Ketu — no Kaal Sarp Dosha."}</li>
+          )}
+        </ul>
+      </div>
+    </>
+  );
 }
