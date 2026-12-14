@@ -11,7 +11,7 @@ export default function Header() {
   const { isLoaded, isSignedIn, userId } = useAuth();
   const path = usePathname();
   const nav = [
-    { href: "/", key: "nav_home", on: path === "/" || path.startsWith("/kundli") },
+    { href: "/dashboard", key: "nav_home", on: path === "/dashboard" || path.startsWith("/kundli") },
     { href: "/horoscope", key: "nav_horoscope", on: path.startsWith("/horoscope") },
     { href: "/panchang", key: "nav_panchang", on: path.startsWith("/panchang") },
     { href: "/match", key: "nav_match", on: path.startsWith("/match") },
