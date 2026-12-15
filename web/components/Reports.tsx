@@ -251,7 +251,7 @@ function Full({ r }: { r: any }) {
     <h3>{t("shodashvarga")}</h3>
     <p className="note">{t("shodashvarga_note")}</p>
     <ChartStylePicker style={style} setStyle={setStyle} />
-    <div className="mini">
+    <div className="mini4">
       {SHODASHVARGA.filter((D) => c.vargas[D]).map((D) => (
         <div key={D} className="chartbox">
           <div className="cap">{vargaTitle(D)}</div>

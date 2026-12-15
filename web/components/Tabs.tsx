@@ -975,7 +975,7 @@ export function ChartTab({ c, d, kundli }: { c: any; d?: any; kundli?: K }) {
           <h3>{lbl("shodashvarga", "Shodashvarga Charts", "षोडशवर्ग कुंडलियाँ")}</h3>
           <p className="note">{lbl("shodashvarga_note", "All 16 classical Parashari divisional charts (D1–D60) with their names and life domains.", "पराशरीय ज्योतिष की सभी 16 विभागीय वर्ग कुंडलियाँ (D1 से D60) नाम व विषय सहित।")}</p>
           <ChartStylePicker style={style} setStyle={setStyle} />
-          <div className="mini" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 14 }}>
+          <div className="mini4">
             {SHODASH_ORDER.filter((D) => c.vargas?.[D]).map((D) => {
               const vMap = Object.fromEntries(Object.entries<string>(c.vargas[D].planets).map(([p, s]) => [p, SIGNS.indexOf(s)]));
               const vLagna = SIGNS.indexOf(c.vargas[D].lagna);
