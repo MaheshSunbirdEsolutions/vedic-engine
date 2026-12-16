@@ -1,19 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { LandingHeader } from "../LandingHeader";
 import { LandingFooter } from "../LandingFooter";
 
 const KARAKAS = [
-  ["AK", "Atmakaraka", "Highest degree · Soul, core purpose & Karakamsa"],
-  ["AmK", "Amatyakaraka", "2nd highest · Career, advisors & status"],
-  ["BK", "Bhratrukaraka", "3rd highest · Siblings, courage & mentors"],
-  ["MK", "Matrukaraka", "4th highest · Mother, home & inner peace"],
-  ["PK", "Putrakaraka", "5th highest · Children, creativity & intellect"],
-  ["GK", "Gnatikaraka", "6th highest · Obstacles, competition & health"],
+  ["AK", "Atmakaraka", "Highest degree · Soul, self & life purpose"],
+  ["AmK", "Amatyakaraka", "2nd highest · Career, status & profession"],
+  ["BK", "Bhratrikaraka", "3rd highest · Siblings, guru & courage"],
+  ["MK", "Matrikaraka", "4th highest · Mother, home & happiness"],
+  ["PK", "Putrakaraka", "5th highest · Children, intellect & creativity"],
+  ["GK", "Gnatikaraka", "6th highest · Obstacles, rivals & health"],
   ["DK", "Darakaraka", "Lowest degree · Spouse & partnerships"],
+];
+
+const KARAKAS_HI = [
+  ["AK", "आत्मकारक", "सर्वाधिक अंश · आत्मा, स्वयं और जीवन उद्देश्य"],
+  ["AmK", "अमात्यकारक", "दूसरा सर्वाधिक · करियर, पद और व्यवसाय"],
+  ["BK", "भ्रातृकारक", "तीसरा सर्वाधिक · भाई-बहन, गुरु और साहस"],
+  ["MK", "मातृकारक", "चौथा सर्वाधिक · माता, घर और सुख"],
+  ["PK", "पुत्रकारक", "पांचवां सर्वाधिक · संतान, बुद्धि और रचनात्मकता"],
+  ["GK", "ज्ञातिकारक", "छठा सर्वाधिक · बाधाएँ, शत्रु और स्वास्थ्य"],
+  ["DK", "दारकारक", "न्यूनतम अंश · जीवनसाथी और साझेदारी"],
 ];
 
 export default function JaiminiAstrologyPage() {
@@ -35,90 +44,63 @@ export default function JaiminiAstrologyPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF8F6] text-[#241916]" style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+    <div className="min-h-screen text-[#241916]" style={{ backgroundColor: "#FFF8F6", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
       <LandingHeader lang={lang} switchLang={switchLang} authHref={authHref} isSignedIn={isSignedIn} />
 
-      <main className="mx-auto max-w-3xl space-y-8 px-6 py-14" style={{ display: "flex", flexDirection: "column", gap: "1.75rem" }}>
-        <section className="rounded-2xl border border-[#DEC0B7] bg-white p-6 shadow-sm">
-          <div className="text-xs font-semibold text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-            01 · Foundation
+      <section className="px-6 py-12 text-center" style={{ borderBottom: "1px solid #DEC0B7" }}>
+        <div className="mx-auto max-w-3xl space-y-4">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full text-2xl text-[#9A3412]" style={{ border: "1px solid #DEC0B7", backgroundColor: "#FDE8E1" }}>
+            ☽
           </div>
-          <h1 className="mt-2 text-3xl font-bold text-[#241916] sm:text-4xl" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
-            Jaimini Astrology: Chara Karaka &amp; Chara Dasha
+          <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9A3412]">
+            {hi ? "०१ · सूत्र परंपरा" : "01 · Sutra Tradition"}
+          </div>
+          <h1 className="text-4xl font-bold tracking-tight text-[#241916] sm:text-5xl" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
+            {hi ? "जैमिनी ज्योतिष: चर कारक एवं चर दशा" : "Jaimini Astrology: Chara Karaka & Chara Dasha"}
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#57423C]">
-            Authored by Maharishi Jaimini in the <i>Upadesha Sutras</i>, Jaimini Astrology is a sign-based (Rashi) system that complements Parashari Jyotish. Instead of fixed planetary rulerships alone, it uses movable significators (Chara Karakas), Rashi Drishti (sign aspects), Arudha Padas, and sign-based Chara Dasha periods.
+          <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[#57423C]">
+            {hi
+              ? "महर्षि जैमिनी के उपदेश सूत्रों पर आधारित जैमिनी ज्योतिष एक राशि-आधारित प्रणाली है जो चर कारक, राशि दृष्टि, कारकांश, आरूढ़ पद और चर दशा का उपयोग करती है।"
+              : "Rooted in Maharishi Jaimini's Upadesha Sutras, Jaimini Astrology is a sign-based (Rashi) system using variable Chara Karakas, Rashi Drishti, Karakamsha, Arudha Padas, and Chara Dasha."}
           </p>
-        </section>
+        </div>
+      </section>
 
-        <section className="rounded-2xl border border-[#DEC0B7] bg-white p-6 shadow-sm">
-          <div className="text-xs font-semibold text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-            02 · Significators
+      <section className="px-6 py-14" style={{ backgroundColor: "#FFF1ED", borderBottom: "1px solid #DEC0B7" }}>
+        <div className="mx-auto max-w-5xl space-y-6">
+          <div className="text-center">
+            <div className="text-xs font-semibold uppercase tracking-widest text-[#9A3412]">{hi ? "०२ · चर कारक" : "02 · Variable Significators"}</div>
+            <h2 className="mt-1 text-2xl font-bold text-[#241916]" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
+              {hi ? "७ चर कारक (अंश के आधार पर)" : "7 Chara Karakas (Ranked by Longitude)"}
+            </h2>
           </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#241916]" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
-            Chara Karakas (Movable Significators)
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#57423C]">
-            Planets (Sun through Saturn) are ranked by their degree within a sign—from highest to lowest—to assign 7 movable life significators.
-          </p>
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-[#DEC0B7] text-xs text-[#8B716A]">
-                  <th className="py-2 pr-4">Code</th>
-                  <th className="py-2 pr-4">Karaka</th>
-                  <th className="py-2">Rank &amp; Domain</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#DEC0B7]/50">
-                {KARAKAS.map(([code, name, desc]) => (
-                  <tr key={code}>
-                    <td className="py-2 pr-4 font-semibold text-[#9A3412]">{code}</td>
-                    <td className="py-2 pr-4 font-medium">{name}</td>
-                    <td className="py-2 text-[#57423C]">{desc}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {(hi ? KARAKAS_HI : KARAKAS).map(([code, name, desc]) => (
+              <div key={code} className="rounded-xl p-4 text-center" style={{ backgroundColor: "#FFF8F6", border: "1px solid #DEC0B7" }}>
+                <div className="text-sm font-bold text-[#9A3412]">{code} · {name}</div>
+                <p className="mt-1.5 text-xs text-[#57423C]">{desc}</p>
+              </div>
+            ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section className="rounded-2xl border border-[#DEC0B7] bg-white p-6 shadow-sm">
-          <div className="text-xs font-semibold text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-            03 · Devata &amp; D9
+      <section className="px-6 py-16 pb-28 mb-4">
+        <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
+          <div className="rounded-xl p-6 text-center" style={{ backgroundColor: "#FFFFFF", border: "1px solid #DEC0B7" }}>
+            <div className="text-sm font-bold text-[#9A3412]">{hi ? "०३ · चर दशा" : "03 · Chara Dasha"}</div>
+            <p className="mt-2 text-xs leading-relaxed text-[#57423C]">
+              {hi ? "चर दशा ग्रहों के बजाय राशियों के माध्यम से जीवन की घटनाओं का समय बताती है।" : "Chara Dasha times life events through zodiac signs rather than planets."}
+            </p>
           </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#241916]" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
-            Karakamsa &amp; Isht Devata
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#57423C]">
-            The sign occupied by the Atmakaraka (AK) in the D9 Navamsa chart is called <b>Karakamsa</b>. Counting from Karakamsa, the 12th house reveals your <b>Isht Devata</b>, the 9th reveals <b>Dharma Devata</b>, and the 6th from Amatyakaraka reveals <b>Palana Devata</b>.
-          </p>
-        </section>
-
-        <section className="rounded-2xl border border-[#DEC0B7] bg-white p-6 shadow-sm">
-          <div className="text-xs font-semibold text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-            04 · Manifestation
+          <div className="rounded-xl p-6 text-center" style={{ backgroundColor: "#FFFFFF", border: "1px solid #DEC0B7" }}>
+            <div className="text-sm font-bold text-[#9A3412]">{hi ? "०४ · कारकांश एवं इष्ट देवता" : "04 · Karakamsha & Ishta Devata"}</div>
+            <p className="mt-2 text-xs leading-relaxed text-[#57423C]">
+              {hi ? "D-9 नवमांश में आत्मकारक की राशि आत्मा की आध्यात्मिक दिशा और करियर क्षमता दर्शाती है।" : "The sign occupied by Atmakaraka in D-9 Navamsha reveals spiritual inclination and career potential."}
+            </p>
           </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#241916]" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
-            Arudha Padas &amp; Upapada Lagna (UL)
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#57423C]">
-            Arudha Padas (AL, A2–A12) show how the world perceives each house&apos;s affairs. In particular, <b>Upapada Lagna (UL, A12)</b> is used for marriage and spouse analysis, while <b>Rajyapada (A10)</b> reflects career standing.
-          </p>
-        </section>
-
-        <section className="rounded-2xl border border-[#DEC0B7] bg-white p-6 shadow-sm">
-          <div className="text-xs font-semibold text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-            05 · Timing
-          </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#241916]" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
-            Chara Dasha &amp; Rashi Drishti
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#57423C]">
-            Unlike Nakshatra-based Vimshottari Dasha, <b>Chara Dasha</b> is a sign-based timing system where each Rashi rules a period whose length is calculated from the distance between the sign and its lord, interpreted through Rashi Drishti (mutual sign aspects).
-          </p>
-        </section>
-      </main>
+        </div>
+      </section>
 
       <LandingFooter />
     </div>

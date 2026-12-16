@@ -61,44 +61,46 @@ export default function LandingPage() {
           {/* Left Copy */}
           <div className="lg:col-span-6">
             <div className="mb-3 text-xs font-medium tracking-wide text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-              Sidereal Ephemeris · Lahiri 24°12′38″
+              {hi ? "निरयण पंचांग · लाहिड़ी 24°12′38″" : "Sidereal Ephemeris · Lahiri 24°12′38″"}
             </div>
             <h1
               className="text-4xl font-bold leading-[1.08] tracking-tight text-[#241916] sm:text-5xl lg:text-[54px]"
               style={{ fontFamily: "var(--font-display), Georgia, serif" }}
             >
-              Astronomical precision meets classical Jyotish.
+              {hi ? "खगोलीय सटीकता और शास्त्रीय ज्योतिष का संगम।" : "Astronomical precision meets classical Jyotish."}
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[#57423C]">
-              Calculate sidereal birth charts, Vimshottari Dasha timelines, and horizon-accurate Panchang intervals in a quiet instrument built for clarity.
+              {hi
+                ? "स्पष्टता के लिए निर्मित एक शांत और सटीक यंत्र में निरयण जन्म कुंडली, विंशोत्तरी दशा और स्थानीय पंचांग की गणना करें।"
+                : "Calculate sidereal birth charts, Vimshottari Dasha timelines, and horizon-accurate Panchang intervals in a quiet instrument built for clarity."}
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/sign-in"
                 className="inline-flex items-center gap-2 rounded-lg bg-[#781F00] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#9A3412] no-underline"
               >
-                ✦ Open Birth Chart
+                {hi ? "✦ जन्म कुंडली खोलें" : "✦ Open Birth Chart"}
               </Link>
               <a
                 href="#dasha"
                 className="inline-flex items-center rounded-lg border border-[#DEC0B7] bg-white px-5 py-3 text-sm font-semibold text-[#241916] hover:border-[#9A3412] no-underline"
               >
-                Explore Ephemeris
+                {hi ? "पंचांग देखें" : "Explore Ephemeris"}
               </a>
             </div>
 
             <div className="mt-8 grid max-w-md grid-cols-3 gap-6 border-t border-[#DEC0B7]/70 pt-5">
               <div>
                 <div className="text-sm font-bold text-[#241916]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>D1–D60</div>
-                <div className="mt-0.5 text-xs text-[#57423C]">Divisional charts</div>
+                <div className="mt-0.5 text-xs text-[#57423C]">{hi ? "वर्ग कुंडलियाँ" : "Divisional charts"}</div>
               </div>
               <div>
                 <div className="text-sm font-bold text-[#241916]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>0.01″</div>
-                <div className="mt-0.5 text-xs text-[#57423C]">Swiss ephemeris</div>
+                <div className="mt-0.5 text-xs text-[#57423C]">{hi ?"स्विस पंचांग" :"Swiss ephemeris"}</div>
               </div>
               <div>
                 <div className="text-sm font-bold text-[#241916]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>27</div>
-                <div className="mt-0.5 text-xs text-[#57423C]">Nakshatra padas</div>
+                <div className="mt-0.5 text-xs text-[#57423C]">{hi ?" नक्षत्र पाद" :"Nakshatra padas"}</div>
               </div>
             </div>
           </div>
@@ -194,7 +196,7 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <LandingFooter />
+              
             </div>
           </div>
         </div>
@@ -211,6 +213,7 @@ export default function LandingPage() {
                 alt="Antique Indian brass astrolabe, carved Surya Yantra, and palm-leaf Janam Patrika manuscript in warm morning light"
                 referrerPolicy="no-referrer"
                 className="aspect-[4/3] w-full object-cover"
+                style={{ display: "block", width: "100%", objectFit: "cover" }}
               />
             </div>
             <h3 className="mt-4 text-lg font-bold text-[#241916]">{hi ? "सूर्य सिद्धांत एवं जन्म पत्रिका" : "Surya Siddhanta & Janam Patrika"}</h3>
@@ -229,6 +232,7 @@ export default function LandingPage() {
                 alt="Traditional Indian Panchang almanac beside a lit brass oil diya and fresh marigold petals on warm sandstone"
                 referrerPolicy="no-referrer"
                 className="aspect-[4/3] w-full object-cover"
+                style={{ display: "block", width: "100%", objectFit: "cover" }}
               />
             </div>
             <h3 className="mt-4 text-lg font-bold text-[#241916]">{hi ? "पवित्र पंचांग एवं मुहूर्त" : "Sacred Panchang & Muhurta"}</h3>
@@ -242,136 +246,235 @@ export default function LandingPage() {
       </section>
 
       {/* Core Calculations: Vimshottari Dasha & Daily Panchang */}
-      <section id="dasha" className="border-b border-[#DEC0B7] bg-[#FFF1ED] py-16">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="grid items-end gap-6 border-b border-[#DEC0B7] pb-8 md:grid-cols-12">
-            <div className="md:col-span-7">
-              <div className="text-xs font-medium text-[#8B716A]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-                Core Calculations
-              </div>
-              <h2
-                className="mt-2 text-3xl font-bold leading-tight text-[#241916] sm:text-4xl"
-                style={{ fontFamily: "var(--font-display), Georgia, serif" }}
-              >
-                Every cycle and horizon window in one place.
-              </h2>
-            </div>
-            <p className="text-sm leading-relaxed text-[#57423C] md:col-span-5">
-              Built for practitioners who check planetary periods and local Muhurta daily—clean tabular readouts with zero decorative noise.
+
+<section id="dasha" className="border-b border-[#DEC0B7] bg-[#FFF1ED] py-16">
+  <div className="mx-auto max-w-7xl px-6">
+
+    {/* Section Heading */}
+    <div className="grid items-end gap-6 border-b border-[#DEC0B7] pb-8 md:grid-cols-12">
+      <div className="md:col-span-7">
+        <div className="text-xs font-medium text-[#8B716A]">
+          {hi ? "मुख्य गणनाएँ" : "Core Calculations"}
+        </div>
+
+        <h2 className="mt-2 text-3xl font-bold text-[#241916] sm:text-4xl">
+          {hi
+            ? "हर दशा चक्र और पंचांग एक ही स्थान पर।"
+            : "Every cycle and horizon window in one place."}
+        </h2>
+      </div>
+
+      <p className="text-sm leading-relaxed text-[#57423C] md:col-span-5">
+        {hi
+          ? "दैनिक ग्रह दशा और स्थानीय मुहूर्त देखने वाले ज्योतिषियों के लिए निर्मित। स्पष्ट और सटीक सारणीबद्ध विवरण।"
+          : "Built for practitioners who check planetary periods and local Muhurta daily — clean and accurate tabular details."}
+      </p>
+    </div>
+
+    <div className="mt-8 grid gap-8 lg:grid-cols-12">
+
+      {/* Vimshottari Dasha */}
+      <div className="lg:col-span-6">
+        <div className="mb-3 flex items-baseline justify-between">
+          <div>
+            <h3 className="text-base font-bold text-[#241916]">
+              {hi ? "विंशोत्तरी दशा" : "Vimshottari Dasha"}
+            </h3>
+
+            <p className="text-xs text-[#57423C]">
+              {hi
+                ? "जन्म के समय शेष दशा: मंगल ३ वर्ष ११ माह १४ दिन"
+                : "Balance at birth: Mars 3y 11m 14d · 365.2425d solar year"}
             </p>
           </div>
 
-          <div className="mt-8 grid gap-8 lg:grid-cols-12">
-            {/* Vimshottari Dasha */}
-            <div className="lg:col-span-6">
-              <div className="mb-3 flex items-baseline justify-between">
-                <div>
-                  <h3 className="text-base font-bold text-[#241916]">Vimshottari Dasha</h3>
-                  <p className="text-xs text-[#57423C]">Balance at birth: Mars 3y 11m 14d · 365.2425d solar year</p>
-                </div>
-                <span className="text-xs text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>120-yr cycle</span>
-              </div>
-              <div className="overflow-hidden rounded-xl border border-[#DEC0B7] bg-white">
-                <div className="grid grid-cols-12 border-b border-[#DEC0B7] bg-[#FFF8F6] px-4 py-2.5 text-[11px] font-semibold text-[#8B716A]">
-                  <span className="col-span-5">Mahadasha · Bhukti</span>
-                  <span className="col-span-4">Progress</span>
-                  <span className="col-span-3 text-right">Window</span>
-                </div>
-                <div className="divide-y divide-[#DEC0B7]/60 text-xs">
-                  <div className="grid grid-cols-12 items-center px-4 py-3">
-                    <span className="col-span-5 font-semibold text-[#241916]">● Jupiter · Saturn</span>
-                    <div className="col-span-4 pr-3">
-                      <div className="h-1.5 w-full rounded-full bg-[#F4DED8]">
-                        <div className="h-1.5 w-3/4 rounded-full bg-[#0F766E]" />
-                      </div>
-                    </div>
-                    <span className="col-span-3 text-right text-[#57423C]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>2024 – 2027</span>
-                  </div>
-                  <div className="grid grid-cols-12 items-center px-4 py-3">
-                    <span className="col-span-5 text-[#57423C]">● Jupiter · Mercury</span>
-                    <div className="col-span-4 pr-3">
-                      <div className="h-1.5 w-full rounded-full bg-[#F4DED8]" />
-                    </div>
-                    <span className="col-span-3 text-right text-[#57423C]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>2027 – 2029</span>
-                  </div>
-                  <div className="grid grid-cols-12 items-center px-4 py-3">
-                    <span className="col-span-5 text-[#57423C]">● Saturn · Saturn</span>
-                    <div className="col-span-4 pr-3">
-                      <div className="h-1.5 w-full rounded-full bg-[#F4DED8]" />
-                    </div>
-                    <span className="col-span-3 text-right text-[#57423C]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>2031 – 2034</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <span className="text-xs text-[#0F766E]">
+            {hi ? "१२० वर्षीय चक्र" : "120-year cycle"}
+          </span>
+        </div>
 
-            {/* Daily Panchang */}
-            <div className="lg:col-span-6">
-              <div className="mb-3 flex items-baseline justify-between">
-                <div>
-                  <h3 className="text-base font-bold text-[#241916]">Daily Panchang</h3>
-                  <p className="text-xs text-[#57423C]">Computed for local sunrise and solar noon</p>
-                </div>
-                <span className="text-xs text-[#8B716A]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>Jaipur · 26.91°N</span>
-              </div>
-              <div className="grid grid-cols-3 overflow-hidden rounded-xl border border-[#DEC0B7] bg-white">
-                <div className="border-b border-r border-[#DEC0B7] p-3.5">
-                  <div className="text-[11px] text-[#8B716A]">Tithi</div>
-                  <div className="mt-1 text-sm font-bold text-[#241916]">Shukla Chaturthi</div>
-                  <div className="mt-1 text-[11px] text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>Ends 18:42</div>
-                </div>
-                <div className="border-b border-r border-[#DEC0B7] p-3.5">
-                  <div className="text-[11px] text-[#8B716A]">Nakshatra</div>
-                  <div className="mt-1 text-sm font-bold text-[#241916]">Rohini</div>
-                  <div className="mt-1 text-[11px] text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>Pada 2 · 16°18′</div>
-                </div>
-                <div className="border-b border-[#DEC0B7] p-3.5">
-                  <div className="text-[11px] text-[#8B716A]">Yoga</div>
-                  <div className="mt-1 text-sm font-bold text-[#241916]">Saubhagya</div>
-                  <div className="mt-1 text-[11px] text-[#8B716A]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>Until 22:15</div>
-                </div>
-                <div className="border-r border-[#DEC0B7] p-3.5">
-                  <div className="text-[11px] text-[#8B716A]">Sunrise</div>
-                  <div className="mt-1 text-sm font-bold text-[#241916]">07:04 AM</div>
-                  <div className="mt-1 text-[11px] text-[#8B716A]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>Azimuth 114°</div>
-                </div>
-                <div className="border-r border-[#DEC0B7] p-3.5">
-                  <div className="text-[11px] text-[#8B716A]">Abhijit Muhurta</div>
-                  <div className="mt-1 text-sm font-bold text-[#0F766E]">11:51 – 12:36</div>
-                  <div className="mt-1 text-[11px] text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>Solar noon</div>
-                </div>
-                <div className="p-3.5">
-                  <div className="text-[11px] text-[#8B716A]">Rahu Kalam</div>
-                  <div className="mt-1 text-sm font-bold text-[#9A3412]">15:02 – 16:26</div>
-                  <div className="mt-1 text-[11px] text-[#8B716A]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>Local horizon</div>
-                </div>
-              </div>
-            </div>
+        <div className="overflow-hidden rounded-xl border border-[#DEC0B7] bg-white">
+
+          <div className="grid grid-cols-12 border-b border-[#DEC0B7] bg-[#FFF8F6] px-4 py-2.5 text-[11px] font-semibold text-[#8B716A]">
+            <span className="col-span-5">
+              {hi ? "महादशा · अंतर्दशा" : "Mahadasha · Bhukti"}
+            </span>
+
+            <span className="col-span-4">
+              {hi ? "प्रगति" : "Progress"}
+            </span>
+
+            <span className="col-span-3 text-right">
+              {hi ? "समय अवधि" : "Window"}
+            </span>
           </div>
 
-          {/* 3-Column Bottom Strip */}
-          <div className="mt-10 grid gap-8 border-t border-[#DEC0B7] pt-8 md:grid-cols-3">
-            <div>
-              <h4 className="text-sm font-bold text-[#241916]">Divisional Vargas (D1–D60)</h4>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#57423C]">
-                Compare natal Rashi placements side by side with Navamsha (D9), Dashamsha (D10), and Shashtiamsha.
-              </p>
-            </div>
-            <div>
-              <h4 className="text-sm font-bold text-[#241916]">Configurable Ayanamsa</h4>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#57423C]">
-                Switch between True Citra Paksha (Lahiri), Raman, and Krishnamurti (KP) sidereal reference frames.
-              </p>
-            </div>
-            <div>
-              <h4 className="text-sm font-bold text-[#241916]">Offline-Ready Ephemeris</h4>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#57423C]">
-                Calculations run locally against JPL DE431 ephemeris tables with zero account wall required.
-              </p>
-            </div>
+          <div className="divide-y divide-[#DEC0B7]/60 text-xs">
+
+            {[
+              {
+                name: hi ? "गुरु · शनि" : "Jupiter · Saturn",
+                date: "2024 – 2027",
+                progress: "w-3/4",
+                active: true
+              },
+              {
+                name: hi ? "गुरु · बुध" : "Jupiter · Mercury",
+                date: "2027 – 2029",
+                progress: "w-0",
+                active: false
+              },
+              {
+                name: hi ? "शनि · शनि" : "Saturn · Saturn",
+                date: "2031 – 2034",
+                progress: "w-0",
+                active: false
+              }
+            ].map((item, index) => (
+              <div
+                key={index}
+                className="grid grid-cols-12 items-center px-4 py-3"
+              >
+                <span className={`col-span-5 ${item.active ? "font-semibold text-[#241916]" : "text-[#57423C]"}`}>
+                  ● {item.name}
+                </span>
+
+                <div className="col-span-4 pr-3">
+                  <div className="h-1.5 w-full rounded-full bg-[#F4DED8]">
+                    <div className={`h-1.5 rounded-full bg-[#0F766E] ${item.progress}`} />
+                  </div>
+                </div>
+
+                <span className="col-span-3 text-right text-[#57423C]">
+                  {item.date}
+                </span>
+              </div>
+            ))}
+
           </div>
         </div>
-      </section>
+      </div>
+
+      {/* Daily Panchang */}
+      <div className="lg:col-span-6">
+
+        <div className="mb-3 flex items-baseline justify-between">
+          <div>
+            <h3 className="text-base font-bold text-[#241916]">
+              {hi ? "दैनिक पंचांग" : "Daily Panchang"}
+            </h3>
+
+            <p className="text-xs text-[#57423C]">
+              {hi
+                ? "स्थानीय सूर्योदय और मध्याह्न के अनुसार गणना"
+                : "Computed for local sunrise and solar noon"}
+            </p>
+          </div>
+
+          <span className="text-xs text-[#8B716A]">
+            Jaipur · 26.91°N
+          </span>
+        </div>
+
+        <div className="grid grid-cols-3 overflow-hidden rounded-xl border border-[#DEC0B7] bg-white">
+
+          {[
+            {
+              title: hi ? "तिथि" : "Tithi",
+              value: hi ? "शुक्ल चतुर्थी" : "Shukla Chaturthi",
+              detail: hi ? "समाप्ति 18:42" : "Ends 18:42"
+            },
+            {
+              title: hi ? "नक्षत्र" : "Nakshatra",
+              value: hi ? "रोहिणी" : "Rohini",
+              detail: hi ? "पाद 2 · 16°18′" : "Pada 2 · 16°18′"
+            },
+            {
+              title: hi ? "योग" : "Yoga",
+              value: hi ? "सौभाग्य" : "Saubhagya",
+              detail: hi ? "समाप्ति 22:15" : "Until 22:15"
+            },
+            {
+              title: hi ? "सूर्योदय" : "Sunrise",
+              value: "07:04 AM",
+              detail: hi ? "दिगंश 114°" : "Azimuth 114°"
+            },
+            {
+              title: hi ? "अभिजीत मुहूर्त" : "Abhijit Muhurta",
+              value: "11:51 – 12:36",
+              detail: hi ? "सौर मध्याह्न" : "Solar noon"
+            },
+            {
+              title: hi ? "राहु काल" : "Rahu Kalam",
+              value: "15:02 – 16:26",
+              detail: hi ? "स्थानीय क्षितिज" : "Local horizon"
+            }
+          ].map((item, index) => (
+            <div
+              key={index}
+              className="border-b border-r border-[#DEC0B7] p-3.5"
+            >
+              <div className="text-[11px] text-[#8B716A]">
+                {item.title}
+              </div>
+
+              <div className="mt-1 text-sm font-bold text-[#241916]">
+                {item.value}
+              </div>
+
+              <div className="mt-1 text-[11px] text-[#0F766E]">
+                {item.detail}
+              </div>
+            </div>
+          ))}
+
+        </div>
+      </div>
+    </div>
+
+    {/* Bottom Three Features */}
+    <div className="mt-10 grid gap-8 border-t border-[#DEC0B7] pt-8 md:grid-cols-3">
+
+      <div>
+        <h4 className="text-sm font-bold text-[#241916]">
+          {hi ? "विभागीय वर्ग (D1–D60)" : "Divisional Vargas (D1–D60)"}
+        </h4>
+
+        <p className="mt-1.5 text-xs leading-relaxed text-[#57423C]">
+          {hi
+            ? "जन्म राशि कुंडली की तुलना नवांश (D9), दशांश (D10) और षष्ट्यांश कुंडली के साथ करें।"
+            : "Compare natal Rashi placements with Navamsha (D9), Dashamsha (D10), and Shashtiamsha."}
+        </p>
+      </div>
+
+      <div>
+        <h4 className="text-sm font-bold text-[#241916]">
+          {hi ? "अनुकूलन योग्य अयनांश" : "Configurable Ayanamsa"}
+        </h4>
+
+        <p className="mt-1.5 text-xs leading-relaxed text-[#57423C]">
+          {hi
+            ? "लाहिड़ी, रमन और कृष्णमूर्ति (KP) अयनांश के बीच चयन करें।"
+            : "Switch between True Citra Paksha (Lahiri), Raman, and Krishnamurti (KP) sidereal reference frames."}
+        </p>
+      </div>
+
+      <div>
+        <h4 className="text-sm font-bold text-[#241916]">
+          {hi ? "ऑफलाइन गणना प्रणाली" : "Offline-Ready Ephemeris"}
+        </h4>
+
+        <p className="mt-1.5 text-xs leading-relaxed text-[#57423C]">
+          {hi
+            ? "गणनाएँ बिना किसी अकाउंट की आवश्यकता के, सीधे आपके डिवाइस (लोकल) पर JPL DE431 पंचांग (एफेमेरिस) तालिकाओं के आधार पर की जाती हैं।।"
+            : "Calculations run locally against JPL DE431 ephemeris tables with no account required."}
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
 
       {/* Create Chart Section */}
       <section id="create-chart" className="bg-[#FFF8F6] py-16">
@@ -387,28 +490,30 @@ export default function LandingPage() {
               />
               <div>
                 <div className="text-xs font-medium text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-                  Janam Patrika
+                  {hi ? "जन्म पत्रिका" : "Janam Patrika"}
                 </div>
                 <h2
                   className="mt-1 text-3xl font-bold leading-tight text-[#241916] sm:text-4xl"
                   style={{ fontFamily: "var(--font-display), Georgia, serif" }}
                 >
-                  Cast your birth chart in seconds.
+                  {hi ? "सेकंडों में अपनी जन्म कुंडली बनाएँ।" : "Cast your birth chart in seconds."}
                 </h2>
               </div>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-[#57423C]">
-              Enter your birth details to preview your sidereal Lagna, Moon Nakshatra, and current Mahadasha—or open Jyotish Lab on iOS, Android, and web.
+              {hi
+                ? "अपना निरयण लग्न, चंद्र नक्षत्र और वर्तमान महादशा देखने के लिए जन्म विवरण दर्ज करें और वेब पर ज्योतिष लैब खोलें।"
+                : "Enter your birth details to preview your sidereal Lagna, Moon Nakshatra, and current Mahadasha—or open Jyotish Lab on web."}
             </p>
             <div className="mt-5 flex items-center gap-5 text-xs text-[#57423C]">
-              <span>🖥 Web Observatory</span>
+              <span>{hi ? "🖥 वेब वेधशाला" : "🖥 Web Observatory"}</span>
             </div>
             <div className="mt-6">
               <Link
                 href="/sign-in"
                 className="inline-block rounded-lg bg-[#781F00] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#9A3412] no-underline"
               >
-                Generate Free Kundli
+                {hi ? "निःशुल्क कुंडली बनाएँ" : "Generate Free Kundli"}
               </Link>
             </div>
           </div>

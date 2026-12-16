@@ -26,8 +26,10 @@ export default function Header() {
 
   return (
     <header>
-      <div className="om">ॐ</div>
-      <div><h1>Jyotish Lab</h1><div className="sub">{t("app_sub")}</div></div>
+      <Link href="/" style={{ display: "flex", alignItems: "center", gap: "12px", textDecoration: "none", color: "inherit" }}>
+        <div className="om">ॐ</div>
+        <div><h1>Jyotish Lab</h1><div className="sub">{t("app_sub")}</div></div>
+      </Link>
       <nav className="nav">
         {nav.map((n) => <Link key={n.href} href={n.href} className={n.on ? "on" : ""}>{t(n.key)}</Link>)}
       </nav>

@@ -10,12 +10,15 @@ export default function ContactUsPage() {
   const { isSignedIn } = useAuth();
   const [lang, setLang] = useState<"en" | "hi">("en");
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const hi = lang === "hi";
   const authHref = isSignedIn ? "/dashboard" : "/sign-in";
+  const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
 
   useEffect(() => {
     try {
@@ -24,21 +27,80 @@ export default function ContactUsPage() {
     } catch { /* ignore */ }
   }, []);
 
+  useEffect(() => {
+    if (!siteKey) return;
+    if (!document.getElementById("google-recaptcha-v3-script")) {
+      const script = document.createElement("script");
+      script.id = "google-recaptcha-v3-script";
+      script.src = `https://www.google.com/recaptcha/api.js?render=${siteKey}`;
+      script.async = true;
+      script.defer = true;
+      document.body.appendChild(script);
+    }
+    return () => {
+      document.getElementById("google-recaptcha-v3-script")?.remove();
+      document.querySelectorAll(".grecaptcha-badge").forEach((el) => el.remove());
+    };
+  }, [siteKey]);
+
   const switchLang = (l: "en" | "hi") => {
     setLang(l);
     try { localStorage.setItem("jyotish_lang", l); } catch { /* ignore */ }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setSending(true);
+    setError("");
+    try {
+      let recaptchaToken = "";
+      if (siteKey) {
+        const grecaptcha = (window as unknown as {
+          grecaptcha?: {
+            ready: (cb: () => void) => void;
+            execute: (key: string, opts: { action: string }) => Promise<string>;
+          };
+        }).grecaptcha;
+        if (!grecaptcha) {
+          setError(hi ? "Google reCAPTCHA लोड नहीं हुआ।" : "Google reCAPTCHA is still loading. Please try again.");
+          setSending(false);
+          return;
+        }
+        recaptchaToken = await Promise.race([
+          new Promise<string>((resolve, reject) => {
+            grecaptcha.ready(() => {
+              grecaptcha.execute(siteKey, { action: "contact" }).then(resolve, reject);
+            });
+          }),
+          new Promise<string>((_, reject) =>
+            setTimeout(() => reject(new Error("reCAPTCHA timed out. Check your network or domain settings.")), 5000)
+          ),
+        ]);
+      }
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, subject, message, recaptchaToken }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Failed to send message.");
+      } else {
+        setSubmitted(true);
+      }
+    } catch {
+      setError("Network error while sending message.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
     <div className="min-h-screen bg-[#FFF8F6] text-[#241916]" style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+      <style>{`.grecaptcha-badge { bottom: 80px !important; }`}</style>
       <LandingHeader lang={lang} switchLang={switchLang} authHref={authHref} isSignedIn={isSignedIn} />
 
-      <main className="mx-auto max-w-6xl px-6 py-12" style={{ display: "block" }}>
+      <main className="mx-auto max-w-6xl px-6 py-16 mt-5" style={{ display: "block" , paddingBottom: "5rem" }}>
         <div
           style={{
             display: "grid",
@@ -107,7 +169,7 @@ export default function ContactUsPage() {
                     {hi ? "सहायता समय" : "Support Hours"}
                   </div>
                   <div className="text-sm font-medium text-white">
-                    {hi ? "सोमवार – शनिवार, सुबह १०:०० – शाम ६:०० (IST)" : "Mon – Sat, 10:00 AM – 6:00 PM IST"}
+                    {hi ? "सोमवार – शुक्रवार, सुबह 09:00 – शाम 06:00 (IST)" : "Mon – fri, 09:00 AM – 6:00 PM IST"}
                   </div>
                 </div>
               </div>
@@ -187,13 +249,29 @@ export default function ContactUsPage() {
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  className="w-full rounded-full bg-[#781F00] px-6 py-3 text-sm font-semibold text-white cursor-pointer transition hover:bg-[#5E1800]"
-                  style={{ border: "none" }}
-                >
-                  {hi ? "संदेश भेजें" : "Send Message"}
-                </button>
+                {error && (
+                  <p className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-medium text-red-700">
+                    {error}
+                  </p>
+                )}
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <div className="flex items-center gap-2 rounded-full border border-[#DEC0B7] bg-[#FFF8F6] px-4 py-2.5 text-[11px] text-[#57423C] shrink-0">
+                    <span className="h-2 w-2 rounded-full bg-emerald-600" />
+                    <span>
+                      {hi ? "reCAPTCHA द्वारा सुरक्षित" : "Protected by reCAPTCHA"}
+                    </span>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="flex-1 rounded-full bg-[#781F00] px-6 py-3 text-sm font-semibold text-white cursor-pointer transition hover:bg-[#5E1800] disabled:opacity-60"
+                    style={{ border: "none" }}
+                  >
+                    {sending ? (hi ? "भेजा जा रहा है..." : "Sending...") : (hi ? "संदेश भेजें" : "Send Message")}
+                  </button>
+                </div>
               </form>
             )}
           </section>

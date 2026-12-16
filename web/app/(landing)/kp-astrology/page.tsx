@@ -1,19 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { LandingHeader } from "../LandingHeader";
 import { LandingFooter } from "../LandingFooter";
 
-const KP_STEPS = [
-  ["Level 1", "Planet in the Nakshatra (Star) of an Occupant", "Strongest significator of the house"],
-  ["Level 2", "Occupant of the House", "Direct planetary presence in the Placidus house"],
-  ["Level 3", "Planet in the Nakshatra (Star) of the House Lord", "Connects through the house owner's star"],
-  ["Level 4", "Lord (Owner) of the House", "Base significator of the house"],
-];
-
-export default function KpAstrologyPage() {
+export default function KPAstrologyPage() {
   const { isSignedIn } = useAuth();
   const [lang, setLang] = useState<"en" | "hi">("en");
   const hi = lang === "hi";
@@ -32,87 +24,42 @@ export default function KpAstrologyPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF8F6] text-[#241916]" style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+    <div className="min-h-screen text-[#241916]" style={{ backgroundColor: "#FFF8F6", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
       <LandingHeader lang={lang} switchLang={switchLang} authHref={authHref} isSignedIn={isSignedIn} />
 
-      <main className="mx-auto max-w-3xl space-y-8 px-6 py-14" style={{ display: "flex", flexDirection: "column", gap: "1.75rem" }}>
-        <section className="rounded-2xl border border-[#DEC0B7] bg-white p-6 shadow-sm">
-          <div className="text-xs font-semibold text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-            01 · Foundation
+      <section className="px-6 py-16 text-center" style={{ borderBottom: "1px solid #DEC0B7" }}>
+        <div className="mx-auto max-w-3xl space-y-4">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full text-2xl text-[#9A3412]" style={{ border: "1px solid #DEC0B7", backgroundColor: "#FDE8E1" }}>
+            ★
           </div>
-          <h1 className="mt-2 text-3xl font-bold text-[#241916] sm:text-4xl" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
-            KP Astrology: Nakshatra &amp; Sub-Lord Precision
+          <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9A3412]">
+            {hi ? "०१ · कृष्णमूर्ति पद्धति" : "01 · Krishnamurti Paddhati"}
+          </div>
+          <h1 className="text-4xl font-bold tracking-tight text-[#241916] sm:text-5xl" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
+            {hi ? "के.पी. ज्योतिष: नक्षत्र एवं उप-स्वामी (Sub-Lord)" : "KP Astrology: Nakshatra & Sub-Lord"}
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#57423C]">
-            Developed by Prof. K.S. Krishnamurti, Krishnamurti Paddhati (KP) is a stellar astrology system that refines every 13°20′ Nakshatra into 9 unequal <b>Sub-Lords</b> (249 subdivisions across the zodiac) using Vimshottari Dasha proportions.
+          <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[#57423C]">
+            {hi
+              ? "प्रो. के. एस. कृष्णमूर्ति द्वारा विकसित के.पी. ज्योतिष, प्रत्येक नक्षत्र को विंशोत्तरी दशा के अनुपात में ९ सूक्ष्म उप-विभागों (Sub-Lords) में बाँटकर सटीक भविष्यवाणी करती है।"
+              : "Developed by Prof. K. S. Krishnamurti, KP Astrology divides each Nakshatra into 9 unequal Sub-Lord divisions proportional to Vimshottari Dasha years for pinpoint event timing."}
           </p>
-        </section>
+        </div>
+      </section>
 
-        <section className="rounded-2xl border border-[#DEC0B7] bg-white p-6 shadow-sm">
-          <div className="text-xs font-semibold text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-            02 · Sub-Lord Principle
-          </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#241916]" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
-            Nakshatra Lord (Star) &amp; Sub-Lord
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#57423C]">
-            In KP, a planet delivers the results of its <b>Nakshatra (Star) Lord</b>, while its <b>Sub-Lord</b> decides whether the promise is favourable, delayed, or denied. Similarly, the <b>Cuspal Sub-Lord</b> of each Placidus house governs whether that house&apos;s matters fructify.
-          </p>
-        </section>
-
-        <section className="rounded-2xl border border-[#DEC0B7] bg-white p-6 shadow-sm">
-          <div className="text-xs font-semibold text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-            03 · House System
-          </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#241916]" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
-            Placidus House Cusps &amp; KP Ayanamsha
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#57423C]">
-            KP uses the unequal <b>Placidus</b> house division based on exact birth latitude and sidereal time, paired with the Krishnamurti Ayanamsha, so twin births minutes apart can have different Cuspal Sub-Lords.
-          </p>
-        </section>
-
-        <section className="rounded-2xl border border-[#DEC0B7] bg-white p-6 shadow-sm">
-          <div className="text-xs font-semibold text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-            04 · Significators
-          </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#241916]" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
-            4-Step House Significators
-          </h2>
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-[#DEC0B7] text-xs text-[#8B716A]">
-                  <th className="py-2 pr-4">Priority</th>
-                  <th className="py-2 pr-4">Rule</th>
-                  <th className="py-2">Meaning</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#DEC0B7]/50">
-                {KP_STEPS.map(([lvl, rule, meaning]) => (
-                  <tr key={lvl}>
-                    <td className="py-2 pr-4 font-semibold text-[#9A3412]">{lvl}</td>
-                    <td className="py-2 pr-4 font-medium">{rule}</td>
-                    <td className="py-2 text-[#57423C]">{meaning}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="rounded-2xl border border-[#DEC0B7] bg-white p-6 shadow-sm">
-          <div className="text-xs font-semibold text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-            05 · Timing
-          </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#241916]" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
-            Ruling Planets &amp; KP Today
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#57423C]">
-            KP Ruling Planets (Day Lord, Moon Sign/Star/Sub Lord, and Lagna Sign/Star/Sub Lord at the moment of query) confirm which Dasha–Bhukti–Antara periods will trigger an event.
-          </p>
-        </section>
-      </main>
+      <section className="px-6 py-14 pb-24" style={{ backgroundColor: "#FFF1ED" }}>
+        <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
+          {[
+            [hi ? "नक्षत्र स्वामी" : "Star Lord (Nakshatra)", hi ? "यह दर्शाता है कि ग्रह किस विषय या भाव के परिणाम देने के लिए बाध्य है।" : "Shows which house significations a planet is compelled to deliver."],
+            [hi ? "उप-स्वामी (Sub-Lord)" : "Sub-Lord", hi ? "अंतिम निर्णायक होता है—यह तय करता है कि घटना घटित होगी या नहीं, और कब होगी।" : "Acts as the final deciding authority—confirming whether the promised event will materialize and when."],
+            [hi ? "प्लेसिडस भाव संधि" : "Placidus Cuspal Analysis", hi ? "के.पी. में असमान भावों (Placidus system) और २४९ होरारी अंकों का उपयोग किया जाता है।" : "Uses unequal Placidus house cusps and 249 Horary numbers for precision."],
+          ].map(([title, desc]) => (
+            <div key={title} className="rounded-xl p-6 text-center" style={{ backgroundColor: "#FFF8F6", border: "1px solid #DEC0B7" }}>
+              <div className="text-sm font-bold text-[#9A3412]">{title}</div>
+              <p className="mt-2 text-xs leading-relaxed text-[#57423C]">{desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <LandingFooter />
     </div>
