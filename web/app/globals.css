@@ -1,3 +1,4 @@
+@import "tailwindcss";
 
   :root{
     --font-display:'Fraunces',Georgia,serif; --font-sans:'Plus Jakarta Sans',system-ui,sans-serif; --font-devanagari:'Mukta',sans-serif;

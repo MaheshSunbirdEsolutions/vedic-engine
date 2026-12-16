@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { LandingHeader } from "../LandingHeader";
 import { LandingFooter } from "../LandingFooter";
@@ -25,71 +24,42 @@ export default function TajikaAstrologyPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF8F6] text-[#241916]" style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+    <div className="min-h-screen text-[#241916]" style={{ backgroundColor: "#FFF8F6", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
       <LandingHeader lang={lang} switchLang={switchLang} authHref={authHref} isSignedIn={isSignedIn} />
 
-      <main className="mx-auto max-w-3xl space-y-8 px-6 py-14" style={{ display: "flex", flexDirection: "column", gap: "1.75rem" }}>
-        <section className="rounded-2xl border border-[#DEC0B7] bg-white p-6 shadow-sm">
-          <div className="text-xs font-semibold text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-            01 · Foundation
+      <section className="px-6 py-16 text-center" style={{ borderBottom: "1px solid #DEC0B7" }}>
+        <div className="mx-auto max-w-3xl space-y-4">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full text-2xl text-[#9A3412]" style={{ border: "1px solid #DEC0B7", backgroundColor: "#FDE8E1" }}>
+            ☀
           </div>
-          <h1 className="mt-2 text-3xl font-bold text-[#241916] sm:text-4xl" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
-            Tajika Astrology: Annual Horoscope (Varshaphala)
+          <div className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9A3412]">
+            {hi ? "०१ · वार्षिक कुंडली" : "01 · Annual Horoscopy"}
+          </div>
+          <h1 className="text-4xl font-bold tracking-tight text-[#241916] sm:text-5xl" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
+            {hi ? "ताजिक ज्योतिष: वर्षफल (वार्षिक कुंडली)" : "Tajika Astrology: Varshaphal (Annual Horoscope)"}
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#57423C]">
-            Codified in Acharya Nilakantha&apos;s <i>Tajika Nilakanthi</i>, Tajika Astrology is the classical Indian system of annual horoscopy (Varshaphala). It casts a fresh chart every year to forecast the themes, opportunities, and turning points of that specific year of life.
+          <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[#57423C]">
+            {hi
+              ? "ताजिक ज्योतिष (ताजिक नीलकंठी पर आधारित) जन्म के समय के सूर्य अंश पर हर वर्ष सूर्य के लौटने (Solar Return) के क्षण की कुंडली बनाकर पूरे एक वर्ष के फलों का विश्लेषण करता है।"
+              : "Tajika Astrology (grounded in Tajika Nilakanthi) casts a Solar Return chart for the exact moment the Sun returns to its natal longitude each year, evaluating annual prospects."}
           </p>
-        </section>
+        </div>
+      </section>
 
-        <section className="rounded-2xl border border-[#DEC0B7] bg-white p-6 shadow-sm">
-          <div className="text-xs font-semibold text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-            02 · Annual Chart
-          </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#241916]" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
-            Varshaphala &amp; Tithi Pravesha
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#57423C]">
-            The Varshaphala chart is cast for the exact moment each year when the Sun returns to its natal longitude (Solar Return), while Tithi Pravesha casts the annual lunar-return chart when the Sun–Moon elongation matches birth.
-          </p>
-        </section>
-
-        <section className="rounded-2xl border border-[#DEC0B7] bg-white p-6 shadow-sm">
-          <div className="text-xs font-semibold text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-            03 · Year Significators
-          </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#241916]" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
-            Muntha &amp; Varshesh (Year Lord)
-          </h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-[#57423C]">
-            <li><b className="text-[#9A3412]">Muntha:</b> Progresses one sign per year from the natal Lagna; its house placement in the annual chart highlights the focal area of the year.</li>
-            <li><b className="text-[#9A3412]">Varshesh (Lord of the Year):</b> Selected from five office-bearers (Pancha Adhikaris) based on Panchavargiya Bala to govern the overall tone of the year.</li>
-          </ul>
-        </section>
-
-        <section className="rounded-2xl border border-[#DEC0B7] bg-white p-6 shadow-sm">
-          <div className="text-xs font-semibold text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-            04 · Tajika Yogas
-          </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#241916]" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
-            Tajika Aspects &amp; Yogas
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#57423C]">
-            Tajika uses orb-based planetary aspects (deeply tied to degrees) to form 16 classical Tajika Yogas—such as <b>Ithasala</b> (applying aspect bringing success), <b>Ishrafa</b> (separating aspect), <b>Nakta</b>, and <b>Yamaya</b>.
-          </p>
-        </section>
-
-        <section className="rounded-2xl border border-[#DEC0B7] bg-white p-6 shadow-sm">
-          <div className="text-xs font-semibold text-[#0F766E]" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
-            05 · Annual Timing
-          </div>
-          <h2 className="mt-2 text-2xl font-bold text-[#241916]" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>
-            Mudda Dasha &amp; Year-Wise Predictions
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#57423C]">
-            Mudda Dasha compresses the 120-year Vimshottari proportions into a single 365-day solar year, allowing month-by-month timing inside the annual Varshaphala report.
-          </p>
-        </section>
-      </main>
+      <section className="px-6 py-14 pb-24" style={{ backgroundColor: "#FFF1ED" }}>
+        <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
+          {[
+            [hi ? "मुंथा (Muntha)" : "Muntha", hi ? "हर वर्ष एक राशि आगे बढ़ने वाला विशेष बिंदु जो वर्ष के मुख्य केंद्र-बिंदु को दर्शाता है।" : "A progressed point advancing one sign per year, highlighting the year's primary focus."],
+            [hi ? "वर्षेश (Year Lord)" : "Varshesh (Lord of the Year)", hi ? "पंच-वर्गीय बल के आधार पर चुना गया वर्ष का मुख्य स्वामी ग्रह।" : "The ruling planet of the year selected via Pancha-Vargiya Bala."],
+            [hi ? "ताजिक योग एवं मुद्द दशा" : "Tajika Yogas & Mudda Dasha", hi ? "इत्थसाल, ईसराफ और ३६५-दिवसीय मुद्द दशा से वर्ष के भीतर सटीक समय का निर्धारण।" : "Uses Itthasala, Easarapha, and the 365-day Mudda Dasha for month-by-month timing."],
+          ].map(([title, desc]) => (
+            <div key={title} className="rounded-xl p-6 text-center" style={{ backgroundColor: "#FFF8F6", border: "1px solid #DEC0B7" }}>
+              <div className="text-sm font-bold text-[#9A3412]">{title}</div>
+              <p className="mt-2 text-xs leading-relaxed text-[#57423C]">{desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <LandingFooter />
     </div>

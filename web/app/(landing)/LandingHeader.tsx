@@ -29,18 +29,36 @@ export function LandingHeader({ lang, switchLang, authHref, isSignedIn }: Props)
         className="mx-auto flex w-full max-w-7xl items-center justify-between gap-8 px-6"
         style={{ height: "64px" }}
       >
-        <Link href="/" className="flex items-center gap-2.5 no-underline">
-          <svg viewBox="0 0 28 28" className="h-7 w-7 text-[#9A3412]" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <rect x="3" y="3" width="22" height="22" rx="2" />
-            <path d="M3 3l22 22M25 3L3 25M14 3l11 11-11 11L3 14Z" />
-          </svg>
-          <span className="text-lg font-bold tracking-tight text-[#241916]">Jyotish Lab</span>
+        <Link href= "/" className="flex items-center gap-3 no-underline">
+          <span
+            className="text-base font-bold text-white"
+            style={{
+              backgroundColor: "#8E2808",
+              width: "36px",
+              height: "36px",
+              borderRadius: "9999px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+            }}
+          >
+            ॐ
+          </span>
+          <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.15 }}>
+            <span
+              className="text-lg font-bold tracking-tight text-[#241916]"
+              style={{ fontFamily: "var(--font-display), Georgia, serif" }}
+            >
+              Jyotish Lab
+            </span>
+            <span className="text-[11px] text-[#57423C]">
+              Vedic Engine · local test console
+            </span>
+          </div>
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
-          <Link href="/#dasha" className="text-sm font-medium text-[#57423C] hover:text-[#9A3412] no-underline">
-            {hi ? "दशा" : "Dasha"}
-          </Link>
           <div
             className="relative"
             onMouseEnter={() => setAstroOpen(true)}
@@ -113,12 +131,6 @@ export function LandingHeader({ lang, switchLang, authHref, isSignedIn }: Props)
             className={`text-sm no-underline ${pathname === "/scriptures" ? "font-semibold text-[#9A3412]" : "font-medium text-[#57423C] hover:text-[#9A3412]"}`}
           >
             {hi ? "शास्त्र" : "Scriptures"}
-          </Link>
-          <Link
-            href="/about"
-            className={`text-sm no-underline ${pathname === "/about" ? "font-semibold text-[#9A3412]" : "font-medium text-[#57423C] hover:text-[#9A3412]"}`}
-          >
-            {hi ? "हमारे बारे में" : "About Us"}
           </Link>
           <Link
             href="/contact"
